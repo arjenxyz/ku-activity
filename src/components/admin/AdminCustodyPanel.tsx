@@ -59,8 +59,6 @@ export function AdminCustodyPanel() {
           amount: Number(amount),
           channel,
           note,
-          fromStaffId: 'demo-staff',
-          fromStaffName: 'Demo Görevli',
         }),
       });
       const payload = (await response.json().catch(() => null)) as {
@@ -89,8 +87,6 @@ export function AdminCustodyPanel() {
         body: JSON.stringify({
           action: 'complete',
           token: acceptToken,
-          toStaffId: 'demo-admin',
-          toStaffName: 'Demo Admin',
         }),
       });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
