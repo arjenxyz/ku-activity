@@ -16,13 +16,22 @@ export type FakeProfile = {
 };
 
 /** A minimal Supabase client: `auth.getUser()` returns `user`, `profiles` returns `profile`. */
-export function fakeSupabaseClient(user: FakeAuthUser | null, profile: FakeProfile | null) {
+export function fakeSupabaseClient(user: FakeAuthUser | null, profile: FakeProfile | null, aal: 'aal1' | 'aal2' = 'aal2') {
   const query: Record<string, unknown> = {};
   const chain = () => query;
   for (const name of ['select', 'eq', 'neq', 'in', 'order', 'limit']) query[name] = chain;
   query.maybeSingle = async () => ({ data: profile, error: null });
   return {
-    auth: { getUser: async () => ({ data: { user }, error: null }) },
+    auth: {
+      getUser: async () => ({ data: { user }, error: null }),
+      // SEC-02: admin and developer sessions need AAL2 (TOTP). Default aal2 so older tests keep their meaning.
+      mfa: {
+        getAuthenticatorAssuranceLevel: async () => ({
+          data: user ? { currentLevel: aal, nextLevel: aal } : { currentLevel: null, nextLevel: null },
+          error: null,
+        }),
+      },
+    },
     from: () => query,
     rpc: async () => ({ data: null, error: { message: 'rpc disabled in tests' } }),
   };
@@ -32,9 +41,9 @@ export function fakeSupabaseClient(user: FakeAuthUser | null, profile: FakeProfi
  * Make the real getSiteSession() see a signed-in Supabase user (server client stub from
  * tests/helpers/setup.ts). Lasts until the end of the test file unless reset.
  */
-export function signInSupabaseUser(user: FakeAuthUser | null, profile: FakeProfile | null) {
+export function signInSupabaseUser(user: FakeAuthUser | null, profile: FakeProfile | null, aal: 'aal1' | 'aal2' = 'aal2') {
   vi.mocked(createClient).mockImplementation(
-    (async () => fakeSupabaseClient(user, profile)) as unknown as typeof createClient
+    (async () => fakeSupabaseClient(user, profile, aal)) as unknown as typeof createClient
   );
 }
 

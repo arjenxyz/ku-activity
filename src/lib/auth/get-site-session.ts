@@ -3,6 +3,8 @@ import { getSessionIdentity } from '@/lib/auth/get-profile';
 import type { AppRole } from '@/lib/auth/roles';
 import { DEV_ROLE_COOKIE, developerViewRole, isDeveloperUser } from '@/lib/auth/developer';
 import { isDemoEmail } from '@/lib/demo/session';
+import { assuranceLevel, isAal2, roleRequiresMfa } from '@/lib/auth/mfa';
+import { createClient } from '@/utils/supabase/server';
 
 export type SiteSession = {
   /** Supabase auth uid. */
@@ -37,7 +39,13 @@ export async function getSiteSession(): Promise<SiteSession | null> {
       email: profile.email ?? null,
       demo: isDemoEmail(authUser.email),
     };
-    if (!base.demo && authUser.id === profile.id && isDeveloperUser(authUser)) {
+    const developerCandidate = !base.demo && authUser.id === profile.id && isDeveloperUser(authUser);
+    const mfaNeeded = developerCandidate || roleRequiresMfa(profile.role, base.demo);
+    const aal2 = mfaNeeded ? isAal2(await assuranceLevel(await createClient())) : false;
+    // Admin at AAL1: no session until the TOTP code is entered (/login shows the step).
+    if (roleRequiresMfa(profile.role, base.demo) && !aal2) return null;
+    // Developer at AAL1: plain profile role, no developer view.
+    if (developerCandidate && aal2) {
       return {
         ...base,
         role: developerViewRole(jar.get(DEV_ROLE_COOKIE)?.value),

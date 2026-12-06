@@ -64,7 +64,7 @@ async function studentNoExists(studentNo: string): Promise<boolean> {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as (SignupInput & { website?: unknown }) | null;
+  const body = (await request.json().catch(() => null)) as (SignupInput & { website?: unknown; captchaToken?: unknown }) | null;
   if (!body || typeof body !== 'object') return fail(400, 'Geçersiz istek gövdesi');
   const locale: L = body.locale === 'en' ? 'en' : 'tr';
 
@@ -91,6 +91,8 @@ export async function POST(request: Request) {
     options: {
       data: signupMetadata(data),
       emailRedirectTo: `${appOrigin(request)}/auth/callback`,
+      // BOT-01 (Cloudflare Turnstile) fills this; Supabase checks it when CAPTCHA is enabled.
+      captchaToken: typeof body.captchaToken === 'string' && body.captchaToken ? body.captchaToken : undefined,
     },
   });
 
@@ -115,6 +117,9 @@ export async function POST(request: Request) {
   }
   if (code === 'signup_disabled' || code === 'email_provider_disabled') {
     return fail(403, pick(locale, 'Yeni kayıtlar şu an kapalı.', 'New sign-ups are currently closed.'));
+  }
+  if (code === 'captcha_failed') {
+    return fail(400, pick(locale, 'Bot doğrulaması başarısız. Sayfayı yenileyip tekrar dene.', 'Bot check failed. Reload the page and try again.'));
   }
   if (status === 429 || /rate limit/i.test(code) || /rate limit/i.test(message)) {
     return fail(429, pick(locale, 'Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.', 'Too many attempts. Wait a moment and try again.'));

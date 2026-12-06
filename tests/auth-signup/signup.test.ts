@@ -178,3 +178,13 @@ describe('safeNextPath', () => {
     expect(safeNextPath(null, '/x')).toBe('/x');
   });
 });
+
+describe('captchaToken pass-through (BOT-01 hook)', () => {
+  it('forwards a captcha token to signUp, and none when absent', async () => {
+    const calls = stubAuthClient();
+    await post({ ...VALID, captchaToken: 'tok-123' });
+    await post(VALID);
+    expect((calls.signUp[0]!.options as { captchaToken?: string }).captchaToken).toBe('tok-123');
+    expect((calls.signUp[1]!.options as { captchaToken?: string }).captchaToken).toBeUndefined();
+  });
+});

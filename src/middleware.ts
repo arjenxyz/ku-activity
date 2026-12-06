@@ -3,6 +3,8 @@ import type { NextRequest } from 'next/server';
 import { updateSession, getSupabaseMiddlewareClient } from '@/utils/supabase/middleware';
 import { homePathForRole, isAppRole, type AppRole } from '@/lib/auth/roles';
 import { DEV_ROLE_COOKIE, developerViewRole, isDeveloperUser } from '@/lib/auth/developer';
+import { assuranceLevel, isAal2, roleRequiresMfa } from '@/lib/auth/mfa';
+import { isDemoEmail } from '@/lib/demo/session';
 
 const PUBLIC_PREFIXES = [
   '/login',
@@ -38,8 +40,14 @@ async function getRole(request: NextRequest): Promise<AppRole | null> {
 
   const { data } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
   if (!data?.is_active || !isAppRole(data.role)) return null;
-  // Must match getSiteSession(): DEVELOPER_EMAILS + confirmed Supabase e-mail.
-  if (isDeveloperUser(user)) return developerViewRole(request.cookies.get(DEV_ROLE_COOKIE)?.value);
+  // Must match getSiteSession(): admin role and developer view need an AAL2 (TOTP) session.
+  const demo = isDemoEmail(user.email);
+  const developer = !demo && isDeveloperUser(user);
+  if (developer || roleRequiresMfa(data.role, demo)) {
+    const aal2 = isAal2(await assuranceLevel(supabase));
+    if (developer && aal2) return developerViewRole(request.cookies.get(DEV_ROLE_COOKIE)?.value);
+    if (roleRequiresMfa(data.role, demo) && !aal2) return null;
+  }
   return data.role;
 }
 

@@ -23,6 +23,8 @@ import { PasswordField } from '@/components/auth/PasswordField';
 import { checkPhone, DEFAULT_PHONE_COUNTRY, phoneProblemText } from '@/lib/phone';
 import { emailProblem, nameProblem, normalizeStudentNo, STUDENT_NO_MAX, studentNoProblem, tidyName } from '@/lib/auth/field-checks';
 import { signupPasswordProblem } from '@/lib/auth/signup';
+import { assuranceLevel, mfaStepFor } from '@/lib/auth/mfa';
+import { MfaStep } from '@/components/auth/MfaStep';
 
 type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm' | 'kvkkConsent';
 const FIELD_KEYS: FieldKey[] = ['firstName', 'lastName', 'studentNo', 'phone', 'email', 'password', 'confirm', 'kvkkConsent'];
@@ -33,7 +35,12 @@ function FieldError({ id, message }: { id: string; message?: string | null }) {
   return <p id={id} className="mt-1 text-xs text-red-600" role="alert">{message}</p>;
 }
 
-type Panel = 'login' | 'register' | 'check-email';
+type Panel = 'login' | 'register' | 'check-email' | 'mfa';
+
+/** Bot koruması (BOT-01, Cloudflare Turnstile) bağlanınca dolar; şimdilik Supabase'e boş gider. */
+function currentCaptchaToken(): string | undefined {
+  return undefined;
+}
 
 // Demo login UI is shown only when the build sets NEXT_PUBLIC_DEMO_MODE=true;
 // the server also requires DEMO_MODE=true and the DEMO_*_EMAIL/PASSWORD accounts.
@@ -60,6 +67,8 @@ export default function LoginPage() {
   const [sentTo, setSentTo] = useState('');
   const [resendIn, setResendIn] = useState(0);
   const [forgotSent, setForgotSent] = useState(false);
+  const [mfaMode, setMfaMode] = useState<'verify' | 'enroll'>('verify');
+  const [mfaRole, setMfaRole] = useState<AppRole | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -79,6 +88,32 @@ export default function LoginPage() {
     if (auth === 'confirmed') setNotice('E-postan doğrulandıysa şimdi giriş yapabilirsin.');
     else if (auth === 'reset-link') setError('Şifre bağlantısı bu tarayıcıda açılamadı. Bağlantıyı istediğin tarayıcıda aç ya da yeni bağlantı iste.');
     else if (auth === 'link') setError('Bağlantının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.');
+  }, []);
+
+  // An admin with a password-only (AAL1) session lands here from the middleware: finish the TOTP step.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const supabase = createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user || !active) return;
+        const { data: profile } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
+        if (!active || !profile?.is_active || !isAppRole(profile.role)) return;
+        const step = mfaStepFor(profile.role, await assuranceLevel(supabase));
+        if (step === 'none' || !active) return;
+        setMfaRole(profile.role);
+        setMfaMode(step);
+        setPanel('mfa');
+      } catch {
+        // Supabase yapılandırılmamış: normal giriş ekranı.
+      }
+    })();
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -163,7 +198,11 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { error: signError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      const { error: signError } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+        options: { captchaToken: currentCaptchaToken() },
+      });
       if (signError) {
         setError(userErrorMessage(signError));
         return;
@@ -183,6 +222,14 @@ export default function LoginPage() {
       if (!profile?.is_active || !isAppRole(profile.role)) {
         setError('Profil bulunamadı veya pasif');
         await supabase.auth.signOut();
+        return;
+      }
+      const step = mfaStepFor(profile.role, await assuranceLevel(supabase));
+      if (step !== 'none') {
+        setPassword('');
+        setMfaRole(profile.role);
+        setMfaMode(step);
+        setPanel('mfa');
         return;
       }
       router.replace(homePathForRole(profile.role));
@@ -257,6 +304,7 @@ export default function LoginPage() {
           kvkkConsent,
           locale: lang,
           website,
+          captchaToken: currentCaptchaToken(),
         }),
       });
       const payload = (await response.json().catch(() => null)) as { error?: string; field?: string } | null;
@@ -288,7 +336,7 @@ export default function LoginPage() {
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
         email: sentTo,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken: currentCaptchaToken() },
       });
       if (resendError) {
         setError(userErrorMessage(resendError));
@@ -317,6 +365,7 @@ export default function LoginPage() {
       const supabase = createClient();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(key, {
         redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset`,
+        captchaToken: currentCaptchaToken(),
       });
       // Hesap olup olmadığı söylenmez; yalnızca hız sınırı gibi hatalar gösterilir.
       if (resetError && (resetError.status === 429 || /rate limit/i.test(resetError.message))) {
@@ -332,7 +381,13 @@ export default function LoginPage() {
   }
 
   const title =
-    panel === 'register' ? 'Kayıt ol' : panel === 'check-email' ? 'E-postanı kontrol et' : 'Giriş yap';
+    panel === 'register'
+      ? 'Kayıt ol'
+      : panel === 'check-email'
+        ? 'E-postanı kontrol et'
+        : panel === 'mfa'
+          ? 'İki adımlı doğrulama'
+          : 'Giriş yap';
 
   const resetSteps = [
     {
@@ -605,6 +660,27 @@ export default function LoginPage() {
                 <button type="button" className={linkButtonClass} onClick={() => openPanel('login')}>Giriş yap</button>
               </p>
             </form>
+          ) : null}
+
+          {panel === 'mfa' ? (
+            <MfaStep
+              mode={mfaMode}
+              onDone={() => {
+                router.replace(homePathForRole(mfaRole ?? 'student'));
+                router.refresh();
+              }}
+              onCancel={() => {
+                void (async () => {
+                  try {
+                    await createClient().auth.signOut();
+                  } catch {
+                    // yoksay
+                  }
+                  setMfaRole(null);
+                  openPanel('login');
+                })();
+              }}
+            />
           ) : null}
 
           {panel === 'check-email' ? (

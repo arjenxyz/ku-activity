@@ -1,5 +1,6 @@
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { StudentProfileForm } from '@/components/profile/StudentProfileForm';
+import { MfaSettings } from '@/components/profile/MfaSettings';
 
 export default function ProfilePage() {
   return (
@@ -18,6 +19,9 @@ export default function ProfilePage() {
         </header>
         <div className="mt-8">
           <StudentProfileForm />
+        </div>
+        <div className="mt-6">
+          <MfaSettings />
         </div>
       </div>
     </div>
