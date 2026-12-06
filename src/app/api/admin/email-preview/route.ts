@@ -3,6 +3,7 @@ import { render } from 'react-email';
 import { requireRole } from '@/lib/auth/require-role';
 import { getEmailConfig } from '@/lib/email/config';
 import { toEmailLocale } from '@/lib/email/format';
+import { AUTH_KINDS, authSampleElement } from '@/lib/email/test-send';
 import { buildEmail, isNotificationKind, KIND_LABELS, NOTIFICATION_KINDS, SAMPLE_NAME, SAMPLE_NOW, samplePayload } from '@/lib/email/registry';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,7 @@ function escapeHtml(value: string) {
  *        GET /api/admin/email-preview?kind=...   → örnek veriyle HTML
  *        &format=text                            → düz metin sürümü
  *        &lang=en                                → İngilizce sürüm
+ *        GET /api/admin/email-preview?auth=...   → Supabase auth şablonu (örnek bağlantıyla)
  */
 export async function GET(request: Request) {
   const auth = await requireRole(['admin']);
@@ -32,6 +34,20 @@ export async function GET(request: Request) {
   const kind = url.searchParams.get('kind');
   const locale = toEmailLocale(url.searchParams.get('lang'));
   const baseUrl = getEmailConfig().baseUrl;
+
+  const authKind = url.searchParams.get('auth');
+  if (authKind !== null) {
+    const match = AUTH_KINDS.find((k) => k === authKind);
+    if (!match) return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
+    const built = authSampleElement(match, locale, baseUrl);
+    if (url.searchParams.get('format') === 'text') {
+      const text = await render(built.element, { plainText: true });
+      return new NextResponse(`Konu: ${built.subject}\n\n${text}`, {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
+    return new NextResponse(await render(built.element), { headers: HTML_HEADERS });
+  }
 
   if (!kind) {
     const items = NOTIFICATION_KINDS.map((k) => {

@@ -42,6 +42,8 @@ export type MatrixRow = {
 /** Route → handler module. Add new routes here. */
 export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>>> = {
   '/api/admin/email-preview': () => import('@/app/api/admin/email-preview/route'),
+  '/api/admin/email-test': () => import('@/app/api/admin/email-test/route'),
+  '/api/dev/view': () => import('@/app/api/dev/view/route'),
   '/api/admin/events': () => import('@/app/api/admin/events/route'),
   '/api/admin/events/delete-challenge': () => import('@/app/api/admin/events/delete-challenge/route'),
   '/api/admin/sponsors': () => import('@/app/api/admin/sponsors/route'),
@@ -117,6 +119,18 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   }),
   ...rows('/api/admin/email-preview', 'GET', { ...NON_ADMIN, admin: 200 }),
   ...rows('/api/admin/email-preview', 'GET', { admin: 200, student: 403 }, { query: 'kind=payment_due' }),
+  ...rows('/api/admin/email-preview', 'GET', { admin: 200, student: 403 }, { query: 'auth=reset_password&lang=en' }),
+  // Test sends go only to the caller's own confirmed Supabase e-mail; demo sessions have none.
+  ...rows('/api/admin/email-test', 'GET', { ...NON_ADMIN, admin: 200 }),
+  ...rows('/api/admin/email-test', 'POST', { ...NON_ADMIN, admin: 403 }, {
+    body: { group: 'notification', kind: 'payment_due', locale: 'tr' },
+    note: 'admin is a demo session: NO_VERIFIED_EMAIL',
+  }),
+  // Developer view switch: 404 for everyone who is not a DEVELOPER_EMAILS Supabase user.
+  ...rows('/api/dev/view', 'POST', { anon: 404, student: 404, otherStudent: 404, staff: 404, admin: 404 }, {
+    body: { role: 'admin' },
+    env: { DEVELOPER_EMAILS: 'admin@demo.local,mehmet@example.test' },
+  }),
 
   // --- Admin only -----------------------------------------------------------
   ...rows('/api/admin/events', 'GET', { ...NON_ADMIN, admin: 200 }),

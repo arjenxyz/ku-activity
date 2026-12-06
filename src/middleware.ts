@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { updateSession, getSupabaseMiddlewareClient } from '@/utils/supabase/middleware';
 import { homePathForRole, isAppRole, type AppRole } from '@/lib/auth/roles';
 import { DEMO_COOKIE, verifyDemoCookie } from '@/lib/auth/demo-cookie';
+import { DEV_ROLE_COOKIE, developerViewRole, isDeveloperUser } from '@/lib/auth/developer';
 
 const PUBLIC_PREFIXES = [
   '/login',
@@ -42,6 +43,8 @@ async function getRole(request: NextRequest): Promise<AppRole | null> {
 
   const { data } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
   if (!data?.is_active || !isAppRole(data.role)) return null;
+  // Must match getSiteSession(): DEVELOPER_EMAILS + confirmed Supabase e-mail, never the demo cookie.
+  if (isDeveloperUser(user)) return developerViewRole(request.cookies.get(DEV_ROLE_COOKIE)?.value);
   return data.role;
 }
 

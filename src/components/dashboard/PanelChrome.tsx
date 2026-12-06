@@ -44,7 +44,7 @@ const ROLE_LABELS: Record<AppRole, string> = {
 };
 
 function PanelSessionCard({ compact }: { compact?: boolean }) {
-  const [session, setSession] = useState<{ name: string; role: AppRole; demo: boolean } | null>(
+  const [session, setSession] = useState<{ name: string; role: AppRole; demo: boolean; developer?: boolean } | null>(
     null
   );
 
@@ -52,7 +52,7 @@ function PanelSessionCard({ compact }: { compact?: boolean }) {
     void (async () => {
       const response = await fetch('/api/session');
       const payload = (await response.json().catch(() => null)) as {
-        session?: { name: string; role: AppRole; demo: boolean } | null;
+        session?: { name: string; role: AppRole; demo: boolean; developer?: boolean } | null;
       } | null;
       setSession(payload?.session ?? null);
     })();
@@ -60,7 +60,7 @@ function PanelSessionCard({ compact }: { compact?: boolean }) {
 
   const name = session?.name ?? 'Oturum…';
   const meta = session
-    ? `${ROLE_LABELS[session.role]}${session.demo ? ' · Demo' : ''}`
+    ? `${ROLE_LABELS[session.role]}${session.demo ? ' · Demo' : ''}${session.developer ? ' · Geliştirici' : ''}`
     : '…';
 
   return (

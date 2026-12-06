@@ -33,6 +33,7 @@ export const ADMIN_NAV: NavSection[] = [
   { href: '/admin/team', label: 'Ekip ilanı', icon: 'users' },
   { href: '/admin/sponsors', label: 'Sponsorlar', icon: 'star' },
   { href: '/admin/egitim', label: 'Panel Eğitimi', icon: 'clipboard' },
+  { href: '/admin/eposta-testi', label: 'E-posta testi', icon: 'file' },
   { href: '/admin/audit-logs', label: 'Denetim kayıtları', icon: 'file' },
   { href: '/admin/settings', label: 'Ayarlar', icon: 'settings' },
 ];

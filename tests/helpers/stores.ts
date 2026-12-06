@@ -13,6 +13,7 @@ export const MEMORY_STORE_KEYS = [
   '__emsTeamMembersV1',
   '__emsTeamStoreV1',
   '__emsEventDeleteChallenges',
+  '__emsEmailTestSends',
 ] as const;
 
 /** Keys that hold expensive non-data singletons and must survive resets. */

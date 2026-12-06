@@ -13,7 +13,20 @@ export type Profile = {
   is_active: boolean;
 };
 
-export async function getSessionProfile(): Promise<Profile | null> {
+/** Supabase Auth'un doğruladığı oturum kullanıcısından gerekli alanlar. */
+export type AuthIdentity = {
+  id: string;
+  email: string | null;
+  email_confirmed_at: string | null;
+};
+
+export type SessionIdentity = {
+  profile: Profile;
+  authUser: AuthIdentity;
+};
+
+/** Aktif profili ve onu taşıyan Auth kullanıcısını birlikte döndürür. */
+export async function getSessionIdentity(): Promise<SessionIdentity | null> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -29,5 +42,16 @@ export async function getSessionProfile(): Promise<Profile | null> {
   if (error || !data || !isAppRole(data.role)) return null;
   if (!data.is_active) return null;
 
-  return data as Profile;
+  return {
+    profile: data as Profile,
+    authUser: {
+      id: user.id,
+      email: user.email ?? null,
+      email_confirmed_at: user.email_confirmed_at ?? null,
+    },
+  };
+}
+
+export async function getSessionProfile(): Promise<Profile | null> {
+  return (await getSessionIdentity())?.profile ?? null;
 }

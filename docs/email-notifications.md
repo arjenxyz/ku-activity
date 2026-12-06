@@ -84,6 +84,13 @@ Dosyalar:
 - `npm run email:export` → `.email-preview/` altına her şablonun HTML ve metin hâli; Supabase Auth şablonlarını da
   `supabase/templates/` altına yeniden üretir.
 - `npm run email:dev` → React Email'in canlı önizleme sunucusu (`localhost:3001`).
+- **Admin → E-posta testi** (`/admin/eposta-testi`): 13 bildirim + 4 Supabase auth şablonu, Türkçe/İngilizce önizleme ve
+  "Kendime gönder". `POST /api/admin/email-test` seçilen tek şablonu örnek veriyle, konusu `[TEST] ` ile başlayarak
+  **yalnızca oturumdaki adminin Supabase Auth'ta onaylı e-postasına** yollar (istekten adres alınmaz; demo oturumu gönderemez).
+  `notification_outbox`'a yazmaz, dedupe'u etkilemez; `EMAIL_DRY_RUN` / `EMAIL_ALLOWLIST` bu el ile testlere uygulanmaz.
+  Kullanıcı başına dakikada 5, saatte 40 gönderim (sunucu örneği başına, bellek içi). Kayıt: `email_test_send` log satırı
+  (adres yazılmaz), Resend'de `category=test` etiketi. `EMAIL_FROM` yoksa `onboarding@resend.dev` kullanılır; bu gönderen
+  yalnızca Resend hesabı sahibinin adresine teslim eder.
 
 ## Canlıya alma adımları (Arjen)
 
