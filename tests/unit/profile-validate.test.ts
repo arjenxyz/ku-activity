@@ -21,7 +21,7 @@ describe('profile validation', () => {
         fullName: 'Ayşe Yılmaz',
         department: 'Turizm İşletmeciliği',
         classYear: '3',
-        phone: '5320000184',
+        phone: '+905320000184',
       },
     });
   });

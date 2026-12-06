@@ -4,8 +4,11 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { FiAlertCircle, FiCheck, FiLock, FiRefreshCw } from 'react-icons/fi';
 import { FormSelect } from '@/components/auth/FormSelect';
 import { classOptions, DEPARTMENT_CHOICES, OTHER_DEPARTMENT } from '@/lib/faculty';
+import { PhoneField, type PhoneValue } from '@/components/auth/PhoneField';
+import { callingCode, DEFAULT_PHONE_COUNTRY, splitStoredPhone } from '@/lib/phone';
+import { toErrorLocale } from '@/lib/i18n/error-messages';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
 import {
-  normalizeTrMobile,
   resolveDepartmentUi,
   splitFullName,
   validateProfilePatch,
@@ -60,7 +63,9 @@ export function StudentProfileForm() {
   const [department, setDepartment] = useState(DEPARTMENT_CHOICES[0]?.value ?? '');
   const [otherDepartment, setOtherDepartment] = useState('');
   const [classYear, setClassYear] = useState('1');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState<PhoneValue>({ country: DEFAULT_PHONE_COUNTRY, national: '' });
+  const lang = toErrorLocale(useLocale().locale);
+  const phoneString = phone.national ? `+${callingCode(phone.country)}${phone.national}` : '';
   const [loadError, setLoadError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<Partial<Record<FieldKey, string>>>({});
@@ -79,7 +84,7 @@ export function StudentProfileForm() {
     const years = classOptions(deptUi.department).map((item) => item.value);
     const year = row.classYear && years.includes(row.classYear) ? row.classYear : years[0] ?? '1';
     setClassYear(year);
-    setPhone(normalizeTrMobile(row.phone ?? ''));
+    setPhone(splitStoredPhone(row.phone));
   }, []);
 
   const loadProfile = useCallback(async () => {
@@ -136,7 +141,10 @@ export function StudentProfileForm() {
       department: deptUi.department,
       otherDepartment: deptUi.otherDepartment,
       classYear: year,
-      phone: normalizeTrMobile(profile.phone ?? ''),
+      phone: (() => {
+        const stored = splitStoredPhone(profile.phone);
+        return stored.national ? `+${callingCode(stored.country)}${stored.national}` : '';
+      })(),
     };
   }, [profile]);
 
@@ -148,9 +156,9 @@ export function StudentProfileForm() {
       department !== baseline.department ||
       otherDepartment.trim() !== baseline.otherDepartment ||
       classYear !== baseline.classYear ||
-      normalizeTrMobile(phone) !== baseline.phone
+      phoneString !== baseline.phone
     );
-  }, [baseline, firstName, lastName, department, otherDepartment, classYear, phone]);
+  }, [baseline, firstName, lastName, department, otherDepartment, classYear, phoneString]);
 
   function clearFieldError(key: FieldKey) {
     setFieldError((prev) => {
@@ -173,7 +181,7 @@ export function StudentProfileForm() {
       department,
       otherDepartment,
       classYear,
-      phone,
+      phone: phoneString,
     });
     if (!validated.ok) {
       setError(validated.error);
@@ -344,30 +352,16 @@ export function StudentProfileForm() {
           <label htmlFor="phone" className="mb-1.5 block text-sm font-medium text-slate-700">
             Telefon
           </label>
-          <div className="flex gap-2">
-            <span className="inline-flex h-[42px] shrink-0 items-center rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-600">
-              +90
-            </span>
-            <input
-              id="phone"
-              name="phone"
-              type="tel"
-              inputMode="numeric"
-              autoComplete="tel-national"
-              className={fieldError.phone ? inputBad : inputOk}
-              value={phone}
-              onChange={(e) => {
-                setPhone(normalizeTrMobile(e.target.value));
-                clearFieldError('phone');
-              }}
-              placeholder="5xxxxxxxxx"
-              maxLength={10}
-            />
-          </div>
-          <p className="mt-1 text-[11px] text-slate-400">05xx xxx xx xx — baştaki 0 olmadan</p>
-          {fieldError.phone ? (
-            <p className="mt-1 text-xs text-red-600">{fieldError.phone}</p>
-          ) : null}
+          <PhoneField
+            id="phone"
+            locale={lang}
+            value={phone}
+            onChange={(next) => {
+              setPhone(next);
+              clearFieldError('phone');
+            }}
+            error={fieldError.phone}
+          />
         </div>
 
         <div>

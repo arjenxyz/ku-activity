@@ -19,7 +19,19 @@ import { btnSecondary, cardClass } from '@/components/ui/styles';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { classOptions, DEPARTMENT_CHOICES, OTHER_DEPARTMENT } from '@/lib/faculty';
 import { FormSelect } from '@/components/auth/FormSelect';
-import { userErrorMessage } from '@/lib/i18n/error-messages';
+import { toErrorLocale, userErrorMessage } from '@/lib/i18n/error-messages';
+import { useLocale } from '@/lib/i18n/LocaleProvider';
+import { PhoneField, type PhoneValue } from '@/components/auth/PhoneField';
+import { PasswordField } from '@/components/auth/PasswordField';
+import { checkPhone, DEFAULT_PHONE_COUNTRY, phoneProblemText } from '@/lib/phone';
+import { emailProblem, nameProblem, newPasswordProblem, studentNoProblem, tidyName } from '@/lib/auth/field-checks';
+
+type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm';
+
+function FieldError({ id, message }: { id: string; message?: string | null }) {
+  if (!message) return null;
+  return <p id={id} className="mt-1 text-xs text-red-600" role="alert">{message}</p>;
+}
 
 type Panel = 'login' | 'register' | 'pending';
 
@@ -35,7 +47,10 @@ export default function LoginPage() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [studentNo, setStudentNo] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useState<PhoneValue>({ country: DEFAULT_PHONE_COUNTRY, national: '' });
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
+  const { locale: siteLocale } = useLocale();
+  const lang = toErrorLocale(siteLocale);
   const [department, setDepartment] = useState('');
   const [otherDepartment, setOtherDepartment] = useState('');
   const [classYear, setClassYear] = useState('');
@@ -77,7 +92,8 @@ export default function LoginPage() {
     setConfirm('');
     setFirstName('');
     setLastName('');
-    setPhone('');
+    setPhone({ country: DEFAULT_PHONE_COUNTRY, national: '' });
+    setFieldErrors({});
     setDepartment('');
     setOtherDepartment('');
     setClassYear('');
@@ -220,34 +236,38 @@ export default function LoginPage() {
     }
   }
 
+  function setFieldError(key: FieldKey, message: string | null) {
+    setFieldErrors((current) => {
+      const next = { ...current };
+      if (message) next[key] = message;
+      else delete next[key];
+      return next;
+    });
+  }
+
   function onRegister(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) {
-      setError('Şifre en az 8 karakter olmalı');
+    const phoneCheck = checkPhone(phone.country, phone.national);
+    const problems: Partial<Record<FieldKey, string>> = {};
+    const first = nameProblem(firstName, 'first', lang);
+    if (first) problems.firstName = first;
+    const last = nameProblem(lastName, 'last', lang);
+    if (last) problems.lastName = last;
+    const student = studentNoProblem(studentNo, lang);
+    if (student) problems.studentNo = student;
+    if (!phoneCheck.ok) problems.phone = phoneProblemText(phoneCheck.reason, phone.country, lang);
+    const mail = emailProblem(email, lang);
+    if (mail) problems.email = mail;
+    const pw = newPasswordProblem(password, lang);
+    if (pw) problems.password = pw;
+    if (password !== confirm) problems.confirm = lang === 'tr' ? 'Şifreler aynı değil.' : "Passwords don't match.";
+    setFieldErrors(problems);
+    if (Object.keys(problems).length > 0 || !phoneCheck.ok) {
+      setError(lang === 'tr' ? 'Kırmızı işaretli alanları düzelt.' : 'Fix the fields marked in red.');
       return;
     }
-    if (password !== confirm) {
-      setError('Şifreler aynı değil');
-      return;
-    }
-    if (!/^\d{9}$/.test(studentNo.trim())) {
-      setError('Öğrenci numarası 9 haneli olmalı');
-      return;
-    }
-    const phoneDigits = phone.replace(/\D/g, '');
-    const normalizedPhone =
-      phoneDigits.length === 12 && phoneDigits.startsWith('90')
-        ? `0${phoneDigits.slice(2)}`
-        : phoneDigits.length === 10 && phoneDigits.startsWith('5')
-          ? `0${phoneDigits}`
-          : phoneDigits.length === 11 && phoneDigits.startsWith('05')
-            ? phoneDigits
-            : null;
-    if (!normalizedPhone) {
-      setError('Telefon numarası 05xx xxx xx xx biçiminde olmalı');
-      return;
-    }
+    const normalizedPhone = phoneCheck.e164;
     if (department === OTHER_DEPARTMENT && !otherDepartment.trim()) {
       setError('Bölüm adını yaz');
       return;
@@ -268,9 +288,9 @@ export default function LoginPage() {
     const record = saveSignup({
       email: key,
       password,
-      firstName: firstName.trim(),
-      lastName: lastName.trim(),
-      fullName: `${firstName.trim()} ${lastName.trim()}`,
+      firstName: tidyName(firstName, lang),
+      lastName: tidyName(lastName, lang),
+      fullName: `${tidyName(firstName, lang)} ${tidyName(lastName, lang)}`,
       studentNo: studentNo.trim(),
       phone: normalizedPhone,
       department: department === OTHER_DEPARTMENT ? otherDepartment.trim() : department,
@@ -388,7 +408,7 @@ export default function LoginPage() {
                     <form onSubmit={onCheckCode} className="space-y-4">
                       <div>
                         <label htmlFor="resetEmail" className={labelClass}>E-posta</label>
-                        <input id="resetEmail" type="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+                        <input id="resetEmail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
                       </div>
                       <div>
                         <label htmlFor="resetCode" className={labelClass}>Yönetici kodu</label>
@@ -401,11 +421,11 @@ export default function LoginPage() {
                     <form onSubmit={onResetPassword} className="space-y-4">
                       <div>
                         <label htmlFor="newPassword" className={labelClass}>Yeni şifre</label>
-                        <input id="newPassword" type="password" required className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
+                        <PasswordField id="newPassword" autoComplete="new-password" strength locale={lang} value={password} onChange={setPassword} />
                       </div>
                       <div>
                         <label htmlFor="newConfirm" className={labelClass}>Yeni şifre tekrar</label>
-                        <input id="newConfirm" type="password" required className={inputClass} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+                        <PasswordField id="newConfirm" autoComplete="new-password" locale={lang} value={confirm} onChange={setConfirm} />
                       </div>
                       {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
                       <button type="submit" className={primaryButtonClass}>Şifreyi kaydet ve girişe dön</button>
@@ -476,7 +496,7 @@ export default function LoginPage() {
             <form onSubmit={onLogin} className="space-y-4">
                 <div>
                   <label htmlFor="email" className={labelClass}>E-posta</label>
-                  <input id="email" type="email" autoComplete="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <input id="email" type="email" inputMode="email" autoComplete="username email" autoCapitalize="none" autoCorrect="off" spellCheck={false} required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmail((v) => v.trim())} />
                 </div>
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
@@ -485,7 +505,7 @@ export default function LoginPage() {
                       Şifremi unuttum
                     </button>
                   </div>
-                  <input id="password" type="password" autoComplete="current-password" required className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <PasswordField id="password" autoComplete="current-password" locale={lang} value={password} onChange={setPassword} />
                 </div>
                 {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
                 <button type="submit" className={primaryButtonClass} disabled={loading}>
@@ -505,19 +525,22 @@ export default function LoginPage() {
               <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="firstName" className={labelClass}>Ad</label>
-                <input id="firstName" autoComplete="given-name" required className={inputClass} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+                <input id="firstName" autoComplete="given-name" autoCapitalize="words" enterKeyHint="next" required maxLength={40} aria-invalid={Boolean(fieldErrors.firstName)} aria-describedby="firstName-err" className={`${inputClass}${fieldErrors.firstName ? ' !border-red-300' : ''}`} value={firstName} onChange={(e) => { setFirstName(e.target.value); setFieldError('firstName', null); }} onBlur={() => { if (firstName.trim()) { setFirstName(tidyName(firstName, lang)); setFieldError('firstName', nameProblem(firstName, 'first', lang)); } }} />
+                <FieldError id="firstName-err" message={fieldErrors.firstName} />
               </div>
               <div>
                 <label htmlFor="lastName" className={labelClass}>Soyad</label>
-                <input id="lastName" autoComplete="family-name" required className={inputClass} value={lastName} onChange={(e) => setLastName(e.target.value)} />
+                <input id="lastName" autoComplete="family-name" autoCapitalize="words" enterKeyHint="next" required maxLength={40} aria-invalid={Boolean(fieldErrors.lastName)} aria-describedby="lastName-err" className={`${inputClass}${fieldErrors.lastName ? ' !border-red-300' : ''}`} value={lastName} onChange={(e) => { setLastName(e.target.value); setFieldError('lastName', null); }} onBlur={() => { if (lastName.trim()) { setLastName(tidyName(lastName, lang)); setFieldError('lastName', nameProblem(lastName, 'last', lang)); } }} />
+                <FieldError id="lastName-err" message={fieldErrors.lastName} />
               </div>
               <div>
                 <label htmlFor="studentNo" className={labelClass}>Öğrenci no</label>
-                <input id="studentNo" inputMode="numeric" autoComplete="off" required placeholder="202100184" className={inputClass} value={studentNo} onChange={(e) => setStudentNo(e.target.value)} />
+                <input id="studentNo" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" required maxLength={9} placeholder="202100184" aria-invalid={Boolean(fieldErrors.studentNo)} aria-describedby="studentNo-err" className={`${inputClass}${fieldErrors.studentNo ? ' !border-red-300' : ''}`} value={studentNo} onChange={(e) => { setStudentNo(e.target.value.replace(/\D/g, '').slice(0, 9)); setFieldError('studentNo', null); }} onBlur={() => { if (studentNo) setFieldError('studentNo', studentNoProblem(studentNo, lang)); }} />
+                <FieldError id="studentNo-err" message={fieldErrors.studentNo} />
               </div>
               <div>
                 <label htmlFor="phone" className={labelClass}>Telefon</label>
-                <input id="phone" type="tel" autoComplete="tel" required placeholder="05xx xxx xx xx" className={inputClass} value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <PhoneField id="phone" required locale={lang} value={phone} onChange={(next) => { setPhone(next); setFieldError('phone', null); }} error={fieldErrors.phone} />
               </div>
               <div>
                 <label htmlFor="department" className={labelClass}>Bölüm</label>
@@ -558,15 +581,16 @@ export default function LoginPage() {
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="regEmail" className={labelClass}>E-posta</label>
-                <input id="regEmail" type="email" autoComplete="email" required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input id="regEmail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" required maxLength={254} aria-invalid={Boolean(fieldErrors.email)} aria-describedby="regEmail-err" className={`${inputClass}${fieldErrors.email ? ' !border-red-300' : ''}`} value={email} onChange={(e) => { setEmail(e.target.value); setFieldError('email', null); }} onBlur={() => { const v = email.trim(); setEmail(v); if (v) setFieldError('email', emailProblem(v, lang)); }} />
+                <FieldError id="regEmail-err" message={fieldErrors.email} />
               </div>
               <div>
                 <label htmlFor="regPassword" className={labelClass}>Şifre</label>
-                <input id="regPassword" type="password" autoComplete="new-password" required className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} />
+                <PasswordField id="regPassword" autoComplete="new-password" strength locale={lang} value={password} onChange={(v) => { setPassword(v); setFieldError('password', null); }} error={fieldErrors.password} />
               </div>
               <div>
                 <label htmlFor="regConfirm" className={labelClass}>Şifre tekrar</label>
-                <input id="regConfirm" type="password" autoComplete="new-password" required className={inputClass} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
+                <PasswordField id="regConfirm" autoComplete="new-password" locale={lang} value={confirm} onChange={(v) => { setConfirm(v); setFieldError('confirm', null); }} error={fieldErrors.confirm ?? (confirm && password && confirm.length >= password.length && confirm !== password ? (lang === 'tr' ? 'Şifreler aynı değil.' : "Passwords don't match.") : null)} />
               </div>
               </div>
               {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}

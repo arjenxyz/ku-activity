@@ -11,6 +11,7 @@ import {
   RECEIPT_FILE_TYPE_ERROR,
 } from '@/lib/payments/receipt-file';
 import { userErrorMessage } from '@/lib/i18n/error-messages';
+import { formatStoredPhone } from '@/lib/phone';
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
@@ -183,7 +184,7 @@ export function AdminParticipantDetail({
           <DetailRow label="Öğrenci no" value={row.studentNo} />
           <DetailRow label="Bölüm" value={row.department} />
           <DetailRow label="Sınıf" value={row.classYear} />
-          <DetailRow label="Telefon" value={row.phone} />
+          <DetailRow label="Telefon" value={row.phone ? formatStoredPhone(row.phone) : row.phone} />
           <DetailRow label="E-posta" value={row.email} />
           <DetailRow label="Etkinlik" value={row.event} />
           <DetailRow label="Kayıt tarihi" value={row.registeredAt} />

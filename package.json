@@ -24,6 +24,7 @@
     "@upstash/redis": "^1.34.9",
     "dayjs": "^1.11.13",
     "html5-qrcode": "^2.3.8",
+    "libphonenumber-js": "^1.13.18",
     "mupdf": "^1.28.0",
     "next": "^15.5.29",
     "pdf-parse": "^2.4.5",

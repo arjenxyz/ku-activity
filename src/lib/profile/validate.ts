@@ -3,6 +3,7 @@ import {
   DEPARTMENT_CHOICES,
   OTHER_DEPARTMENT,
 } from '@/lib/faculty';
+import { normalizePhone, phoneProblemText } from '@/lib/phone';
 
 export type ProfilePatchInput = {
   firstName?: string;
@@ -20,11 +21,11 @@ export type ValidatedProfilePatch = {
   fullName: string;
   department: string;
   classYear: string;
+  /** E.164, ör. `+905349685687` */
   phone: string;
 };
 
 const PART_RE = /^[\p{L}'.-]{1,40}$/u;
-const TR_MOBILE_RE = /^5\d{9}$/;
 
 export function digitsOnlyPhone(value: string) {
   return value.replace(/\D/g, '').slice(0, 15);
@@ -129,17 +130,11 @@ export function validateProfilePatch(
     return { ok: false, error: 'Bu bölüm için geçersiz sınıf', field: 'classYear' };
   }
 
-  const phone = normalizeTrMobile(input.phone ?? '');
-  if (!phone) {
-    return { ok: false, error: 'Telefon gerekli', field: 'phone' };
+  const phoneCheck = normalizePhone(input.phone ?? '');
+  if (!phoneCheck.ok) {
+    return { ok: false, error: phoneProblemText(phoneCheck.reason, phoneCheck.country ?? 'TR', 'tr'), field: 'phone' };
   }
-  if (!TR_MOBILE_RE.test(phone)) {
-    return {
-      ok: false,
-      error: 'Telefon 5 ile başlayan 10 haneli olmalı (05xx…)',
-      field: 'phone',
-    };
-  }
+  const phone = phoneCheck.e164;
 
   return {
     ok: true,
