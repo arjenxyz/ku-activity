@@ -10,6 +10,7 @@ import { classOptions, DEPARTMENT_CHOICES, OTHER_DEPARTMENT } from '@/lib/facult
 import { callingCodeChoices, findCallingCode, matchCallingCode } from '@/lib/calling-codes';
 import { FormSelect } from '@/components/auth/FormSelect';
 import { cardClass } from '@/components/ui/styles';
+import { normalizeStudentNo, STUDENT_NO_MAX, studentNoProblem } from '@/lib/auth/field-checks';
 
 function Field({
   id,
@@ -87,8 +88,9 @@ export default function ForumPage() {
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
-    if (!/^\d{9}$/.test(studentNo.trim())) {
-      setError('Öğrenci numarası 9 haneli olmalı');
+    const studentProblem = studentNoProblem(studentNo);
+    if (studentProblem) {
+      setError(studentProblem);
       return;
     }
     const phoneDigits = phone.replace(/\D/g, '');
@@ -135,7 +137,7 @@ export default function ForumPage() {
   const phoneDigits = phone.replace(/\D/g, '');
   const phoneReady = phoneDigits.length > 0 && phoneError(callingCode, phoneDigits) === null;
   const departmentReady = department.length > 0 && (department !== OTHER_DEPARTMENT || otherDepartment.trim().length > 0);
-  const studentNote = studentNo.trim() && !/^\d{9}$/.test(studentNo.trim()) ? 'Öğrenci numarası 9 haneli olmalı' : null;
+  const studentNote = studentNo.trim() ? studentNoProblem(studentNo) : null;
   const phoneNote = phoneDigits && !phoneReady ? phoneError(callingCode, phoneDigits) : null;
   const emailNote = email.trim() && !email.includes('@') ? 'E-postada @ olmalı' : null;
   const passwordNote = password && password.length < 8 ? 'Şifre en az 8 karakter olmalı' : null;
@@ -144,7 +146,7 @@ export default function ForumPage() {
   const filled = [
     firstName.trim().length > 0,
     lastName.trim().length > 0,
-    /^\d{9}$/.test(studentNo.trim()),
+    studentNoProblem(studentNo) === null,
     phoneReady,
     contactDecision === 'accepted',
     departmentReady,
@@ -190,7 +192,7 @@ export default function ForumPage() {
                 <input id="forum-last" required autoComplete="family-name" disabled={locked(1)} className={inputClass} value={lastName} onChange={(e) => setLastName(e.target.value)} />
               </Field>
               <Field id="forum-no" label="Öğrenci no" locked={locked(2)} note={studentNote}>
-                <input id="forum-no" required inputMode="numeric" placeholder="202100184" disabled={locked(2)} className={inputClass} value={studentNo} onChange={(e) => setStudentNo(e.target.value)} />
+                <input id="forum-no" required inputMode="text" autoCapitalize="characters" autoCorrect="off" spellCheck={false} maxLength={STUDENT_NO_MAX} placeholder="202100184" disabled={locked(2)} className={inputClass} value={studentNo} onChange={(e) => setStudentNo(normalizeStudentNo(e.target.value))} />
               </Field>
               <Field id="forum-phone" label="Telefon" locked={locked(3)} note={phoneNote} className={codeOpen ? 'relative z-50' : undefined}>
                 <div className="flex gap-2 [container-type:inline-size]">

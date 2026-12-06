@@ -24,7 +24,7 @@ import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { PhoneField, type PhoneValue } from '@/components/auth/PhoneField';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { checkPhone, DEFAULT_PHONE_COUNTRY, phoneProblemText } from '@/lib/phone';
-import { emailProblem, nameProblem, newPasswordProblem, studentNoProblem, tidyName } from '@/lib/auth/field-checks';
+import { emailProblem, nameProblem, newPasswordProblem, normalizeStudentNo, STUDENT_NO_MAX, studentNoProblem, tidyName } from '@/lib/auth/field-checks';
 
 type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm';
 
@@ -291,7 +291,7 @@ export default function LoginPage() {
       firstName: tidyName(firstName, lang),
       lastName: tidyName(lastName, lang),
       fullName: `${tidyName(firstName, lang)} ${tidyName(lastName, lang)}`,
-      studentNo: studentNo.trim(),
+      studentNo: normalizeStudentNo(studentNo),
       phone: normalizedPhone,
       department: department === OTHER_DEPARTMENT ? otherDepartment.trim() : department,
       classYear,
@@ -535,7 +535,7 @@ export default function LoginPage() {
               </div>
               <div>
                 <label htmlFor="studentNo" className={labelClass}>Öğrenci no</label>
-                <input id="studentNo" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" required maxLength={9} placeholder="202100184" aria-invalid={Boolean(fieldErrors.studentNo)} aria-describedby="studentNo-err" className={`${inputClass}${fieldErrors.studentNo ? ' !border-red-300' : ''}`} value={studentNo} onChange={(e) => { setStudentNo(e.target.value.replace(/\D/g, '').slice(0, 9)); setFieldError('studentNo', null); }} onBlur={() => { if (studentNo) setFieldError('studentNo', studentNoProblem(studentNo, lang)); }} />
+                <input id="studentNo" inputMode="text" autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="off" enterKeyHint="next" required maxLength={STUDENT_NO_MAX} placeholder="202100184" aria-invalid={Boolean(fieldErrors.studentNo)} aria-describedby="studentNo-err" className={`${inputClass}${fieldErrors.studentNo ? ' !border-red-300' : ''}`} value={studentNo} onChange={(e) => { setStudentNo(normalizeStudentNo(e.target.value)); setFieldError('studentNo', null); }} onBlur={() => { if (studentNo) setFieldError('studentNo', studentNoProblem(studentNo, lang)); }} />
                 <FieldError id="studentNo-err" message={fieldErrors.studentNo} />
               </div>
               <div>

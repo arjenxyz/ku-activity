@@ -36,10 +36,22 @@ export function tidyName(value: string, locale: L = 'tr'): string {
     .join(' ');
 }
 
+/** Öğrenci numaraları okuldan okula değişir: harf, rakam ve - / . kabul edilir, 3–32 karakter. */
+export const STUDENT_NO_MAX = 32;
+export const STUDENT_NO_RE = /^[A-Za-z0-9][A-Za-z0-9./-]{1,30}[A-Za-z0-9]$/;
+
+/** Boşlukları atar, harfleri büyütür: " ab 12-34 " → "AB12-34". */
+export function normalizeStudentNo(value: string): string {
+  return value.replace(/\s+/g, '').toUpperCase().slice(0, STUDENT_NO_MAX);
+}
+
 export function studentNoProblem(value: string, locale: L = 'tr'): string | null {
-  const v = value.trim();
+  const v = normalizeStudentNo(value);
   if (!v) return pick(locale, 'Öğrenci numarası gerekli.', 'Student number is required.');
-  if (!/^\d{9}$/.test(v)) return pick(locale, `Öğrenci numarası 9 haneli olmalı (${v.length}/9).`, `Student number must be 9 digits (${v.length}/9).`);
+  if (v.length < 3) return pick(locale, 'Öğrenci numarası çok kısa.', 'Student number is too short.');
+  if (!STUDENT_NO_RE.test(v)) {
+    return pick(locale, 'Öğrenci numarasında yalnızca harf, rakam ve - / . olabilir.', 'Student number can only contain letters, digits and - / .');
+  }
   return null;
 }
 
