@@ -9,6 +9,7 @@ import { HomeFooter } from '@/components/home/HomeFooter';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { memberInitials, type TeamMember } from '@/lib/team';
 import { createClient } from '@/utils/supabase/client';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type RosterMember = TeamMember & { id?: string };
 type TeamOpening = { id: string; title: string; description: string | null };
@@ -160,7 +161,7 @@ export default function TeamPage() {
       note: note.trim() || null,
     });
     if (error) {
-      setApplyError(error.message);
+      setApplyError(userErrorMessage(error));
       return;
     }
     setApplyDone(true);

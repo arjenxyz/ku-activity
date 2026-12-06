@@ -10,6 +10,7 @@ import {
   RECEIPT_FILE_ACCEPT,
   RECEIPT_FILE_TYPE_ERROR,
 } from '@/lib/payments/receipt-file';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
@@ -76,7 +77,7 @@ export function AdminParticipantDetail({
       setMessage(`Dekont inceleme kuyruğuna alındı. ${hints}`);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
@@ -104,7 +105,7 @@ export function AdminParticipantDetail({
       setCashToken(payload?.handoff?.token ?? null);
       setMessage('Elden teslim QR hazır — yetkili okusun. Admin onayı gerekmez.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }

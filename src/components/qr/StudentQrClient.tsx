@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type RegOption = {
   id: string;
@@ -84,7 +85,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
       } | null;
       if (cancelled) return;
       if (!response.ok || !payload?.token) {
-        setError(payload?.error ?? 'QR yüklenemedi');
+        setError(userErrorMessage(payload?.error, 'QR yüklenemedi'));
         setToken(null);
         setManualCode(null);
         return;

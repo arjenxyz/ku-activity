@@ -9,6 +9,7 @@ import { FiArrowRight, FiDroplet, FiX } from 'react-icons/fi';
 import type { CatalogEvent } from '@/lib/events/catalog';
 import { emptyPlanning, formatFeeTry } from '@/lib/events/catalog';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Props = {
   event: CatalogEvent;
@@ -75,7 +76,7 @@ export function JoinApplyButton({
         registration?: { id: string };
       } | null;
       if (!response.ok) {
-        setError(payload?.error ?? 'Başvuru gönderilemedi');
+        setError(userErrorMessage(payload?.error, 'Başvuru gönderilemedi'));
         return;
       }
       setDone(true);

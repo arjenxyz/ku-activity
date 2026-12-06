@@ -19,6 +19,7 @@ import {
   RECEIPT_FILE_TYPE_ERROR,
 } from '@/lib/payments/receipt-file';
 import type { PaymentStatus } from '@/lib/payments/types';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Method = 'transfer' | 'cash';
 type CopyKey = 'iban' | 'name' | 'code';
@@ -144,7 +145,7 @@ export function FeePaymentModal({
       if (!response.ok) throw new Error(payload?.error ?? 'QR oluşturulamadı');
       setCashToken(payload?.handoff?.token ?? null);
     } catch (err) {
-      setCashError(err instanceof Error ? err.message : 'QR oluşturulamadı');
+      setCashError(userErrorMessage(err, 'QR oluşturulamadı'));
     } finally {
       setCashBusy(false);
     }
@@ -233,7 +234,7 @@ export function FeePaymentModal({
         onStatusChange?.();
       }
     } catch (err) {
-      setReceiptError(err instanceof Error ? err.message : 'Yükleme başarısız');
+      setReceiptError(userErrorMessage(err, 'Yükleme başarısız'));
     } finally {
       setReceiptBusy(false);
     }
@@ -265,7 +266,7 @@ export function FeePaymentModal({
       onStatusChange?.();
       onClose();
     } catch (err) {
-      setCancelError(err instanceof Error ? err.message : 'İptal başarısız');
+      setCancelError(userErrorMessage(err, 'İptal başarısız'));
     } finally {
       setCancelBusy(false);
     }

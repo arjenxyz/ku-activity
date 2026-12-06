@@ -12,6 +12,7 @@ import {
   STATUS_LABELS,
   emptyPlanning,
 } from '@/lib/events/catalog';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type AdminEvent = CatalogEvent & { registeredCount?: number };
 type DayDraft = { label: string; dateIso: string };
@@ -246,7 +247,7 @@ export function AdminEventForm({
       });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
-        setError(payload?.error ?? (mode === 'edit' ? 'Güncellenemedi' : 'Oluşturulamadı'));
+        setError(userErrorMessage(payload?.error, (mode === 'edit' ? 'Güncellenemedi' : 'Oluşturulamadı')));
         return;
       }
       router.push('/admin/events');

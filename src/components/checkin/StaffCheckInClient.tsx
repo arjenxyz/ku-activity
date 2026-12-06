@@ -9,6 +9,7 @@ import {
 } from '@/lib/qr-scanner';
 import { inputClass, labelClass, primaryButtonClass } from '@/components/auth/authStyles';
 import { cardClass } from '@/components/ui/styles';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type CatalogLite = {
   id: string;
@@ -94,7 +95,7 @@ export function StaffCheckInClient({
       const payload = (await response.json().catch(() => null)) as Result | null;
       if (!response.ok) {
         setResult(null);
-        setError(payload?.error ?? 'Check-in başarısız');
+        setError(userErrorMessage(payload?.error, 'Check-in başarısız'));
         return;
       }
       setResult(payload);

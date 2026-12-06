@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { FiArrowLeft } from 'react-icons/fi';
 import type { CustodyChannel, CustodyTransfer } from '@/lib/payments/types';
 import { moneyTry } from '@/lib/demo/participants-ui';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Holder = { staffId: string; staffName: string; amount: number; count: number };
 
@@ -70,7 +71,7 @@ export function AdminCustodyPanel() {
       setMessage('Devir QR hazır — alıcı yetkili okusun.');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
@@ -95,7 +96,7 @@ export function AdminCustodyPanel() {
       setCreatedToken(null);
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }

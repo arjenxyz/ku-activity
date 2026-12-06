@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { FiArrowLeft } from 'react-icons/fi';
 import { ADMIN_DISCLAIMER, type PaymentClaim } from '@/lib/payments/types';
 import { moneyTry } from '@/lib/demo/participants-ui';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 function MatchBadge({
   ok,
@@ -86,7 +87,7 @@ export function AdminPaymentReviews({ eventId }: { eventId: string }) {
       if (!response.ok) throw new Error(payload?.error ?? 'İşlem başarısız');
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusyId(null);
     }

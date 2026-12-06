@@ -19,6 +19,7 @@ import { btnSecondary, cardClass } from '@/components/ui/styles';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { classOptions, DEPARTMENT_CHOICES, OTHER_DEPARTMENT } from '@/lib/faculty';
 import { FormSelect } from '@/components/auth/FormSelect';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Panel = 'login' | 'register' | 'pending';
 
@@ -190,7 +191,7 @@ export default function LoginPage() {
       const supabase = createClient();
       const { error: signError } = await supabase.auth.signInWithPassword({ email, password });
       if (signError) {
-        setError(signError.message);
+        setError(userErrorMessage(signError));
         return;
       }
       const {
@@ -213,7 +214,7 @@ export default function LoginPage() {
       router.replace(homePathForRole(profile.role));
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Giriş başarısız');
+      setError(userErrorMessage(err, 'Giriş başarısız'));
     } finally {
       setLoading(false);
     }

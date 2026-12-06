@@ -10,6 +10,7 @@ import {
   splitFullName,
   validateProfilePatch,
 } from '@/lib/profile/validate';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Profile = {
   fullName: string | null;
@@ -212,7 +213,7 @@ export function StudentProfileForm() {
         return;
       }
       if (!response.ok) {
-        setError(payload?.error ?? 'Kaydedilemedi');
+        setError(userErrorMessage(payload?.error, 'Kaydedilemedi'));
         if (payload?.field) setFieldError({ [payload.field]: payload.error });
         return;
       }

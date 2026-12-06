@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { FiPlus, FiTrash2, FiUserPlus } from 'react-icons/fi';
 import type { AssignablePerson, StoredTeamMember } from '@/lib/team/members-store';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Payload = {
   members?: StoredTeamMember[];
@@ -28,7 +29,7 @@ export function AdminTeamRoster() {
     const response = await fetch('/api/admin/team/members');
     const payload = (await response.json().catch(() => null)) as Payload | null;
     if (!response.ok) {
-      setError(payload?.error ?? 'Üyeler yüklenemedi');
+      setError(userErrorMessage(payload?.error, 'Üyeler yüklenemedi'));
       setReady(true);
       return;
     }
@@ -71,7 +72,7 @@ export function AdminTeamRoster() {
       setManualAbout('');
       setMessage('Üye eklendi. /ekip sayfasında görünür.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
@@ -100,7 +101,7 @@ export function AdminTeamRoster() {
       setAssignRole('');
       setMessage('Kayıtlı kullanıcı ekibe atandı.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
@@ -119,7 +120,7 @@ export function AdminTeamRoster() {
       applyPayload(payload ?? {});
       setMessage('Üye listeden kaldırıldı.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }

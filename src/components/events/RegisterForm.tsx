@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { CatalogEvent } from '@/lib/events/catalog';
 import { emptyPlanning } from '@/lib/events/catalog';
 import { inputClass, labelClass, primaryButtonClass } from '@/components/auth/authStyles';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 export function RegisterForm({ event }: { event: CatalogEvent }) {
   const router = useRouter();
@@ -48,7 +49,7 @@ export function RegisterForm({ event }: { event: CatalogEvent }) {
         registration?: { id: string };
       } | null;
       if (!response.ok) {
-        setError(payload?.error ?? 'Kayıt başarısız');
+        setError(userErrorMessage(payload?.error, 'Kayıt başarısız'));
         return;
       }
       router.push(`/kayitlarim?highlight=${payload?.registration?.id ?? ''}`);

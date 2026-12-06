@@ -8,6 +8,7 @@ import { FeePaymentModal } from '@/components/events/FeePaymentModal';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { APP_SHORT_NAME } from '@/lib/brand';
 import type { PaymentStatus } from '@/lib/payments/types';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type CheckCardState = {
   index: number;
@@ -95,7 +96,7 @@ export function RegisteredEventExtras({
       } | null;
       if (!response.ok) {
         if (!opts?.silent) {
-          setError(payload?.error ?? 'QR yüklenemedi');
+          setError(userErrorMessage(payload?.error, 'QR yüklenemedi'));
           setToken(null);
           setManualCode(null);
           setLoading(false);
@@ -110,7 +111,7 @@ export function RegisteredEventExtras({
         setToken(payload?.token ?? null);
         setManualCode(payload?.manualCode ?? null);
         if (!payload?.token && !opts?.silent) {
-          setError(payload?.error ?? 'QR yüklenemedi');
+          setError(userErrorMessage(payload?.error, 'QR yüklenemedi'));
         }
       }
       if (!opts?.silent) setLoading(false);

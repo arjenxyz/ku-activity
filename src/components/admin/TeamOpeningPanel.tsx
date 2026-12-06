@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { createClient } from '@/utils/supabase/client';
 import { inputClass, labelClass, primaryButtonClass } from '@/components/auth/authStyles';
 import { cardClass } from '@/components/ui/styles';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Opening = { id: string; title: string; description: string | null; is_open: boolean };
 type Application = { id: string; note: string | null; status: string; created_at: string };
@@ -64,7 +65,7 @@ export function TeamOpeningPanel() {
       created_by: user?.id ?? null,
     });
     if (insertError) {
-      setError(insertError.message);
+      setError(userErrorMessage(insertError));
       return;
     }
     setTitle('');

@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { FiArrowLeft, FiArrowUpRight, FiCalendar, FiCheck, FiClock, FiFileText, FiShield, FiUser } from 'react-icons/fi';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { createClient } from '@/utils/supabase/client';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Opening = { id: string; title: string; description: string | null };
 type Profile = { fullName: string | null; email: string | null; studentNo: string | null; department: string | null; classYear: string | null; phone: string | null };
@@ -109,7 +110,7 @@ export default function TeamApplicationPage() {
     });
     setSubmitting(false);
     if (insertError) {
-      setError(insertError.message);
+      setError(userErrorMessage(insertError));
       return;
     }
     setMessage('Başvurun alındı. Ekip başvurularını değerlendirip sana dönüş yapacağız.');

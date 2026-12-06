@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Row = {
   id: string;
@@ -35,7 +36,7 @@ export function MyRegistrationsClient() {
       error?: string;
     } | null;
     if (!response.ok) {
-      setError(payload?.error ?? 'Kayıtlar yüklenemedi');
+      setError(userErrorMessage(payload?.error, 'Kayıtlar yüklenemedi'));
       return;
     }
     setRows(payload?.registrations ?? []);
@@ -52,7 +53,7 @@ export function MyRegistrationsClient() {
       const response = await fetch(`/api/registrations/${id}`, { method: 'DELETE' });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
-        setError(payload?.error ?? 'İptal başarısız');
+        setError(userErrorMessage(payload?.error, 'İptal başarısız'));
         return;
       }
       await load();

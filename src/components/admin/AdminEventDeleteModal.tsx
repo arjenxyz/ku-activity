@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useId, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiAlertTriangle, FiX } from 'react-icons/fi';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 export function AdminEventDeleteModal({
   eventTitle,
@@ -45,7 +46,7 @@ export function AdminEventDeleteModal({
         if (!cancelled) setChallenge(payload?.code ?? null);
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Onay kodu alınamadı');
+          setError(userErrorMessage(err, 'Onay kodu alınamadı'));
         }
       }
     })();
@@ -86,7 +87,7 @@ export function AdminEventDeleteModal({
       onDeleted();
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Silinemedi');
+      setError(userErrorMessage(err, 'Silinemedi'));
     } finally {
       setBusy(false);
     }

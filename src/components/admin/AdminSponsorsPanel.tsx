@@ -3,6 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { FiEdit2, FiImage, FiPlus, FiTrash2, FiX } from 'react-icons/fi';
 import type { StoredSponsor } from '@/lib/sponsors/sponsors-store';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Payload = {
   sponsors?: StoredSponsor[];
@@ -55,7 +56,7 @@ export function AdminSponsorsPanel() {
     const response = await fetch('/api/admin/sponsors', { cache: 'no-store' });
     const payload = (await response.json().catch(() => null)) as Payload | null;
     if (!response.ok) {
-      setError(payload?.error ?? 'Sponsorlar yüklenemedi');
+      setError(userErrorMessage(payload?.error, 'Sponsorlar yüklenemedi'));
       setReady(true);
       return;
     }
@@ -94,7 +95,7 @@ export function AdminSponsorsPanel() {
       const dataUrl = await fileToDataUrl(file);
       setForm((prev) => ({ ...prev, logoUrl: dataUrl }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Görsel yüklenemedi');
+      setError(userErrorMessage(err, 'Görsel yüklenemedi'));
     } finally {
       setBusy(false);
     }
@@ -124,7 +125,7 @@ export function AdminSponsorsPanel() {
       resetForm();
       setMessage(editingId ? 'Sponsor güncellendi.' : 'Sponsor eklendi. Ana sayfada görünür.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
@@ -144,7 +145,7 @@ export function AdminSponsorsPanel() {
       if (editingId === id) resetForm();
       setMessage('Sponsor kaldırıldı.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }

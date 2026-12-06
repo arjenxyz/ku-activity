@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { FiArrowLeft } from 'react-icons/fi';
 import { moneyTry } from '@/lib/demo/participants-ui';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 export function AdminCashAccept({ eventId: eventIdProp }: { eventId?: string } = {}) {
   const pathname = usePathname() ?? '';
@@ -80,7 +81,7 @@ export function AdminCashAccept({ eventId: eventIdProp }: { eventId?: string } =
         `${payload?.participant?.name ?? 'Katılımcı'} — elden teslim kaydedildi. Sorumluluk: ${payload?.participant?.custodianName ?? 'siz'}.`
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }

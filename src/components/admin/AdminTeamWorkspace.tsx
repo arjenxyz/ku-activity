@@ -11,6 +11,7 @@ import {
   type TeamCounts,
   type TeamOpening,
 } from '@/lib/team/types';
+import { userErrorMessage } from '@/lib/i18n/error-messages';
 
 type Snapshot = {
   openings: TeamOpening[];
@@ -57,7 +58,7 @@ export function AdminTeamWorkspace() {
       | (Snapshot & { error?: string })
       | null;
     if (!response.ok) {
-      setError(payload?.error ?? 'Yüklenemedi');
+      setError(userErrorMessage(payload?.error, 'Yüklenemedi'));
       setReady(true);
       return;
     }
@@ -97,7 +98,7 @@ export function AdminTeamWorkspace() {
       setMessage('İlan açıldı. /ekip sayfasından başvuru alınabilir.');
       setFilter('all');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
@@ -120,7 +121,7 @@ export function AdminTeamWorkspace() {
       setData(payload as Snapshot);
       setMessage('İlan kapatıldı.');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
@@ -141,7 +142,7 @@ export function AdminTeamWorkspace() {
       if (!response.ok) throw new Error(payload?.error ?? 'Güncellenemedi');
       setData(payload as Snapshot);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hata');
+      setError(userErrorMessage(err, 'Hata'));
     } finally {
       setBusy(false);
     }
