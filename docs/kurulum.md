@@ -1,74 +1,47 @@
 # Kurulum
 
-## Gerekli
+## Gereksinimler
 
-- Node 20+
-- npm
-- Supabase projesi
-- (deploy için) Vercel
+- Node.js 20+
+- Bir Supabase projesi (demo modunda gezinmek için zorunlu değil)
 
-## Adımlar
+## Lokal
 
 ```bash
-git clone https://github.com/arjenxyz/personel.git
-cd personel
-npm install
 cp .env.example .env.local
-```
-
-### Env (zorunlu)
-
-`.env.example` dosyası şablon. En az:
-
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-SUPABASE_SERVICE_ROLE_KEY=
-FIELD_ENCRYPTION_KEY=
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-```
-
-`FIELD_ENCRYPTION_KEY` → 64 hex karakter (T.C. / IBAN şifreleme için).
-
-Örnek üretim:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-### Veritabanı
-
-`supabase/migrations/` içindeki SQL dosyalarını **sırayla** (001, 002, …) Supabase SQL Editor’da çalıştır.
-
-### Çalıştır
-
-```bash
+npm install
 npm run dev
 ```
 
-## Deploy (Vercel)
+`npm install` sonunda `scripts/ensure-tessdata.mjs` çalışır ve Türkçe/İngilizce Tesseract dil paketlerini `src/lib/payments/tessdata/` altına indirir (git'e girmez). Elle tekrar çalıştırmak için: `npm run tessdata:ensure`.
 
-1. Repo’yu Vercel’e bağla
-2. Aynı env değişkenlerini Vercel’e yaz
-3. `NEXT_PUBLIC_APP_URL` = production URL
-4. Deploy
+## Ortam değişkenleri
 
-Push → Vercel otomatik build alır.
+| Değişken | Zorunlu | Açıklama |
+|----------|---------|----------|
+| `NEXT_PUBLIC_SUPABASE_URL` | Evet* | Supabase proje URL'i |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Evet* | Public anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Evet* | Yalnızca sunucuda kullanılır, asla client'a çıkmaz |
+| `NEXT_PUBLIC_APP_URL` | Hayır | Canlı adres (QR ve paylaşım linkleri için) |
+| `CRON_SECRET` | Hayır | `/api/cron/supabase-keepalive` uç noktasını korur |
 
-## Faydalı scriptler
+\* Demo hesaplarla gezinmek için boş bırakılabilir.
 
-```bash
-npm run verify:vapid          # push anahtarları
-npm run apk:build-upload:personnel
-```
+## Veritabanı
 
-## Cron (cron-job.org)
+Migration'ları sırayla uygulayın: [supabase/README.md](../supabase/README.md).
 
-Header: `Authorization: Bearer <CRON_SECRET>`
+## Vercel
 
-| Job | URL | Sıklık |
-|-----|-----|--------|
-| Otomatik yoklama | `/api/cron/auto-attendance` | her 15 dk (21:00’de işler) |
-| Yoklama hatırlatma | `/api/cron/personnel-notifications` | günde birkaç kez |
-| Kapanış silme | `/api/cron/project-closure-purge` | saatte 1 (süresi dolan projeler) |
-| Keepalive | `/api/cron/supabase-keepalive` | 6–12 saatte bir |
+1. Repoyu Vercel'e bağlayın, ortam değişkenlerini girin.
+2. Supabase ücretsiz planı uykuya geçmesin diye `/api/cron/supabase-keepalive` için bir cron tanımlayabilirsiniz (`CRON_SECRET` ile).
+
+## Komutlar
+
+| Komut | Ne yapar |
+|-------|----------|
+| `npm run dev` | Geliştirme sunucusu |
+| `npm run build` | Üretim derlemesi |
+| `npm run start` | Derlenmiş uygulamayı çalıştırır |
+| `npm run lint` | ESLint |
+| `npm run tessdata:ensure` | OCR dil paketlerini indirir |

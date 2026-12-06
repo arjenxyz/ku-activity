@@ -1,10 +1,8 @@
-# Supabase — Event Management System
+# Supabase — Etkinlik Yönetim Sistemi
 
 ## Important
 
-- **Do not** apply these migrations to the old CrewLedger database.
-- Create a **new empty** Supabase project.
-- Archived CrewLedger SQL lives in `_archive_crewledger_migrations/` (reference only).
+- Apply these migrations to a **new empty** Supabase project.
 
 ## Apply
 
@@ -13,6 +11,9 @@
 3. Run in order:
    - `migrations/001_event_foundation.sql`
    - `migrations/002_rls_policies.sql`
+   - `migrations/003_team_openings.sql`
+   - `migrations/004_registration_token_status.sql`
+   - `migrations/005_team_application_details.sql`
 
 ## Promote an admin
 

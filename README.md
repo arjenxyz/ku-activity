@@ -1,23 +1,32 @@
-# EVENT MANAGEMENT SYSTEM
+# Etkinlik Yönetim Sistemi
 
-Kastamonu Üniversitesi Turizm Fakültesi Öğrenci Etkinlik Yönetim Sistemi.
+Kastamonu Üniversitesi Turizm Fakültesi öğrenci etkinlikleri için yönetim uygulaması: etkinlik yayınlama, öğrenci kaydı, ücret/dekont takibi, QR ile giriş (check-in), sponsorlar ve etkinlik ekibi.
 
-Built on the CrewLedger **visual design system** with a clean event-management domain.
+## Kimler kullanır
 
-## Phase 1 foundation
+| Rol | Nereden | Ne yapar |
+|-----|---------|----------|
+| Öğrenci | Ana site (`/`, `/etkinlikler`, `/kayitlarim`, `/qr`, `/profil`) | Etkinliklere kaydolur, ücret dekontu yükler, giriş QR'ını gösterir |
+| Görevli (staff) | `/staff/*` | Kapıda QR okutur, nakit ödeme alır |
+| Yönetici (admin) | `/admin/*` | Etkinlik, katılımcı, ödeme, sponsor, ekip ve raporları yönetir |
 
-- Design chrome preserved (AdminShell, TopBar pattern, Table, StatCard, auth styles)
-- CrewLedger business logic removed
-- Routes: `/login`, `/admin/*`, `/staff/*`, `/student/*`
-- New Supabase schema in `supabase/migrations/` (apply to a **new empty** project only)
-
-## Setup
+## Hızlı başlangıç
 
 ```bash
-cp .env.example .env.local
-# Fill NEW Supabase project keys — do not use the old CrewLedger database
-npm install
-npm run dev
+cp .env.example .env.local   # Supabase anahtarlarını doldurun
+npm install                  # postinstall OCR dil paketlerini indirir
+npm run dev                  # http://localhost:3000
 ```
 
-See [supabase/README.md](supabase/README.md) for migration instructions.
+Supabase olmadan da demo hesaplarla gezilebilir (`/login`, şifre `Demo1234`):
+`admin@demo.local`, `staff@demo.local`, `ogrenci@demo.local`.
+
+## Teknoloji
+
+Next.js 15 (App Router) · React 18 · TypeScript · Tailwind CSS 3 · Supabase (Auth + Postgres) · tesseract.js (dekont OCR).
+
+## Dokümanlar
+
+- [docs/kurulum.md](docs/kurulum.md): lokal kurulum, ortam değişkenleri, Vercel
+- [docs/mimari.md](docs/mimari.md): klasör yapısı, roller, veri katmanı
+- [supabase/README.md](supabase/README.md): veritabanı şeması ve migration sırası
