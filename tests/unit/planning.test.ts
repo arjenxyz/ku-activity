@@ -17,7 +17,7 @@ describe('normalizePlanning', () => {
       meals: [{ dayIndex: -3.7, slot: 'brunch', providedBy: 'sponsor', menu: '  Pilav ' }],
       team: { organizers: [{ name: '' }, { name: 'Ali', role: 'Lider' }] },
       sponsors: [{ name: '' }, { name: 'Sponsor A', url: 'https://example.test' }],
-      meetingPoint: '  Fakülte önü ',
+      meetingPoint: '  Etkinlik salonu önü ',
     });
     expect(result.pricing.feeAmount).toBe(850);
     expect(result.pricing.currency).toBe('TRY');
@@ -30,6 +30,6 @@ describe('normalizePlanning', () => {
     expect(result.meals).toEqual([{ dayIndex: 0, slot: 'lunch', providedBy: 'sponsor', menu: 'Pilav', notes: '' }]);
     expect(result.team.organizers).toEqual([{ name: 'Ali', role: 'Lider' }]);
     expect(result.sponsors).toEqual([{ name: 'Sponsor A', contribution: '', url: 'https://example.test' }]);
-    expect(result.meetingPoint).toBe('Fakülte önü');
+    expect(result.meetingPoint).toBe('Etkinlik salonu önü');
   });
 });
