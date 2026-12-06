@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { apiCodeMessage, userErrorMessage } from '@/lib/i18n/error-messages';
 import { logServerError } from '@/lib/safe-api-error';
 
 /** Codes raised by the RPCs (`raise exception '<CODE>' using errcode = 'P0001'`), see supabase/README.md. */
@@ -35,35 +36,40 @@ export type DataErrorCode = (typeof DATA_ERROR_CODES)[number];
 
 export type DataErrorBody = { error: string; code?: DataErrorCode };
 
-/** HTTP status and short Turkish message for each code (wording reused from the in-memory stores where one existed). */
-export const DATA_ERRORS: Record<DataErrorCode, { status: number; message: string }> = {
-  UNAUTHORIZED: { status: 401, message: 'Oturum açmanız gerekiyor' },
-  FORBIDDEN: { status: 403, message: 'Bu işlem için yetkin yok' },
-  NOT_FOUND: { status: 404, message: 'Kayıt bulunamadı' },
-  REGISTRATION_CLOSED: { status: 409, message: 'Kayıt kapalı' },
-  EVENT_FULL: { status: 409, message: 'Etkinlik kontenjanı dolu' },
-  ALREADY_REGISTERED: { status: 409, message: 'Bu etkinliğe zaten kayıtlısın' },
-  DAY_REQUIRED: { status: 400, message: 'Gün seçmelisin' },
-  INVALID_DAY: { status: 400, message: 'Geçersiz gün seçimi' },
-  INVALID_ACTIVITY: { status: 400, message: 'Geçersiz aktivite seçimi' },
-  DEADLINE_PASSED: { status: 409, message: 'Kayıt son tarihi geçti; iptal için yöneticiye başvur' },
-  WRONG_EVENT: { status: 400, message: 'Bu kod bu etkinliğe ait değil' },
-  REGISTRATION_CANCELLED: { status: 409, message: 'Kayıt iptal edilmiş' },
-  FEE_NOT_CLEARED: { status: 409, message: 'Ücret onayı olmadan giriş yapılamaz' },
-  IN_USE: { status: 409, message: 'Bu gün/aktivite/kart kayıtlarda kullanılıyor, silinemez' },
-  INVALID_INPUT: { status: 400, message: 'Girdiğin bilgileri kontrol et' },
-  CLAIM_OPEN: { status: 409, message: 'Zaten incelemede bir dekont var' },
-  ALREADY_REVIEWED: { status: 409, message: 'Talep zaten sonuçlanmış' },
-  DISCLAIMER_REQUIRED: { status: 400, message: 'Onay için sorumluluk metnini kabul etmelisiniz' },
-  NOTE_REQUIRED: { status: 400, message: 'Red nedeni yazmalısınız' },
-  ALREADY_PAID: { status: 409, message: 'Ödeme zaten tamamlanmış' },
-  TOKEN_USED: { status: 409, message: 'Bu QR zaten kullanıldı' },
-  TOKEN_EXPIRED: { status: 410, message: 'QR süresi dolmuş' },
-  SAME_PERSON: { status: 400, message: 'Aynı yetkiliye devredilemez' },
-  HAS_PAYMENTS: { status: 409, message: 'Ödeme alınmış etkinlik silinemez; arşivleyebilirsin' },
-  FEE_LOCKED: { status: 409, message: 'Kayıt alınmış bir etkinliğin ücreti değiştirilemez' },
-  PAYMENT_LOCKED: { status: 409, message: 'Ödemesi olan kayıt yalnızca yönetici tarafından iptal edilebilir' },
+/** HTTP status per code. User-facing text comes from src/lib/i18n/error-messages.ts (`apiCodeMessage`). */
+export const DATA_ERROR_STATUS: Record<DataErrorCode, number> = {
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  REGISTRATION_CLOSED: 409,
+  EVENT_FULL: 409,
+  ALREADY_REGISTERED: 409,
+  DAY_REQUIRED: 400,
+  INVALID_DAY: 400,
+  INVALID_ACTIVITY: 400,
+  DEADLINE_PASSED: 409,
+  WRONG_EVENT: 400,
+  REGISTRATION_CANCELLED: 409,
+  FEE_NOT_CLEARED: 409,
+  IN_USE: 409,
+  INVALID_INPUT: 400,
+  CLAIM_OPEN: 409,
+  ALREADY_REVIEWED: 409,
+  DISCLAIMER_REQUIRED: 400,
+  NOTE_REQUIRED: 400,
+  ALREADY_PAID: 409,
+  TOKEN_USED: 409,
+  TOKEN_EXPIRED: 410,
+  SAME_PERSON: 400,
+  HAS_PAYMENTS: 409,
+  FEE_LOCKED: 409,
+  PAYMENT_LOCKED: 409,
 };
+
+/** Turkish text for a code, from the shared i18n table. */
+export function dataErrorMessage(code: DataErrorCode): string {
+  return apiCodeMessage(code, 'tr') ?? userErrorMessage(code, null, 'tr');
+}
 
 const CODE_SET = new Set<string>(DATA_ERROR_CODES);
 
@@ -108,11 +114,10 @@ export function toDataErrorCode(error: unknown): DataErrorCode | null {
 export function dataErrorResponse(error: unknown, fallback: string): NextResponse<DataErrorBody> {
   const code = toDataErrorCode(error);
   if (code) {
-    const { status, message } = DATA_ERRORS[code];
-    return NextResponse.json({ error: message, code }, { status });
+    return NextResponse.json({ error: dataErrorMessage(code), code }, { status: DATA_ERROR_STATUS[code] });
   }
   if (error && typeof error === 'object' && (error as { code?: unknown }).code === '23505') {
-    return NextResponse.json({ error: 'Bu kayıt zaten var' }, { status: 409 });
+    return NextResponse.json({ error: userErrorMessage({ code: '23505' }, null, 'tr') }, { status: 409 });
   }
   logServerError('data', error);
   return NextResponse.json({ error: fallback }, { status: 500 });

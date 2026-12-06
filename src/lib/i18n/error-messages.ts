@@ -92,7 +92,53 @@ const API_CODES: Record<string, Text> = {
   RATE_LIMITED: T.rateLimit,
   INVALID_INPUT: T.invalidInput,
   INVALID_LINK: T.linkExpired,
+  // RPC hata kodları (supabase/README.md; sunucuda src/lib/data/errors.ts kullanır)
+  REGISTRATION_CLOSED: { tr: 'Kayıt kapalı.', en: 'Registration is closed.' },
+  EVENT_FULL: { tr: 'Etkinlik kontenjanı dolu.', en: 'This event is full.' },
+  ALREADY_REGISTERED: { tr: 'Bu etkinliğe zaten kayıtlısın.', en: "You're already registered for this event." },
+  DAY_REQUIRED: { tr: 'Gün seçmelisin.', en: 'Please choose a day.' },
+  INVALID_DAY: { tr: 'Geçersiz gün seçimi.', en: 'Invalid day selection.' },
+  INVALID_ACTIVITY: { tr: 'Geçersiz aktivite seçimi.', en: 'Invalid activity selection.' },
+  DEADLINE_PASSED: {
+    tr: 'Kayıt son tarihi geçti; iptal için yöneticiye başvur.',
+    en: 'The deadline has passed; contact an admin to cancel.',
+  },
+  WRONG_EVENT: { tr: 'Bu kod bu etkinliğe ait değil.', en: "This code doesn't belong to this event." },
+  REGISTRATION_CANCELLED: { tr: 'Kayıt iptal edilmiş.', en: 'This registration was cancelled.' },
+  FEE_NOT_CLEARED: { tr: 'Ücret onayı olmadan giriş yapılamaz.', en: "Entry isn't allowed until the fee is confirmed." },
+  IN_USE: {
+    tr: 'Bu gün/aktivite/kart kayıtlarda kullanılıyor, silinemez.',
+    en: "This day, activity or card is in use and can't be deleted.",
+  },
+  CLAIM_OPEN: { tr: 'Zaten incelemede bir dekont var.', en: 'A receipt is already under review.' },
+  ALREADY_REVIEWED: { tr: 'Talep zaten sonuçlanmış.', en: 'This request has already been reviewed.' },
+  DISCLAIMER_REQUIRED: {
+    tr: 'Onay için sorumluluk metnini kabul etmelisiniz.',
+    en: 'You must accept the disclaimer to approve.',
+  },
+  NOTE_REQUIRED: { tr: 'Red nedeni yazmalısınız.', en: 'Please enter a reason for rejection.' },
+  ALREADY_PAID: { tr: 'Ödeme zaten tamamlanmış.', en: 'Payment is already complete.' },
+  TOKEN_USED: { tr: 'Bu QR zaten kullanıldı.', en: 'This QR code was already used.' },
+  TOKEN_EXPIRED: { tr: 'QR süresi dolmuş.', en: 'This QR code has expired.' },
+  SAME_PERSON: { tr: 'Aynı yetkiliye devredilemez.', en: "You can't hand over to the same person." },
+  HAS_PAYMENTS: {
+    tr: 'Ödeme alınmış etkinlik silinemez; arşivleyebilirsin.',
+    en: "An event with payments can't be deleted; archive it instead.",
+  },
+  FEE_LOCKED: {
+    tr: 'Kayıt alınmış bir etkinliğin ücreti değiştirilemez.',
+    en: "The fee can't change once the event has registrations.",
+  },
+  PAYMENT_LOCKED: {
+    tr: 'Ödemesi olan kayıt yalnızca yönetici tarafından iptal edilebilir.',
+    en: 'A registration with a payment can only be cancelled by an admin.',
+  },
 };
+
+/** Bir API / RPC hata kodunun metni (bilinmiyorsa null). Sunucu tarafı da bunu kullanır. */
+export function apiCodeMessage(code: string, locale: ErrorLocale = 'tr'): string | null {
+  return Object.prototype.hasOwnProperty.call(API_CODES, code) ? API_CODES[code][locale] : null;
+}
 
 /** PostgREST / Postgres kodları */
 const DB_CODES: Record<string, Text> = {
@@ -148,6 +194,8 @@ function lookup(input: unknown): Text | null {
   const { code, message, status, name } = fields(input);
   if (code && AUTH_CODES[code]) return AUTH_CODES[code];
   if (code && DB_CODES[code]) return DB_CODES[code];
+  // Veri katmanı yanıtı `{ error, code }`: kod varsa seçili dildeki metin kullanılır.
+  if (code && Object.prototype.hasOwnProperty.call(API_CODES, code)) return API_CODES[code];
   if (message && API_CODES[message.trim()]) return API_CODES[message.trim()];
   if (name === 'AuthRetryableFetchError') return T.network;
   if (message) {
