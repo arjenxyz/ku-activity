@@ -16,6 +16,10 @@
    - `migrations/005_team_application_details.sql`
    - `migrations/006_security_hardening.sql`
    - `migrations/007_events_registrations_checkin.sql`
+   - `migrations/008_payments.sql`
+   - `migrations/009_receipts_storage.sql`
+   - `migrations/010_sponsors_team.sql`
+4. Local development only: `seed.sql` (two demo events, five sponsors; no users). Never run it on production.
 
 Do not apply anything to the hosted project until the pull request is reviewed and approved.
 
@@ -89,3 +93,116 @@ re-opens the security holes. After go-live, recover by restoring a backup.
 
 - QR check-in: store only `checkin_token_hash`; never put PII or guessable IDs in QR.
 - Never expose `SUPABASE_SERVICE_ROLE_KEY` to the browser.
+
+## Contract for app code (008 to 010, DB-02)
+
+### Tables and views
+
+| Object | Read access (RLS) | Writes |
+| --- | --- | --- |
+| `payments` (one per registration on a paid event, created by trigger) | owner of the registration, admin, `is_event_staff(event_id)` | RPCs only |
+| `payment_claims` (receipt submissions) | submitter, admin (staff never see receipts) | RPCs only |
+| `cash_handoffs` | creator, admin, event staff | RPCs only |
+| `custody_transfers` | admin, sender, receiver, event staff | RPCs only |
+| `event_participants` view (`security_invoker`) | whatever RLS on the base tables allows; one row per non-cancelled registration | none |
+| `sponsors`, `team_members` | `anon` and `authenticated`: active rows; admin: all | admin, directly through RLS |
+
+Staff cannot read other users' `profiles`, so in `event_participants` they get rows with `null` names and contact
+data. Staff screens use `event_participants_staff(event_id)` instead (names, no phone/email/student number).
+
+`payments.payment_code` is `<registration_prefix>-XXXX` (alphabet without 0/O/1/I). `payments.refund_status` is
+`none | pending | refunded`. Reports and custody totals must leave out `refund_status = 'refunded'`.
+
+### RPCs (`security definer`, granted to `authenticated` only)
+
+| RPC | Who | Notes |
+| --- | --- | --- |
+| `submit_payment_claim(p_registration_id, p_receipt_path, p_file_name, p_mime, p_ocr, p_code_matched, p_amount_matched, p_iban_matched, p_confidence, p_extract_method)` | registration owner | path must start with `<uid>/<registration_id>/`; payment must be `pending` or `rejected`; sets `claimed` (never `paid`); audit `payment.claim_submit` |
+| `cancel_payment_claim(p_claim_id)` | submitter | `awaiting_review` → `cancelled`, payment back to `pending`; repeat call returns the row; audit `payment.claim_cancel` |
+| `review_payment_claim(p_claim_id, p_approve, p_note, p_disclaimer_ack)` | admin | approve needs the disclaimer, reject needs a note; approve sets `paid`, `amount_paid = amount_due`, `custodian_id = reviewer`; audit `payment.claim_review` |
+| `create_cash_handoff(p_registration_id, p_token_hash)` | registration owner | amount = due − paid, valid 15 minutes; audit `cash.handoff_create` |
+| `accept_cash_handoff(p_token_hash)` → jsonb | `is_event_staff` | single use; sets `paid`, `cash`, `custodian_id = caller`; cancels an open transfer claim; returns the `event_participants` row (snake_case keys); audit `cash.accept` |
+| `create_custody_transfer(p_event_id, p_amount, p_channel, p_note, p_token_hash)` | event staff or admin | `channel` is `cash` or `bank_transfer`; audit `custody.create` |
+| `complete_custody_transfer(p_token_hash)` | event staff or admin, not the sender | moves the sender's `paid`/`partial`, non-refunded payments of that event to the caller; audit `custody.complete` |
+| `waive_payment(p_payment_id, p_note)` | admin | not for `paid`; cancels an open claim; repeat call returns the row; audit `payment.waive` |
+| `mark_payment_refunded(p_payment_id, p_note)` | admin | needs `refund_status = 'pending'` and a note; repeat call returns the row; audit `payment.refund` |
+| `event_participants_staff(p_event_id)` | `is_event_staff` | names and payment state, no contact data |
+| `event_custody_holdings(p_event_id)` | `is_event_staff` | per custodian: amount, payment count; refunded money excluded |
+| `admin_delete_event(p_event_id)` | admin | refused with `HAS_PAYMENTS` once any payment has `amount_paid > 0`; audit `event.delete` |
+| `cancel_registration(p_registration_id)` (replaced) | owner before deadline, admin any time | students get `PAYMENT_LOCKED` when the payment is `claimed`, `paid`, `partial` or has money on it; cancelling closes an open claim; when money was paid it sets `refund_status = 'pending'` |
+| `receipt_upload_allowed(p_name)` | storage policy helper | true only for the caller's own folder and own unpaid registration |
+
+`registration_fee_cleared(uuid)` (internal, used by `record_checkin`) is now: the payment is `paid` or `waived`; with
+no payment row, only when the event's fee is 0.
+
+Triggers: payment row on registration (paid events); `FEE_LOCKED` when `events.fee_amount` changes while a
+non-cancelled registration exists; `staff.assign` / `staff.unassign` on `event_staff_assignments`;
+`sponsor.*`, `team_member.*`, `team_opening.*`, `team_application.*` (`insert|update|delete`) on those tables. Team
+audit metadata holds changed column names and status only, never applicant text.
+
+### Storage (009)
+
+- `receipts`: private, 4 MB, PDF/JPEG/PNG/WebP. Object name `<uid>/<registration_id>/<file>`. Insert only into the
+  caller's folder for their own active registration whose payment is `pending` or `rejected`. Read: folder owner or
+  admin. No update. Delete: admin.
+- `public-assets`: public, 2 MB, JPEG/PNG/WebP (no SVG, which can carry script). Read: everyone. Write: admin.
+
+### Error codes
+
+All codes (DB-01 and DB-02): `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `REGISTRATION_CLOSED`, `EVENT_FULL`,
+`ALREADY_REGISTERED`, `DAY_REQUIRED`, `INVALID_DAY`, `INVALID_ACTIVITY`, `DEADLINE_PASSED`, `WRONG_EVENT`,
+`REGISTRATION_CANCELLED`, `FEE_NOT_CLEARED`, `IN_USE`, `INVALID_INPUT`, `FEE_LOCKED`, `PAYMENT_LOCKED`, `CLAIM_OPEN`,
+`ALREADY_REVIEWED`, `DISCLAIMER_REQUIRED`, `NOTE_REQUIRED`, `ALREADY_PAID`, `TOKEN_USED`, `TOKEN_EXPIRED`,
+`SAME_PERSON`, `HAS_PAYMENTS`. `FEE_LOCKED`, `PAYMENT_LOCKED` and `HAS_PAYMENTS` carry a Turkish hint for the UI.
+
+### Differences from the DB-02 spec
+
+- `submit_payment_claim`: no payment row → `NOT_FOUND`; cancelled registration → `REGISTRATION_CANCELLED`; payment
+  `paid`/`waived`/`partial` → `ALREADY_PAID`; mime, confidence and extract method are validated (`INVALID_INPUT`).
+- `create_cash_handoff`: a payment under review (`claimed`) → `CLAIM_OPEN`; cancelled registration →
+  `REGISTRATION_CANCELLED`.
+- `accept_cash_handoff`: `ALREADY_PAID` if the payment was paid or waived meanwhile; `REGISTRATION_CANCELLED` too.
+- Students also get `PAYMENT_LOCKED` when `amount_paid > 0` on any status; a refund is marked pending whenever a
+  cancelled registration had money paid (only an admin can reach that case).
+- `complete_custody_transfer`: a transfer that is no longer `pending` → `TOKEN_USED`. The transfer `amount` is what the
+  sender declares; it is not checked against their holdings.
+- Event deletion cascades to staff assignments, so it also writes `staff.unassign` rows.
+- `seed.sql` blanks people's names and contacts from the demo planning data.
+- `src/types/database.ts` is the CLI output as is (current CLI versions print it unformatted).
+
+## Tests (008 to 010)
+
+`tests/008_010_payments_rls.sql` needs migrations 001 to 010 and, besides the auth stub in `tests/README.md`, this
+storage stub (run it right after the auth stub):
+
+```sql
+create schema storage;
+create table storage.buckets (id text primary key, name text not null unique, owner uuid, public boolean default false,
+  file_size_limit bigint, allowed_mime_types text[], created_at timestamptz default now(), updated_at timestamptz default now());
+create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets(id),
+  name text, owner uuid, owner_id text, metadata jsonb, created_at timestamptz default now(),
+  updated_at timestamptz default now(), unique (bucket_id, name));
+alter table storage.objects enable row level security;
+create function storage.foldername(name text) returns text[] language sql immutable
+  as $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+grant usage on schema storage to authenticated, anon;
+grant all on storage.objects, storage.buckets to authenticated, anon;
+grant execute on function storage.foldername(text) to authenticated, anon;
+```
+
+`tests/006_007_rls.sql` still passes on 001 to 010: it waives the e1 fee before check-in when `payments` exists, and
+its function-grant check ignores the functions added by 008 to 010.
+
+Regenerate types after a schema change (local database only):
+
+```bash
+npx supabase gen types typescript --db-url "postgresql://postgres:postgres@127.0.0.1:5433/<db>?sslmode=disable" \
+  --schema public > src/types/database.ts
+```
+
+## Rollback (008 to 010)
+
+Run `rollback/010_down.sql`, `rollback/009_down.sql`, `rollback/008_down.sql`, then 007/006 if needed. Empty both
+buckets first (a bucket with objects cannot be deleted). `008_down` restores DB-01's `cancel_registration` and the
+placeholder fee rule. Verified locally: 001-010 → down to 007 gives a schema identical to a fresh 001-007 →
+up again → all tests pass. After go-live, restore from a backup instead.

@@ -252,6 +252,18 @@ select tests.ok(
 -- ===========================================================================
 -- Check-in
 -- ===========================================================================
+-- From migration 008 on (DB-02), a paid event needs a paid or waived payment
+-- before check-in. Waive student 1's e1 fee as the owner; no-op on 001-007.
+reset role;
+do $$ begin
+  if to_regclass('public.payments') is not null then
+    execute $u$ update public.payments set status = 'waived'
+      where registration_id = (select id from public.event_registrations
+                                where checkin_token_hash = 'hash-s1-e1') $u$;
+  end if;
+end $$;
+set local role authenticated;
+
 -- staff B is not assigned to e1
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a5', true);
 select tests.throws($q$ select public.record_checkin(
@@ -427,7 +439,12 @@ select tests.ok(
 select tests.ok(
   (select array_agg(p.proname::text order by p.proname)
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute'))
+    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
+      -- functions added by 008-010 (DB-02) are checked in 008_010_payments_rls.sql
+      and p.proname not in ('accept_cash_handoff', 'admin_delete_event', 'cancel_payment_claim',
+        'complete_custody_transfer', 'create_cash_handoff', 'create_custody_transfer', 'event_custody_holdings',
+        'event_participants_staff', 'mark_payment_refunded', 'receipt_upload_allowed', 'review_payment_claim',
+        'submit_payment_claim', 'waive_payment'))
   = array['admin_save_event', 'admin_set_user_role', 'cancel_registration', 'current_role', 'event_seat_counts',
           'is_admin', 'is_event_staff', 'is_staff', 'log_audit', 'record_checkin', 'register_for_event'],
   'authenticated can execute only the listed RPCs and helpers');
