@@ -1,25 +1,28 @@
 import { NextResponse } from 'next/server';
-import { findDemoAccount } from '@/lib/demo/accounts';
-import { DEMO_COOKIE } from '@/lib/demo/session';
+import { isAppRole } from '@/lib/auth/roles';
+import { DEMO_COOKIE, demoCookieOptions, isDemoModeEnabled, signDemoCookie } from '@/lib/auth/demo-cookie';
+import { findDemoAccountByRole } from '@/lib/demo/accounts';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as {
-    email?: string;
-    password?: string;
-  } | null;
+  if (!isDemoModeEnabled()) {
+    return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
+  }
 
-  const account = findDemoAccount(body?.email ?? '', body?.password ?? '');
-  if (!account) {
-    return NextResponse.json({ error: 'Demo bilgileri hatalı' }, { status: 401 });
+  const body = (await request.json().catch(() => null)) as { role?: unknown } | null;
+  const role = body?.role;
+  if (!isAppRole(role)) {
+    return NextResponse.json({ error: 'Geçersiz demo rolü' }, { status: 400 });
+  }
+  const account = findDemoAccountByRole(role);
+  const value = await signDemoCookie(role);
+  if (!account || !value) {
+    return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
   }
 
   const response = NextResponse.json({ role: account.role, name: account.fullName });
-  response.cookies.set(DEMO_COOKIE, account.role, {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 7,
-    secure: process.env.NODE_ENV === 'production',
-  });
+  response.headers.set('Cache-Control', 'no-store');
+  response.cookies.set(DEMO_COOKIE, value, demoCookieOptions());
   return response;
 }

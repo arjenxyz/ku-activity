@@ -6,7 +6,6 @@ import { listCatalogEvents } from '@/lib/events/catalog-store';
 import {
   listRegistrationsForEvent,
   listRegistrationsForOwner,
-  ownerKeyForRole,
 } from '@/lib/demo/registrations-store';
 import { presentRegistration } from '@/lib/registrations/present';
 
@@ -16,7 +15,7 @@ export default async function EventsPage() {
   const session = await getSiteSession();
   const isStudent = session?.role === 'student';
   const myRegs = isStudent
-    ? listRegistrationsForOwner(ownerKeyForRole('student')).filter((row) => row.status !== 'cancelled')
+    ? listRegistrationsForOwner(session.userId).filter((row) => row.status !== 'cancelled')
     : [];
   const initialMine: Record<string, { needsPayment: boolean }> = {};
   for (const row of myRegs) {

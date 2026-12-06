@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSiteSession } from '@/lib/auth/get-site-session';
+import { requireRole } from '@/lib/auth/require-role';
 import { createClient } from '@/utils/supabase/server';
 import {
   closeTeamOpening,
@@ -10,14 +10,6 @@ import {
 import { countsFor, type TeamApplication, type TeamOpening } from '@/lib/team/types';
 
 export const dynamic = 'force-dynamic';
-
-async function requireAdmin() {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'admin') {
-    return { error: NextResponse.json({ error: 'Yetkisiz' }, { status: 401 }), session: null };
-  }
-  return { error: null, session };
-}
 
 async function liveSnapshot() {
   let supabase;
@@ -76,8 +68,9 @@ async function liveSnapshot() {
 }
 
 export async function GET() {
-  const { error, session } = await requireAdmin();
-  if (error || !session) return error!;
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
 
   if (!session.demo) {
     const live = await liveSnapshot().catch(() => null);
@@ -88,8 +81,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const { error, session } = await requireAdmin();
-  if (error || !session) return error!;
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
 
   try {
     const body = (await request.json()) as {
@@ -154,8 +148,9 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const { error, session } = await requireAdmin();
-  if (error || !session) return error!;
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
 
   try {
     const body = (await request.json()) as {

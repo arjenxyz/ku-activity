@@ -1,29 +1,26 @@
 import { NextResponse } from 'next/server';
-import { getSiteSession } from '@/lib/auth/get-site-session';
+import { requireRole } from '@/lib/auth/require-role';
 import {
   createRegistration,
   listRegistrationsForOwner,
-  ownerKeyForRole,
 } from '@/lib/demo/registrations-store';
 import { getDemoProfile } from '@/lib/demo/profiles-store';
 import { getCatalogEvent, isRegistrationOpen } from '@/lib/events/catalog-store';
 import { presentRegistration } from '@/lib/registrations/present';
 
 export async function GET() {
-  const session = await getSiteSession();
-  if (!session || (session.role !== 'student' && session.role !== 'admin')) {
-    return NextResponse.json({ error: 'Oturum gerekli' }, { status: 401 });
-  }
-  const ownerKey = ownerKeyForRole(session.role === 'admin' ? 'student' : session.role);
+  const auth = await requireRole(['student', 'admin']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
+  const ownerKey = session.userId;
   const rows = listRegistrationsForOwner(ownerKey).map(presentRegistration);
   return NextResponse.json({ registrations: rows });
 }
 
 export async function POST(request: Request) {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'student') {
-    return NextResponse.json({ error: 'Öğrenci oturumu gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['student']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
 
   const body = (await request.json().catch(() => null)) as {
     eventId?: string;
@@ -65,7 +62,7 @@ export async function POST(request: Request) {
     const profile = getDemoProfile('student');
     const row = createRegistration({
       eventId,
-      ownerKey: ownerKeyForRole('student'),
+      ownerKey: session.userId,
       ownerName: session.name || profile?.fullName || 'Öğrenci',
       logistics: {
         transport: body?.logistics?.transport?.trim() || undefined,

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSiteSession } from '@/lib/auth/get-site-session';
+import { requireRole } from '@/lib/auth/require-role';
 import type { CatalogEventStatus } from '@/lib/events/catalog';
 import {
   createCatalogEvent,
@@ -52,10 +52,8 @@ function toInput(body: EventBody | null): CreateCatalogEventInput {
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'admin') {
-    return NextResponse.json({ error: 'Admin oturumu gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
 
   const events = listCatalogEvents().map((event) => ({
     ...event,
@@ -68,10 +66,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'admin') {
-    return NextResponse.json({ error: 'Admin oturumu gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
 
   const body = (await request.json().catch(() => null)) as EventBody | null;
 
@@ -87,10 +83,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'admin') {
-    return NextResponse.json({ error: 'Admin oturumu gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
 
   const body = (await request.json().catch(() => null)) as EventBody | null;
   if (!body?.id) {
@@ -120,10 +114,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'admin') {
-    return NextResponse.json({ error: 'Admin oturumu gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
 
   const body = (await request.json().catch(() => null)) as {
     id?: string;

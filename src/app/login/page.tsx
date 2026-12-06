@@ -8,7 +8,7 @@ import { BrandMark } from '@/components/brand/BrandMark';
 import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
 import { createClient } from '@/utils/supabase/client';
 import { homePathForRole, isAppRole, type AppRole } from '@/lib/auth/roles';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, findDemoAccount } from '@/lib/demo/accounts';
+import { DEMO_ACCOUNTS } from '@/lib/demo/accounts';
 import { findSignup, findSignupByEmail, passwordOverride, savePasswordOverride, saveSignup, type LocalSignup } from '@/lib/demo/local-accounts';
 import { isResetCode } from '@/lib/demo/reset-code';
 import { inputClass, labelClass, linkButtonClass, primaryButtonClass } from '@/components/auth/authStyles';
@@ -19,6 +19,10 @@ import { classOptions, DEPARTMENT_CHOICES, OTHER_DEPARTMENT } from '@/lib/facult
 import { FormSelect } from '@/components/auth/FormSelect';
 
 type Panel = 'login' | 'register' | 'pending';
+
+// Demo login UI is shown only when the build sets NEXT_PUBLIC_DEMO_MODE=true;
+// the server also requires DEMO_MODE=true and DEMO_SESSION_SECRET.
+const DEMO_UI_ENABLED = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -131,15 +135,15 @@ export default function LoginPage() {
     };
   }, [panel, pending]);
 
-  async function enterDemo(nextEmail: string, nextPassword: string) {
+  async function enterDemo(role: AppRole) {
     const response = await fetch('/api/demo/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: nextEmail, password: nextPassword }),
+      body: JSON.stringify({ role }),
     });
     const payload = (await response.json().catch(() => null)) as { role?: string; error?: string } | null;
     if (!response.ok || !isAppRole(payload?.role)) {
-      setError(payload?.error ?? 'Demo girişi başarısız');
+      setError(response.status === 404 ? 'Demo girişi kapalı' : payload?.error ?? 'Demo girişi başarısız');
       return false;
     }
     router.replace(homePathForRole(payload.role));
@@ -147,10 +151,8 @@ export default function LoginPage() {
     return true;
   }
 
-  async function enterAs(role: AppRole, accountEmail: string) {
-    const builtin = DEMO_ACCOUNTS.find((account) => account.role === role) ?? DEMO_ACCOUNTS[2];
-    const ok = await enterDemo(accountEmail === builtin.email ? accountEmail : builtin.email, DEMO_PASSWORD);
-    return ok;
+  async function enterAs(role: AppRole) {
+    return enterDemo(role);
   }
 
   async function onLogin(e: FormEvent) {
@@ -166,7 +168,7 @@ export default function LoginPage() {
           return;
         }
         const builtin = DEMO_ACCOUNTS.find((account) => account.email === key);
-        await enterAs(builtin?.role ?? 'student', builtin?.email ?? key);
+        await enterAs(builtin?.role ?? 'student');
         return;
       }
 
@@ -179,12 +181,7 @@ export default function LoginPage() {
       }
 
       if (findSignup(key, password)) {
-        await enterAs('student', key);
-        return;
-      }
-
-      if (findDemoAccount(email, password)) {
-        await enterDemo(email, password);
+        await enterAs('student');
         return;
       }
 
@@ -595,7 +592,7 @@ export default function LoginPage() {
             </div>
           ) : null}
       </div>
-      {panel === 'login' ? (
+      {DEMO_UI_ENABLED && panel === 'login' ? (
         <div className="w-full max-w-md text-center">
           <button
             type="button"
@@ -608,7 +605,7 @@ export default function LoginPage() {
           </button>
         </div>
       ) : null}
-      {mounted && demoOpen
+      {DEMO_UI_ENABLED && mounted && demoOpen
         ? createPortal(
             <div
               role="dialog"
@@ -634,11 +631,9 @@ export default function LoginPage() {
                       disabled={loading}
                       onClick={() => {
                         setDemoOpen(false);
-                        setEmail(account.email);
-                        setPassword(account.password);
                         setError(null);
                         setLoading(true);
-                        void enterDemo(account.email, account.password).finally(() => setLoading(false));
+                        void enterDemo(account.role).finally(() => setLoading(false));
                       }}
                     >
                       {account.label}
