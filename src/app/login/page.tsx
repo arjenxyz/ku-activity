@@ -65,6 +65,7 @@ export default function LoginPage() {
   const [kvkkConsent, setKvkkConsent] = useState(false);
   const [website, setWebsite] = useState('');
   const [sentTo, setSentTo] = useState('');
+  const [showSignupResend, setShowSignupResend] = useState(false);
   const [resendIn, setResendIn] = useState(0);
   const [forgotSent, setForgotSent] = useState(false);
   const [mfaMode, setMfaMode] = useState<'verify' | 'enroll'>('verify');
@@ -135,6 +136,7 @@ export default function LoginPage() {
     setPanel(next);
     setError(null);
     setNotice(null);
+    setShowSignupResend(false);
     setConfirm('');
     setPassword('');
     setKvkkConsent(false);
@@ -253,6 +255,7 @@ export default function LoginPage() {
   async function onRegister(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setShowSignupResend(false);
     const phoneCheck = checkPhone(phone.country, phone.national);
     const problems: Partial<Record<FieldKey, string>> = {};
     const first = nameProblem(firstName, 'first', lang);
@@ -311,6 +314,7 @@ export default function LoginPage() {
       if (!response.ok) {
         const field = FIELD_KEYS.find((item) => item === payload?.field);
         if (field && payload?.error) setFieldError(field, payload.error);
+        setShowSignupResend(response.status === 409 && field === 'studentNo');
         setError(userErrorMessage(payload?.error ?? null, lang === 'tr' ? 'Kayıt tamamlanamadı.' : 'Sign-up failed.', lang));
         return;
       }
@@ -328,22 +332,31 @@ export default function LoginPage() {
   }
 
   async function onResendConfirmation() {
-    if (!sentTo || resendIn > 0) return;
+    const target = email.trim().toLowerCase();
+    if (resendIn > 0) return;
+    const invalidEmail = emailProblem(target, lang);
+    if (invalidEmail) {
+      setError(invalidEmail);
+      setNotice(null);
+      return;
+    }
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
       const supabase = createClient();
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
-        email: sentTo,
+        email: target,
         options: { emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken: currentCaptchaToken() },
       });
       if (resendError) {
         setError(userErrorMessage(resendError));
         return;
       }
+      setSentTo(target);
       setResendIn(RESEND_COOLDOWN_SECONDS);
-      setNotice('Doğrulama e-postasını yeniden gönderdik.');
+      setNotice('Bu adres doğrulama bekliyorsa yeni bağlantı gönderildi. Gelen kutunu ve spam klasörünü kontrol et.');
     } catch (err) {
       setError(userErrorMessage(err));
     } finally {
@@ -547,6 +560,17 @@ export default function LoginPage() {
                 <button type="submit" className={primaryButtonClass} disabled={loading}>
                   {loading ? 'Giriş yapılıyor…' : 'Giriş yap'}
                 </button>
+                <div className="text-center">
+                  <p className="text-sm text-slate-600">Doğrulama e-postasını bulamıyor musun?</p>
+                  <button
+                    type="button"
+                    className={linkButtonClass}
+                    disabled={loading || resendIn > 0}
+                    onClick={() => void onResendConfirmation()}
+                  >
+                    {resendIn > 0 ? `Tekrar gönder (${resendIn})` : 'Doğrulama e-postasını tekrar gönder'}
+                  </button>
+                </div>
                 <p className="text-center text-sm text-slate-600">
                   Hesabın yok mu?{' '}
                   <button type="button" className={linkButtonClass} onClick={() => openPanel('register')}>
@@ -652,6 +676,19 @@ export default function LoginPage() {
                 <input id="website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </div>
               {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
+              {showSignupResend ? (
+                <div className="rounded-xl bg-amber-50 px-3 py-3 text-center text-sm text-amber-900">
+                  <p>Bu numara önceki doğrulanmamış kaydından kalmış olabilir. E-postanı doğrulamadıysan yeni bağlantı iste.</p>
+                  <button
+                    type="button"
+                    className={`${linkButtonClass} mt-1`}
+                    disabled={loading || resendIn > 0}
+                    onClick={() => void onResendConfirmation()}
+                  >
+                    {resendIn > 0 ? `Tekrar gönder (${resendIn})` : 'Doğrulama e-postasını tekrar gönder'}
+                  </button>
+                </div>
+              ) : null}
               <button type="submit" className={primaryButtonClass} disabled={loading}>
                 {loading ? 'Kaydediliyor…' : 'Kaydı tamamla'}
               </button>
@@ -686,10 +723,10 @@ export default function LoginPage() {
           {panel === 'check-email' ? (
             <div className="space-y-4 text-center">
               <p className="text-sm leading-relaxed text-slate-600">
-                Kaydını aldık. <span className="font-semibold text-ink">{sentTo}</span> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca hesabın açılır.
+                Kaydını aldık. <span className="font-semibold text-ink">{sentTo}</span> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca e-postan doğrulanır ve giriş yapabilirsin.
               </p>
               <p className="text-xs text-slate-500">
-                E-posta birkaç dakika içinde gelmezse spam klasörüne bak. Bu adresle zaten bir hesabın varsa giriş yapabilir ya da şifreni sıfırlayabilirsin.
+                E-posta gelmediyse spam klasörüne bak veya aşağıdaki düğmeyle yeni bir doğrulama bağlantısı iste.
               </p>
               {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
               <button type="button" className={`${btnSecondary} w-full justify-center`} disabled={loading || resendIn > 0} onClick={() => void onResendConfirmation()}>
