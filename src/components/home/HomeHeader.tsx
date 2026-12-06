@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { FiCalendar, FiChevronRight, FiClipboard, FiLogOut, FiUser, FiUsers } from 'react-icons/fi';
+import { usePathname, useRouter } from 'next/navigation';
+import { FiCalendar, FiChevronRight, FiClipboard, FiHeart, FiLogOut, FiUser, FiUsers } from 'react-icons/fi';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
@@ -15,6 +15,7 @@ import { createClient } from '@/utils/supabase/client';
 const PUBLIC_LINKS = [
   { href: '/etkinlikler', label: 'Etkinlikler', icon: FiCalendar },
   { href: '/ekip', label: 'Ekip üyeleri', icon: FiUsers },
+  { href: '/sponsorlar', label: 'Sponsorlar', icon: FiHeart },
 ];
 
 const STUDENT_LINKS = [
@@ -22,6 +23,7 @@ const STUDENT_LINKS = [
   { href: '/kayitlarim', label: 'Etkinliklerim', icon: FiClipboard },
   { href: '/profil', label: 'Profil', icon: FiUser },
   { href: '/ekip', label: 'Ekip üyeleri', icon: FiUsers },
+  { href: '/sponsorlar', label: 'Sponsorlar', icon: FiHeart },
 ];
 
 type SiteSession = {
@@ -44,6 +46,7 @@ export function ExploreMenuButton({ className }: { className?: string }) {
 
 export function HomeHeader() {
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [session, setSession] = useState<SiteSession | null>(null);
@@ -135,7 +138,10 @@ export function HomeHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#0E1548]"
+                aria-current={pathname?.startsWith(item.href) ? 'page' : undefined}
+                className={`rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-50 hover:text-[#0E1548] ${
+                  pathname?.startsWith(item.href) ? 'bg-[#e8f0ff] text-[#0E1548]' : 'text-slate-700'
+                }`}
               >
                 {item.label}
               </Link>

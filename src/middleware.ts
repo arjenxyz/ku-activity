@@ -13,6 +13,7 @@ const PUBLIC_PREFIXES = [
   '/forum',
   '/etkinlikler',
   '/ekip',
+  '/sponsorlar',
   '/api/public',
   '/api/sponsors',
   '/api/session',
