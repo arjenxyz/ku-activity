@@ -41,16 +41,20 @@ export type MatrixRow = {
 
 /** Route → handler module. Add new routes here. */
 export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>>> = {
+  '/api/admin/email-preview': () => import('@/app/api/admin/email-preview/route'),
   '/api/admin/events': () => import('@/app/api/admin/events/route'),
   '/api/admin/events/delete-challenge': () => import('@/app/api/admin/events/delete-challenge/route'),
   '/api/admin/sponsors': () => import('@/app/api/admin/sponsors/route'),
   '/api/admin/team': () => import('@/app/api/admin/team/route'),
   '/api/admin/team/members': () => import('@/app/api/admin/team/members/route'),
   '/api/check-in': () => import('@/app/api/check-in/route'),
+  '/api/cron/notifications': () => import('@/app/api/cron/notifications/route'),
   '/api/cron/supabase-keepalive': () => import('@/app/api/cron/supabase-keepalive/route'),
   '/api/demo/login': () => import('@/app/api/demo/login/route'),
   '/api/events': () => import('@/app/api/events/route'),
   '/api/events/[id]': () => import('@/app/api/events/[id]/route'),
+  '/api/notifications/preferences': () => import('@/app/api/notifications/preferences/route'),
+  '/api/notifications/unsubscribe': () => import('@/app/api/notifications/unsubscribe/route'),
   '/api/payments/cash': () => import('@/app/api/payments/cash/route'),
   '/api/payments/claims': () => import('@/app/api/payments/claims/route'),
   '/api/payments/custody': () => import('@/app/api/payments/custody/route'),
@@ -62,6 +66,7 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/session': () => import('@/app/api/session/route'),
   '/api/sponsors': () => import('@/app/api/sponsors/route'),
   '/api/team/members': () => import('@/app/api/team/members/route'),
+  '/api/webhooks/resend': () => import('@/app/api/webhooks/resend/route'),
 };
 
 type Expectations = Partial<Record<MatrixRole, number>>;
@@ -92,6 +97,26 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   ...rows('/api/demo/login', 'POST', { anon: 404, admin: 404 }, { body: { role: 'admin' }, env: { DEMO_MODE: 'false' } }),
   // Cron needs the header secret; a session never helps.
   ...rows('/api/cron/supabase-keepalive', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
+  ...rows('/api/cron/notifications', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
+
+  // --- E-mail notifications ---------------------------------------------------
+  // Preferences need the signed e-mail token or a real (non-demo) session. The
+  // non-demo student passes auth and then hits the test's "no database" stub.
+  ...rows('/api/notifications/preferences', 'GET', { anon: 401, student: 401, admin: 401, otherStudent: 503 }),
+  ...rows('/api/notifications/preferences', 'POST', { anon: 401, student: 401 }, { body: { reminders_enabled: false } }),
+  ...rows('/api/notifications/preferences', 'GET', { anon: 401 }, {
+    query: 't=00000000-0000-4000-8000-000000000002.forged',
+    env: { EMAIL_LINK_SECRET: 'test-email-link-secret-0123456789abcdef' },
+  }),
+  ...rows('/api/notifications/unsubscribe', 'POST', { anon: 400, admin: 400 }, { query: 't=bad&c=reminders' }),
+  ...rows('/api/webhooks/resend', 'POST', { anon: 503 }, { body: {}, note: 'not configured without RESEND_WEBHOOK_SECRET' }),
+  ...rows('/api/webhooks/resend', 'POST', { anon: 400, admin: 400 }, {
+    body: { type: 'email.complained', data: { to: ['x@example.test'] } },
+    env: { RESEND_WEBHOOK_SECRET: 'whsec_dGVzdC13ZWJob29rLXNlY3JldA==' },
+    note: 'unsigned payload is refused',
+  }),
+  ...rows('/api/admin/email-preview', 'GET', { ...NON_ADMIN, admin: 200 }),
+  ...rows('/api/admin/email-preview', 'GET', { admin: 200, student: 403 }, { query: 'kind=payment_due' }),
 
   // --- Admin only -----------------------------------------------------------
   ...rows('/api/admin/events', 'GET', { ...NON_ADMIN, admin: 200 }),

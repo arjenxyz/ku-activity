@@ -14,10 +14,13 @@ const PUBLIC_PREFIXES = [
   '/etkinlikler',
   '/ekip',
   '/sponsorlar',
+  '/eposta-tercihleri',
   '/api/public',
   '/api/sponsors',
   '/api/session',
   '/api/demo',
+  '/api/notifications',
+  '/api/webhooks',
 ];
 
 function isPublicPath(pathname: string) {

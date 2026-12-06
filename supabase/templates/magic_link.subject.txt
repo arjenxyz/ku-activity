@@ -1,0 +1,1 @@
+{{ if and .Data .Data.locale (eq .Data.locale "en") }}Your Buluşuruz sign-in link{{ else }}Buluşuruz giriş bağlantın{{ end }}

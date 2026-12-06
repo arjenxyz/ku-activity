@@ -1,0 +1,1 @@
+{{ if and .Data .Data.locale (eq .Data.locale "en") }}Confirm your Buluşuruz account{{ else }}Buluşuruz hesabını doğrula{{ end }}
