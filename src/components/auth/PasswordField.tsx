@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { inputClass } from '@/components/auth/authStyles';
 import { passwordStrength } from '@/lib/auth/field-checks';
+import { PASSWORD_MIN } from '@/lib/auth/signup';
 
 /** Şifre alanı: göster/gizle düğmesi; `strength` açıksa güç çubuğu ve ipucu. */
 export function PasswordField({
@@ -26,7 +27,20 @@ export function PasswordField({
   error?: string | null;
 }) {
   const [visible, setVisible] = useState(false);
-  const meter = strength && value ? passwordStrength(value, locale) : null;
+  const base = strength && value ? passwordStrength(value, locale) : null;
+  // Kayıt kuralı: en az PASSWORD_MIN karakter, harf ve rakam (src/lib/auth/signup.ts).
+  const meter = base
+    ? value.length < PASSWORD_MIN
+      ? {
+          ...base,
+          score: 0 as const,
+          label: locale === 'tr' ? 'Zayıf' : 'Weak',
+          hint: locale === 'tr' ? `En az ${PASSWORD_MIN} karakter (${value.length}/${PASSWORD_MIN}).` : `At least ${PASSWORD_MIN} characters (${value.length}/${PASSWORD_MIN}).`,
+        }
+      : !/\p{L}/u.test(value) || !/\d/.test(value)
+        ? { ...base, score: 0 as const, label: locale === 'tr' ? 'Zayıf' : 'Weak', hint: locale === 'tr' ? 'Harf ve rakam karıştır.' : 'Mix letters and digits.' }
+        : base
+    : null;
   const colors = ['bg-red-400', 'bg-amber-400', 'bg-lime-500', 'bg-emerald-500'];
   return (
     <div>
@@ -39,7 +53,7 @@ export function PasswordField({
           autoCorrect="off"
           spellCheck={false}
           required={required}
-          minLength={autoComplete === 'new-password' ? 8 : undefined}
+          minLength={autoComplete === 'new-password' ? PASSWORD_MIN : undefined}
           className={`${inputClass} pr-12 ${error ? '!border-red-300' : ''}`}
           value={value}
           onChange={(e) => onChange(e.target.value)}

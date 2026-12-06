@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/auth/require-role';
-import { getDemoProfile, updateDemoProfile } from '@/lib/demo/profiles-store';
 import { getSessionProfile } from '@/lib/auth/get-profile';
 import { validateProfilePatch } from '@/lib/profile/validate';
 import { createClient } from '@/utils/supabase/server';
+import { dataErrorResponse } from '@/lib/data/errors';
 
 function toClientProfile(row: {
   key?: string;
@@ -34,21 +34,10 @@ function toClientProfile(row: {
 export async function GET() {
   const auth = await requireRole(['admin', 'staff', 'student']);
   if (!auth.ok) return auth.response;
-  const session = auth.user;
-
-  if (session.demo) {
-    const profile = getDemoProfile(session.role);
-    if (!profile) {
-      return NextResponse.json({ error: 'Profil bulunamadı' }, { status: 404 });
-    }
-    return NextResponse.json({ profile: toClientProfile(profile) });
-  }
 
   try {
     const profile = await getSessionProfile();
-    if (!profile) {
-      return NextResponse.json({ error: 'Profil bulunamadı' }, { status: 404 });
-    }
+    if (!profile) return dataErrorResponse('NOT_FOUND', 'Profil bulunamadı');
     return NextResponse.json({
       profile: toClientProfile({
         id: profile.id,
@@ -61,15 +50,14 @@ export async function GET() {
         role: profile.role,
       }),
     });
-  } catch {
-    return NextResponse.json({ error: 'Profil okunamadı' }, { status: 500 });
+  } catch (err) {
+    return dataErrorResponse(err, 'Profil okunamadı');
   }
 }
 
 export async function PATCH(request: Request) {
   const auth = await requireRole(['student']);
   if (!auth.ok) return auth.response;
-  const session = auth.user;
 
   let body: unknown;
   try {
@@ -98,31 +86,12 @@ export async function PATCH(request: Request) {
 
   const { fullName, department, classYear, phone } = validated.data;
 
-  if (session.demo) {
-    try {
-      const profile = updateDemoProfile('student', {
-        fullName,
-        department,
-        classYear,
-        phone,
-      });
-      return NextResponse.json({ profile: toClientProfile(profile) });
-    } catch (err) {
-      return NextResponse.json(
-        { error: err instanceof Error ? err.message : 'Güncellenemedi' },
-        { status: 400 }
-      );
-    }
-  }
-
   try {
     const supabase = await createClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    if (!user) {
-      return NextResponse.json({ error: 'Oturum gerekli' }, { status: 401 });
-    }
+    if (!user) return dataErrorResponse('UNAUTHORIZED', 'Oturum gerekli');
     const { data, error } = await supabase
       .from('profiles')
       .update({
@@ -134,14 +103,10 @@ export async function PATCH(request: Request) {
       .eq('id', user.id)
       .select('id, full_name, email, student_no, department, class_year, phone, role')
       .maybeSingle();
-    if (error || !data) {
-      return NextResponse.json(
-        { error: error?.message ?? 'Güncellenemedi' },
-        { status: 400 }
-      );
-    }
+    if (error) return dataErrorResponse(error, 'Güncellenemedi');
+    if (!data) return dataErrorResponse('NOT_FOUND', 'Profil bulunamadı');
     return NextResponse.json({ profile: toClientProfile(data) });
-  } catch {
-    return NextResponse.json({ error: 'Güncellenemedi' }, { status: 500 });
+  } catch (err) {
+    return dataErrorResponse(err, 'Güncellenemedi');
   }
 }

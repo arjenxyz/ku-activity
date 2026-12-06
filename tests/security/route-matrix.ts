@@ -52,7 +52,9 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/check-in': () => import('@/app/api/check-in/route'),
   '/api/cron/notifications': () => import('@/app/api/cron/notifications/route'),
   '/api/cron/supabase-keepalive': () => import('@/app/api/cron/supabase-keepalive/route'),
+  '/api/auth/signup': () => import('@/app/api/auth/signup/route'),
   '/api/demo/login': () => import('@/app/api/demo/login/route'),
+  '/api/demo/logout': () => import('@/app/api/demo/logout/route'),
   '/api/events': () => import('@/app/api/events/route'),
   '/api/events/[id]': () => import('@/app/api/events/[id]/route'),
   '/api/notifications/preferences': () => import('@/app/api/notifications/preferences/route'),
@@ -97,6 +99,11 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   ...rows('/api/sponsors', 'GET', { anon: 200 }),
   ...rows('/api/team/members', 'GET', { anon: 200 }),
   ...rows('/api/demo/login', 'POST', { anon: 404, admin: 404 }, { body: { role: 'admin' }, env: { DEMO_MODE: 'false' } }),
+  // Demo on, accounts not configured: generic 500 (never a session, never which variable is missing).
+  ...rows('/api/demo/login', 'POST', { anon: 500 }, { body: { role: 'admin' }, env: { DEMO_MODE: 'true' } }),
+  ...rows('/api/demo/logout', 'POST', { anon: 200, student: 200 }),
+  // Signup is public; an empty body fails validation before Supabase is called.
+  ...rows('/api/auth/signup', 'POST', { anon: 400, student: 400 }, { body: {} }),
   // Cron needs the header secret; a session never helps.
   ...rows('/api/cron/supabase-keepalive', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
   ...rows('/api/cron/notifications', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
@@ -161,7 +168,8 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   }),
 
   // --- Profile --------------------------------------------------------------
-  ...rows('/api/profile', 'GET', { anon: 401, student: 200, staff: 200, admin: 200 }),
+  // Auth passes for every role; the stub database has no profile row, so 404 (SEC-02 removed the demo profile store).
+  ...rows('/api/profile', 'GET', { anon: 401, student: 404, staff: 404, admin: 404, otherStudent: 404 }),
   ...rows('/api/profile', 'PATCH', { anon: 401, staff: 403, admin: 403, unassignedStaff: 403 }, { body: {} }),
 
   // --- Registrations --------------------------------------------------------

@@ -11,10 +11,7 @@ import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
 import { createClient } from '@/utils/supabase/client';
 import { homePathForRole, isAppRole, type AppRole } from '@/lib/auth/roles';
 import { DEMO_ACCOUNTS } from '@/lib/demo/accounts';
-import { findSignup, findSignupByEmail, passwordOverride, savePasswordOverride, saveSignup, type LocalSignup } from '@/lib/demo/local-accounts';
-import { isResetCode } from '@/lib/demo/reset-code';
 import { inputClass, labelClass, linkButtonClass, primaryButtonClass } from '@/components/auth/authStyles';
-import { ResetCodeField } from '@/components/auth/ResetCodeField';
 import { btnSecondary, cardClass } from '@/components/ui/styles';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { classOptions, DEPARTMENT_CHOICES, OTHER_DEPARTMENT } from '@/lib/faculty';
@@ -24,19 +21,22 @@ import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { PhoneField, type PhoneValue } from '@/components/auth/PhoneField';
 import { PasswordField } from '@/components/auth/PasswordField';
 import { checkPhone, DEFAULT_PHONE_COUNTRY, phoneProblemText } from '@/lib/phone';
-import { emailProblem, nameProblem, newPasswordProblem, normalizeStudentNo, STUDENT_NO_MAX, studentNoProblem, tidyName } from '@/lib/auth/field-checks';
+import { emailProblem, nameProblem, normalizeStudentNo, STUDENT_NO_MAX, studentNoProblem, tidyName } from '@/lib/auth/field-checks';
+import { signupPasswordProblem } from '@/lib/auth/signup';
 
-type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm';
+type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm' | 'kvkkConsent';
+const FIELD_KEYS: FieldKey[] = ['firstName', 'lastName', 'studentNo', 'phone', 'email', 'password', 'confirm', 'kvkkConsent'];
+const RESEND_COOLDOWN_SECONDS = 60;
 
 function FieldError({ id, message }: { id: string; message?: string | null }) {
   if (!message) return null;
   return <p id={id} className="mt-1 text-xs text-red-600" role="alert">{message}</p>;
 }
 
-type Panel = 'login' | 'register' | 'pending';
+type Panel = 'login' | 'register' | 'check-email';
 
 // Demo login UI is shown only when the build sets NEXT_PUBLIC_DEMO_MODE=true;
-// the server also requires DEMO_MODE=true and DEMO_SESSION_SECRET.
+// the server also requires DEMO_MODE=true and the DEMO_*_EMAIL/PASSWORD accounts.
 const DEMO_UI_ENABLED = process.env.NEXT_PUBLIC_DEMO_MODE === 'true';
 
 export default function LoginPage() {
@@ -55,12 +55,14 @@ export default function LoginPage() {
   const [otherDepartment, setOtherDepartment] = useState('');
   const [classYear, setClassYear] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [code, setCode] = useState('');
-  const [codeOk, setCodeOk] = useState(false);
+  const [kvkkConsent, setKvkkConsent] = useState(false);
+  const [website, setWebsite] = useState('');
+  const [sentTo, setSentTo] = useState('');
+  const [resendIn, setResendIn] = useState(0);
+  const [forgotSent, setForgotSent] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [pending, setPending] = useState<LocalSignup | null>(null);
   const [forgotOpen, setForgotOpen] = useState(false);
   const [stepsOpen, setStepsOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
@@ -69,10 +71,21 @@ export default function LoginPage() {
   useBodyScrollLock(forgotOpen || demoOpen);
   useEffect(() => {
     setMounted(true);
-    if (new URLSearchParams(window.location.search).get('panel') === 'register') {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('panel') === 'register') {
       setPanel('register');
     }
+    const auth = params.get('auth');
+    if (auth === 'confirmed') setNotice('E-postan doğrulandıysa şimdi giriş yapabilirsin.');
+    else if (auth === 'reset-link') setError('Şifre bağlantısı bu tarayıcıda açılamadı. Bağlantıyı istediğin tarayıcıda aç ya da yeni bağlantı iste.');
+    else if (auth === 'link') setError('Bağlantının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.');
   }, []);
+
+  useEffect(() => {
+    if (resendIn <= 0) return;
+    const timer = window.setTimeout(() => setResendIn((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendIn]);
 
   useEffect(() => {
     if (!demoOpen) return;
@@ -87,9 +100,9 @@ export default function LoginPage() {
     setPanel(next);
     setError(null);
     setNotice(null);
-    setCodeOk(false);
-    setCode('');
     setConfirm('');
+    setPassword('');
+    setKvkkConsent(false);
     setFirstName('');
     setLastName('');
     setPhone({ country: DEFAULT_PHONE_COUNTRY, national: '' });
@@ -102,21 +115,15 @@ export default function LoginPage() {
 
   function openForgot() {
     setForgotOpen(true);
+    setForgotSent(false);
     setError(null);
-    setCodeOk(false);
-    setCode('');
-    setConfirm('');
-    setPassword('');
   }
 
   function closeForgot() {
     setForgotOpen(false);
     setStepsOpen(false);
+    setForgotSent(false);
     setError(null);
-    setCodeOk(false);
-    setCode('');
-    setConfirm('');
-    setPassword('');
   }
 
   useEffect(() => {
@@ -132,27 +139,6 @@ export default function LoginPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [forgotOpen, stepsOpen]);
-
-  useEffect(() => {
-    if (panel !== 'pending' || !pending) return;
-    const check = () => {
-      const current = findSignupByEmail(pending.email);
-      if (current?.status === 'approved') {
-        setPending(current);
-        setNotice('Yönetici onayladı. Yeni şifrenle giriş yapabilirsin.');
-        setPanel('login');
-      }
-    };
-    check();
-    const timer = window.setInterval(check, 1000);
-    window.addEventListener('storage', check);
-    window.addEventListener('ems-signups', check);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener('storage', check);
-      window.removeEventListener('ems-signups', check);
-    };
-  }, [panel, pending]);
 
   async function enterDemo(role: AppRole) {
     const response = await fetch('/api/demo/login', {
@@ -170,42 +156,14 @@ export default function LoginPage() {
     return true;
   }
 
-  async function enterAs(role: AppRole) {
-    return enterDemo(role);
-  }
-
   async function onLogin(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setNotice(null);
     setLoading(true);
     try {
-      const key = email.trim().toLowerCase();
-      const override = passwordOverride(key);
-      if (override) {
-        if (password !== override) {
-          setError('Şifre hatalı');
-          return;
-        }
-        const builtin = DEMO_ACCOUNTS.find((account) => account.email === key);
-        await enterAs(builtin?.role ?? 'student');
-        return;
-      }
-
-      const signup = findSignupByEmail(key);
-      if (signup?.status === 'pending') {
-        setPending(signup);
-        setPanel('pending');
-        setError('Kaydın henüz onaylanmadı. Öğrenci kimliğinle yöneticiye git.');
-        return;
-      }
-
-      if (findSignup(key, password)) {
-        await enterAs('student');
-        return;
-      }
-
       const supabase = createClient();
-      const { error: signError } = await supabase.auth.signInWithPassword({ email, password });
+      const { error: signError } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
       if (signError) {
         setError(userErrorMessage(signError));
         return;
@@ -245,7 +203,7 @@ export default function LoginPage() {
     });
   }
 
-  function onRegister(e: FormEvent) {
+  async function onRegister(e: FormEvent) {
     e.preventDefault();
     setError(null);
     const phoneCheck = checkPhone(phone.country, phone.national);
@@ -259,15 +217,15 @@ export default function LoginPage() {
     if (!phoneCheck.ok) problems.phone = phoneProblemText(phoneCheck.reason, phone.country, lang);
     const mail = emailProblem(email, lang);
     if (mail) problems.email = mail;
-    const pw = newPasswordProblem(password, lang);
+    const pw = signupPasswordProblem(password, lang);
     if (pw) problems.password = pw;
     if (password !== confirm) problems.confirm = lang === 'tr' ? 'Şifreler aynı değil.' : "Passwords don't match.";
+    if (!kvkkConsent) problems.kvkkConsent = lang === 'tr' ? 'Devam etmek için KVKK metnini onaylamalısın.' : 'You must accept the privacy notice to continue.';
     setFieldErrors(problems);
     if (Object.keys(problems).length > 0 || !phoneCheck.ok) {
       setError(lang === 'tr' ? 'Kırmızı işaretli alanları düzelt.' : 'Fix the fields marked in red.');
       return;
     }
-    const normalizedPhone = phoneCheck.e164;
     if (department === OTHER_DEPARTMENT && !otherDepartment.trim()) {
       setError('Bölüm adını yaz');
       return;
@@ -281,86 +239,117 @@ export default function LoginPage() {
       return;
     }
     const key = email.trim().toLowerCase();
-    if (DEMO_ACCOUNTS.some((account) => account.email === key)) {
-      setError('Bu e-posta demo hesaplarda kayıtlı');
-      return;
+    setLoading(true);
+    try {
+      const response = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email: key,
+          password,
+          studentNo: normalizeStudentNo(studentNo),
+          department,
+          otherDepartment,
+          classYear,
+          phone: phoneCheck.e164,
+          kvkkConsent,
+          locale: lang,
+          website,
+        }),
+      });
+      const payload = (await response.json().catch(() => null)) as { error?: string; field?: string } | null;
+      if (!response.ok) {
+        const field = FIELD_KEYS.find((item) => item === payload?.field);
+        if (field && payload?.error) setFieldError(field, payload.error);
+        setError(userErrorMessage(payload?.error ?? null, lang === 'tr' ? 'Kayıt tamamlanamadı.' : 'Sign-up failed.', lang));
+        return;
+      }
+      setPassword('');
+      setConfirm('');
+      setSentTo(key);
+      setResendIn(RESEND_COOLDOWN_SECONDS);
+      setNotice(null);
+      setPanel('check-email');
+    } catch (err) {
+      setError(userErrorMessage(err, lang === 'tr' ? 'Kayıt tamamlanamadı.' : 'Sign-up failed.', lang));
+    } finally {
+      setLoading(false);
     }
-    const record = saveSignup({
-      email: key,
-      password,
-      firstName: tidyName(firstName, lang),
-      lastName: tidyName(lastName, lang),
-      fullName: `${tidyName(firstName, lang)} ${tidyName(lastName, lang)}`,
-      studentNo: normalizeStudentNo(studentNo),
-      phone: normalizedPhone,
-      department: department === OTHER_DEPARTMENT ? otherDepartment.trim() : department,
-      classYear,
-    });
-    setPassword('');
-    setConfirm('');
-    setPending(record);
-    setNotice(null);
-    setPanel('pending');
   }
 
-  function onCheckCode(e: FormEvent) {
-    e.preventDefault();
+  async function onResendConfirmation() {
+    if (!sentTo || resendIn > 0) return;
     setError(null);
-    if (!email.trim()) {
-      setError('E-posta gerekli');
-      return;
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email: sentTo,
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      });
+      if (resendError) {
+        setError(userErrorMessage(resendError));
+        return;
+      }
+      setResendIn(RESEND_COOLDOWN_SECONDS);
+      setNotice('Doğrulama e-postasını yeniden gönderdik.');
+    } catch (err) {
+      setError(userErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
-    if (!isResetCode(code)) {
-      setError('Kod geçersiz. Yönetici kodunu veya QR içeriğini gir.');
-      return;
-    }
-    setCodeOk(true);
   }
 
-  function onResetPassword(e: FormEvent) {
+  async function onForgot(e: FormEvent) {
     e.preventDefault();
     setError(null);
-    if (password.length < 8) {
-      setError('Şifre en az 8 karakter olmalı');
+    const key = email.trim().toLowerCase();
+    const mail = emailProblem(key, lang);
+    if (mail) {
+      setError(mail);
       return;
     }
-    if (password !== confirm) {
-      setError('Şifreler aynı değil');
-      return;
+    setLoading(true);
+    try {
+      const supabase = createClient();
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(key, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset`,
+      });
+      // Hesap olup olmadığı söylenmez; yalnızca hız sınırı gibi hatalar gösterilir.
+      if (resetError && (resetError.status === 429 || /rate limit/i.test(resetError.message))) {
+        setError(userErrorMessage(resetError));
+        return;
+      }
+      setForgotSent(true);
+    } catch (err) {
+      setError(userErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
-    savePasswordOverride(email, password);
-    setPassword('');
-    setConfirm('');
-    setNotice('Şifre yenilendi. Yeni şifrenle giriş yap.');
-    setForgotOpen(false);
-    setCodeOk(false);
-    setCode('');
-    setPanel('login');
   }
 
   const title =
-    panel === 'register' ? 'Kayıt ol' : panel === 'pending' ? 'Onay bekleniyor' : 'Giriş yap';
+    panel === 'register' ? 'Kayıt ol' : panel === 'check-email' ? 'E-postanı kontrol et' : 'Giriş yap';
 
   const resetSteps = [
     {
-      title: 'Ekip sayfasına gir',
-      body: (
-        <>
-          <a href="/ekip" className="font-medium text-ink underline">Ekip</a> sayfasından şifre sıfırlama iste.
-        </>
-      ),
+      title: 'E-posta adresini yaz',
+      body: 'Hesabını açarken kullandığın e-posta adresini gir ve bağlantı iste.',
     },
     {
-      title: 'Ekiple iletişime geç',
-      body: 'Öğrenci kimlik kartını yanında bulundur. Kim olduğunu ekip doğrular.',
+      title: 'Gelen kutunu kontrol et',
+      body: 'Birkaç dakika içinde bir sıfırlama e-postası gelir. Gelmezse spam klasörüne bak.',
     },
     {
-      title: 'Kod veya QR al',
-      body: 'Ekip sana bir kod verir ya da aynı kodu QR olarak okutur.',
+      title: 'Bağlantıyı aç',
+      body: 'Bağlantıyı, isteği yaptığın tarayıcıda aç. Bağlantı kısa süre geçerlidir ve bir kez kullanılır.',
     },
     {
-      title: 'Yeni şifreni oluştur',
-      body: 'Kodu forma yaz. Doğrulama bitince yeni şifreni belirle.',
+      title: 'Yeni şifreni belirle',
+      body: 'En az 10 karakter, harf ve rakam içeren yeni şifreni kaydet.',
     },
   ];
 
@@ -404,31 +393,23 @@ export default function LoginPage() {
                     <p className="mt-1 text-xs text-slate-500">{APP_TAGLINE}</p>
                     <p className="mt-3 text-sm font-semibold text-slate-800">Şifremi unuttum</p>
                   </div>
-                  {!codeOk ? (
-                    <form onSubmit={onCheckCode} className="space-y-4">
+                  {forgotSent ? (
+                    <div className="space-y-4 text-center">
+                      <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800" role="status">
+                        Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderdik. Gelen kutunu kontrol et.
+                      </p>
+                      <button type="button" className={primaryButtonClass} onClick={closeForgot}>Girişe dön</button>
+                    </div>
+                  ) : (
+                    <form onSubmit={onForgot} className="space-y-4">
                       <div>
                         <label htmlFor="resetEmail" className={labelClass}>E-posta</label>
                         <input id="resetEmail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
                       </div>
-                      <div>
-                        <label htmlFor="resetCode" className={labelClass}>Yönetici kodu</label>
-                        <ResetCodeField id="resetCode" value={code} onChange={setCode} />
-                      </div>
                       {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
-                      <button type="submit" className={primaryButtonClass}>Kodu doğrula</button>
-                    </form>
-                  ) : (
-                    <form onSubmit={onResetPassword} className="space-y-4">
-                      <div>
-                        <label htmlFor="newPassword" className={labelClass}>Yeni şifre</label>
-                        <PasswordField id="newPassword" autoComplete="new-password" strength locale={lang} value={password} onChange={setPassword} />
-                      </div>
-                      <div>
-                        <label htmlFor="newConfirm" className={labelClass}>Yeni şifre tekrar</label>
-                        <PasswordField id="newConfirm" autoComplete="new-password" locale={lang} value={confirm} onChange={setConfirm} />
-                      </div>
-                      {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
-                      <button type="submit" className={primaryButtonClass}>Şifreyi kaydet ve girişe dön</button>
+                      <button type="submit" className={primaryButtonClass} disabled={loading}>
+                        {loading ? 'Gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}
+                      </button>
                     </form>
                   )}
                 </div>
@@ -593,8 +574,32 @@ export default function LoginPage() {
                 <PasswordField id="regConfirm" autoComplete="new-password" locale={lang} value={confirm} onChange={(v) => { setConfirm(v); setFieldError('confirm', null); }} error={fieldErrors.confirm ?? (confirm && password && confirm.length >= password.length && confirm !== password ? (lang === 'tr' ? 'Şifreler aynı değil.' : "Passwords don't match.") : null)} />
               </div>
               </div>
+              <div>
+                <label htmlFor="kvkkConsent" className="flex items-start gap-2.5 text-sm text-slate-600">
+                  <input
+                    id="kvkkConsent"
+                    type="checkbox"
+                    required
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-grape-600 focus:ring-grape-500"
+                    checked={kvkkConsent}
+                    aria-invalid={Boolean(fieldErrors.kvkkConsent)}
+                    aria-describedby="kvkkConsent-err"
+                    onChange={(e) => { setKvkkConsent(e.target.checked); setFieldError('kvkkConsent', null); }}
+                  />
+                  <span>
+                    <Link href="/kvkk" target="_blank" className="font-medium text-ink underline">KVKK aydınlatma metnini</Link> okudum; kişisel verilerimin bu metne göre işlenmesini kabul ediyorum.
+                  </span>
+                </label>
+                <FieldError id="kvkkConsent-err" message={fieldErrors.kvkkConsent} />
+              </div>
+              <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                <label htmlFor="website">Web sitesi</label>
+                <input id="website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+              </div>
               {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
-              <button type="submit" className={primaryButtonClass}>Kaydı tamamla</button>
+              <button type="submit" className={primaryButtonClass} disabled={loading}>
+                {loading ? 'Kaydediliyor…' : 'Kaydı tamamla'}
+              </button>
               <p className="text-center text-sm text-slate-600">
                 Zaten hesabın var mı?{' '}
                 <button type="button" className={linkButtonClass} onClick={() => openPanel('login')}>Giriş yap</button>
@@ -602,19 +607,18 @@ export default function LoginPage() {
             </form>
           ) : null}
 
-          {panel === 'pending' && pending ? (
+          {panel === 'check-email' ? (
             <div className="space-y-4 text-center">
               <p className="text-sm leading-relaxed text-slate-600">
-                Kaydın alındı. Öğrenci kimlik kartınla yöneticiye git. Yönetici bu QR kodu okur veya kodu onaylar. Onay gelmeden giriş yapamazsın.
+                Kaydını aldık. <span className="font-semibold text-ink">{sentTo}</span> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca hesabın açılır.
               </p>
-              <img
-                src={`/api/qr?code=${encodeURIComponent(pending.approvalCode)}`}
-                alt=""
-                className="mx-auto h-44 w-44 rounded-2xl bg-white p-2 ring-1 ring-slate-200"
-              />
-              <p className="text-sm font-semibold tracking-wide text-ink">{pending.approvalCode}</p>
-              <p className="text-xs text-slate-500">QR yalnızca bu onay kodunu taşır. Adın ve öğrenci numaran kodun içinde yoktur.</p>
-              <p className="text-sm text-slate-600">Onay bekleniyor…</p>
+              <p className="text-xs text-slate-500">
+                E-posta birkaç dakika içinde gelmezse spam klasörüne bak. Bu adresle zaten bir hesabın varsa giriş yapabilir ya da şifreni sıfırlayabilirsin.
+              </p>
+              {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
+              <button type="button" className={`${btnSecondary} w-full justify-center`} disabled={loading || resendIn > 0} onClick={() => void onResendConfirmation()}>
+                {resendIn > 0 ? `Tekrar gönder (${resendIn})` : 'Doğrulama e-postasını tekrar gönder'}
+              </button>
               <button type="button" className={linkButtonClass} onClick={() => openPanel('login')}>
                 Giriş ekranına dön
               </button>

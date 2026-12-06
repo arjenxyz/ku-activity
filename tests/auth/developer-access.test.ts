@@ -1,14 +1,13 @@
 /**
  * Developer access (DEVELOPER_EMAILS): a confirmed Supabase user listed in the env var may view
  * the admin, staff and student panels. The decision is server-side, goes through getSiteSession()
- * / requireRole() and the middleware, and never through the demo cookie.
+ * / requireRole() and the middleware, and never for a demo account.
  */
 import { NextRequest } from 'next/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { jsonRequest, setRequestCookies } from '../helpers';
 import { DEV_EMAIL, devUser, profileFor, signInSupabaseUser } from '../helpers/supabase-user';
 import { DEV_ROLE_COOKIE, developerViewRole, isDeveloperUser, parseDeveloperEmails } from '@/lib/auth/developer';
-import { DEMO_COOKIE, signDemoCookie } from '@/lib/auth/demo-cookie';
 import { getSiteSession } from '@/lib/auth/get-site-session';
 import { GET as adminEventsGET } from '@/app/api/admin/events/route';
 import { POST as devViewPOST } from '@/app/api/dev/view/route';
@@ -112,19 +111,22 @@ describe('getSiteSession / requireRole for a developer', () => {
     expect((await adminEventsGET()).status).toBe(401);
   });
 
-  it('never works through the demo cookie', async () => {
+  it('a demo account is never a developer', async () => {
     vi.stubEnv('DEMO_MODE', 'true');
-    vi.stubEnv('DEMO_SESSION_SECRET', 'unit-test-demo-secret');
-    // Even with every demo account e-mail listed, a demo session is never a developer.
-    vi.stubEnv('DEVELOPER_EMAILS', 'admin@demo.local,staff@demo.local,ogrenci@demo.local');
-    setRequestCookies({ [DEMO_COOKIE]: (await signDemoCookie('student'))!, [DEV_ROLE_COOKIE]: 'admin' });
+    vi.stubEnv('DEMO_STUDENT_EMAIL', DEV_EMAIL);
+    vi.stubEnv('DEVELOPER_EMAILS', DEV_EMAIL);
+    signInSupabaseUser(devUser(), profileFor('student'));
+    setRequestCookies({ [DEV_ROLE_COOKIE]: 'admin' });
     const session = await getSiteSession();
     expect(session).toMatchObject({ role: 'student', demo: true });
     expect(session?.developer).toBeUndefined();
     expect((await adminEventsGET()).status).toBe(403);
+  });
 
-    // A forged (unsigned) demo cookie plus the view cookie gives no session at all.
-    setRequestCookies({ [DEMO_COOKIE]: 'admin', [DEV_ROLE_COOKIE]: 'admin' });
+  it('the removed legacy demo cookie plus the view cookie gives no session', async () => {
+    vi.stubEnv('DEMO_MODE', 'true');
+    vi.stubEnv('DEVELOPER_EMAILS', 'admin@demo.local');
+    setRequestCookies({ ems_demo_role: 'admin', [DEV_ROLE_COOKIE]: 'admin' });
     expect(await getSiteSession()).toBeNull();
     expect((await adminEventsGET()).status).toBe(401);
   });

@@ -1,6 +1,9 @@
 import type { AppRole } from '@/lib/auth/roles';
 
-/** Display data for the demo roles. Demo login sends only the role; there is no password. */
+/**
+ * Demo düğmelerinin etiketleri ve eski bellek içi tohum verisinin kimlikleri.
+ * Gerçek demo hesaplarının e-posta ve şifreleri sunucu ortamındadır (src/lib/demo/session.ts).
+ */
 export type DemoAccount = {
   email: string;
   role: AppRole;
@@ -31,9 +34,4 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
 
 export function findDemoAccountByRole(role: AppRole): DemoAccount | null {
   return DEMO_ACCOUNTS.find((account) => account.role === role) ?? null;
-}
-
-/** Session user id for a demo role. Never a Supabase uid. */
-export function demoUserId(role: AppRole): string {
-  return `demo-${role}`;
 }

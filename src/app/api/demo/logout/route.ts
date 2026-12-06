@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
-import { DEMO_COOKIE } from '@/lib/auth/demo-cookie';
+import { createClient } from '@/utils/supabase/server';
 
+export const dynamic = 'force-dynamic';
+
+/** Supabase oturumunu kapatır (demo hesapları gerçek Supabase kullanıcılarıdır). */
 export async function POST() {
-  const response = NextResponse.json({ ok: true });
-  response.cookies.set(DEMO_COOKIE, '', {
-    httpOnly: true,
-    sameSite: 'lax',
-    path: '/',
-    maxAge: 0,
-    secure: process.env.NODE_ENV === 'production',
-  });
-  return response;
+  try {
+    const supabase = await createClient();
+    await supabase.auth.signOut();
+  } catch {
+    // Supabase yapılandırılmamışsa kapatılacak oturum da yoktur.
+  }
+  return NextResponse.json({ ok: true }, { headers: { 'Cache-Control': 'no-store' } });
 }
