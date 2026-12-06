@@ -44,8 +44,11 @@ describe('demo cookie', () => {
   it('rejects a tampered signature', async () => {
     enableDemo();
     const value = (await signDemoCookie('admin'))!;
-    const last = value.at(-1) === 'A' ? 'B' : 'A';
-    expect(await verifyDemoCookie(value.slice(0, -1) + last)).toBeNull();
+    // Flip a character inside the signature: the last base64url character also carries 2 padding
+    // bits, so changing only those would decode to the same bytes and make this test flaky.
+    const i = value.length - 5;
+    const swapped = value[i] === 'A' ? 'B' : 'A';
+    expect(await verifyDemoCookie(value.slice(0, i) + swapped + value.slice(i + 1))).toBeNull();
   });
 
   it('rejects a cookie signed with another secret', async () => {

@@ -10,7 +10,6 @@ import {
   countryOptions,
   flagEmoji,
   formatNational,
-  maxNationalLength,
   phoneProblemText,
   splitInternational,
   type CountryCode,
@@ -92,7 +91,6 @@ export function PhoneField({
   }
 
   const check = checkPhone(value.country, value.national);
-  const max = maxNationalLength(value.country);
   const ownError =
     (touched || showError) && !check.ok && (value.national || showError) ? phoneProblemText(check.reason, value.country, locale) : null;
   const error = externalError ?? ownError;
@@ -128,24 +126,19 @@ export function PhoneField({
           inputMode="tel"
           autoComplete="tel"
           required={required}
-          placeholder={value.country === 'TR' ? '534 968 5687' : formatNational(value.country, '5'.repeat(max)).replace(/5/g, '0')}
           className="min-w-0 flex-1 bg-transparent px-3 py-3 text-ink placeholder-ink-muted/60 focus:outline-none"
           value={draft ?? formatNational(value.country, value.national)}
           onChange={(e) => handleInput(e.target.value)}
           onBlur={() => setTouched(true)}
           aria-invalid={Boolean(error)}
-          aria-describedby={hintId}
+          aria-describedby={error ? hintId : undefined}
         />
-        <span className="flex items-center pr-3 text-[11px] tabular-nums text-ink-muted" aria-hidden>
-          {value.national.length}/{max}
-        </span>
       </div>
-      <p id={hintId} className={`mt-1 text-xs ${error ? 'text-red-600' : 'text-ink-muted'}`} role={error ? 'alert' : undefined}>
-        {error ??
-          (locale === 'tr'
-            ? 'Yurt dışı numarası için ülke seç ya da +ülke koduyla yaz.'
-            : 'Pick a country or type the number with its +country code.')}
-      </p>
+      {error ? (
+        <p id={hintId} className="mt-1 text-xs text-red-600" role="alert">
+          {error}
+        </p>
+      ) : null}
       {open ? (
         <div className="absolute left-0 top-full z-50 mt-1 w-full max-w-sm overflow-hidden rounded-2xl border border-grape-100 bg-white shadow-lg">
           <div className="flex items-center gap-2 border-b border-grape-100 px-3">
