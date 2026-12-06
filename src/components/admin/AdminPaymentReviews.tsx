@@ -79,8 +79,6 @@ export function AdminPaymentReviews({ eventId }: { eventId: string }) {
           claimId,
           approve,
           disclaimerAck: Boolean(ack[claimId]),
-          reviewerId: 'demo-admin',
-          reviewerName: 'Demo Admin',
           note: approve ? 'Hesap hareketi kontrol edildi' : rejectNote,
         }),
       });
