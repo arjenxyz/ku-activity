@@ -1,5 +1,5 @@
-﻿import { DemoPanel } from '@/components/demo/DemoPanel';
+﻿import { StaffEventsClient } from '@/components/staff/StaffEventsClient';
 
 export default function Page() {
-  return <DemoPanel view="staff-events" />;
+  return <StaffEventsClient />;
 }

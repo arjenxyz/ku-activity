@@ -23,6 +23,7 @@ const PUBLIC_PREFIXES = [
   '/api/demo',
   '/api/notifications',
   '/api/webhooks',
+  '/api/qr',
 ];
 
 function isPublicPath(pathname: string) {
@@ -30,7 +31,7 @@ function isPublicPath(pathname: string) {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
-async function getRole(request: NextRequest): Promise<AppRole | null> {
+async function getRole(request: NextRequest): Promise<AppRole | 'pending' | null> {
   const supabase = await getSupabaseMiddlewareClient(request);
   if (!supabase) return null;
   const {
@@ -38,7 +39,12 @@ async function getRole(request: NextRequest): Promise<AppRole | null> {
   } = await supabase.auth.getUser();
   if (!user) return null;
 
-  const { data } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
+  const { data } = await supabase
+    .from('profiles')
+    .select('role, is_active, registration_status')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (data?.registration_status === 'pending') return 'pending';
   if (!data?.is_active || !isAppRole(data.role)) return null;
   // Must match getSiteSession(): admin role and developer view need an AAL2 (TOTP) session.
   const demo = isDemoEmail(user.email);
@@ -82,7 +88,24 @@ export async function middleware(request: NextRequest) {
   }
 
   const role = await getRole(request);
-  const isAuthed = Boolean(role);
+  const isAuthed = Boolean(role && role !== 'pending');
+
+  if (pathname === '/kayit-onay-bekleniyor') {
+    if (role === 'pending') return response;
+    if (role) return NextResponse.redirect(new URL(homePathForRole(role), request.url));
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
+
+  if (role === 'pending') {
+    if (pathname === '/login') {
+      return NextResponse.redirect(new URL('/kayit-onay-bekleniyor', request.url));
+    }
+    if (pathname.startsWith('/api/') && !isPublicPath(pathname)) {
+      return NextResponse.json({ error: 'PENDING_APPROVAL' }, { status: 403, headers: { 'Cache-Control': 'no-store' } });
+    }
+    if (isPublicPath(pathname)) return response;
+    return NextResponse.redirect(new URL('/kayit-onay-bekleniyor', request.url));
+  }
 
   if (pathname === '/login') {
     if (isAuthed && role) {

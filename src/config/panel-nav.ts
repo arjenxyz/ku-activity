@@ -30,6 +30,7 @@ export const ADMIN_NAV: NavSection[] = [
       { href: '/admin/events/new', label: 'Yeni etkinlik', icon: 'calendar' },
     ],
   },
+  { href: '/admin/approvals', label: 'Kayıt onayları', icon: 'check' },
   { href: '/admin/team', label: 'Ekip ilanı', icon: 'users' },
   { href: '/admin/sponsors', label: 'Sponsorlar', icon: 'star' },
   { href: '/admin/egitim', label: 'Panel Eğitimi', icon: 'clipboard' },

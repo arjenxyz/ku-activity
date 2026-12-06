@@ -89,7 +89,10 @@ export default function LoginPage() {
     if (auth === 'confirmed') setNotice('E-postan doğrulandıysa şimdi giriş yapabilirsin.');
     else if (auth === 'reset-link') setError('Şifre bağlantısı bu tarayıcıda açılamadı. Bağlantıyı istediğin tarayıcıda aç ya da yeni bağlantı iste.');
     else if (auth === 'link') setError('Bağlantının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.');
-  }, []);
+    else if (auth === 'approval-status') {
+      setError(lang === 'tr' ? 'Kayıt durumun yüklenemedi. Lütfen tekrar giriş yap.' : 'Your registration status could not be loaded. Please sign in again.');
+    }
+  }, [lang]);
 
   // An admin with a password-only (AAL1) session lands here from the middleware: finish the TOTP step.
   useEffect(() => {
@@ -218,9 +221,14 @@ export default function LoginPage() {
       }
       const { data: profile } = await supabase
         .from('profiles')
-        .select('role, is_active')
+        .select('role, is_active, registration_status')
         .eq('id', user.id)
         .maybeSingle();
+      if (profile?.registration_status === 'pending') {
+        router.replace('/kayit-onay-bekleniyor');
+        router.refresh();
+        return;
+      }
       if (!profile?.is_active || !isAppRole(profile.role)) {
         setError('Profil bulunamadı veya pasif');
         await supabase.auth.signOut();
@@ -723,7 +731,7 @@ export default function LoginPage() {
           {panel === 'check-email' ? (
             <div className="space-y-4 text-center">
               <p className="text-sm leading-relaxed text-slate-600">
-                Kaydını aldık. <span className="font-semibold text-ink">{sentTo}</span> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca e-postan doğrulanır ve giriş yapabilirsin.
+                Kaydını aldık. <span className="font-semibold text-ink">{sentTo}</span> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca e-postan doğrulanır ve QR/kod içeren bekleme ekranına yönlendirilirsin. Hesabın, yönetici kaydını onayladıktan sonra etkinleşir.
               </p>
               <p className="text-xs text-slate-500">
                 E-posta gelmediyse spam klasörüne bak veya aşağıdaki düğmeyle yeni bir doğrulama bağlantısı iste.

@@ -20,6 +20,8 @@
    - `migrations/009_receipts_storage.sql`
    - `migrations/010_sponsors_team.sql`
    - `migrations/011_notifications.sql` (e-posta bildirimleri, bkz. `docs/email-notifications.md`)
+   - `migrations/012_registration_approval.sql` (e-posta doğrulamasından sonra admin kaydı onaylar)
+   - `migrations/013_event_staff_permissions.sql` (onay sırasında öğrenci/görevli rolü, etkinlik görevlisi izinleri)
 4. Local development only: `seed.sql` (two demo events, five sponsors; no users). Never run it on production.
 
 Do not apply anything to the hosted project until the pull request is reviewed and approved.
@@ -35,8 +37,24 @@ set role = 'admin'
 where email = 'your-admin@example.com';
 ```
 
-After that, admins change roles from the app through `admin_set_user_role(p_user_id, p_role, p_is_active)`.
+After that, new accounts remain inactive until an admin approves the registration and chooses `student` or
+`staff`. Admins continue to manage existing roles through `admin_set_user_role(p_user_id, p_role, p_is_active)`.
 An admin cannot demote or deactivate themselves.
+
+## Registration approval and event staff (012, 013)
+
+- Email confirmation does not activate a new account. The profile remains pending and can access only its
+  approval status/code screen until an admin approves it.
+- The admin approval RPC is service-role-only. The server verifies the admin session, then calls
+  `approve_pending_registration(p_code, p_actor_id, p_role)` with `student` or `staff`; the one-time code is
+  consumed and the selected role is applied atomically.
+- An approved event-staff lead can own one event whose end time is in the future and whose status is not
+  `archived`. They may publish/manage that event directly; there is no second event-approval queue. They can
+  add/remove approved event staff only on their own event. Assigned staff receive event-scoped operations,
+  but cannot edit the event or manage its team.
+- `staff_save_event(p_event_id, p_payload)` and `staff_set_event_status(p_event_id, p_status)` enforce ownership
+  and the one-active-event limit in the database. `is_event_staff(event_id)` includes the approved event owner
+  and active approved assignments; event-scoped payment and check-in RPCs use this helper.
 
 ## Contract for app code (006, 007)
 
@@ -102,7 +120,7 @@ re-opens the security holes. After go-live, recover by restoring a backup.
 | Object | Read access (RLS) | Writes |
 | --- | --- | --- |
 | `payments` (one per registration on a paid event, created by trigger) | owner of the registration, admin, `is_event_staff(event_id)` | RPCs only |
-| `payment_claims` (receipt submissions) | submitter, admin (staff never see receipts) | RPCs only |
+| `payment_claims` (receipt submissions) | submitter, admin, assigned event staff for that event | RPCs only |
 | `cash_handoffs` | creator, admin, event staff | RPCs only |
 | `custody_transfers` | admin, sender, receiver, event staff | RPCs only |
 | `event_participants` view (`security_invoker`) | whatever RLS on the base tables allows; one row per non-cancelled registration | none |
@@ -120,12 +138,12 @@ data. Staff screens use `event_participants_staff(event_id)` instead (names, no 
 | --- | --- | --- |
 | `submit_payment_claim(p_registration_id, p_receipt_path, p_file_name, p_mime, p_ocr, p_code_matched, p_amount_matched, p_iban_matched, p_confidence, p_extract_method)` | registration owner | path must start with `<uid>/<registration_id>/`; payment must be `pending` or `rejected`; sets `claimed` (never `paid`); audit `payment.claim_submit` |
 | `cancel_payment_claim(p_claim_id)` | submitter | `awaiting_review` → `cancelled`, payment back to `pending`; repeat call returns the row; audit `payment.claim_cancel` |
-| `review_payment_claim(p_claim_id, p_approve, p_note, p_disclaimer_ack)` | admin | approve needs the disclaimer, reject needs a note; approve sets `paid`, `amount_paid = amount_due`, `custodian_id = reviewer`; audit `payment.claim_review` |
+| `review_payment_claim(p_claim_id, p_approve, p_note, p_disclaimer_ack)` | admin or assigned event staff | approve needs the disclaimer, reject needs a note; approve sets `paid`, `amount_paid = amount_due`, `custodian_id = reviewer`; audit `payment.claim_review` |
 | `create_cash_handoff(p_registration_id, p_token_hash)` | registration owner | amount = due − paid, valid 15 minutes; audit `cash.handoff_create` |
 | `accept_cash_handoff(p_token_hash)` → jsonb | `is_event_staff` | single use; sets `paid`, `cash`, `custodian_id = caller`; cancels an open transfer claim; returns the `event_participants` row (snake_case keys); audit `cash.accept` |
 | `create_custody_transfer(p_event_id, p_amount, p_channel, p_note, p_token_hash)` | event staff or admin | `channel` is `cash` or `bank_transfer`; audit `custody.create` |
 | `complete_custody_transfer(p_token_hash)` | event staff or admin, not the sender | moves the sender's `paid`/`partial`, non-refunded payments of that event to the caller; audit `custody.complete` |
-| `waive_payment(p_payment_id, p_note)` | admin | not for `paid`; cancels an open claim; repeat call returns the row; audit `payment.waive` |
+| `waive_payment(p_payment_id, p_note)` | admin or assigned event staff | not for `paid`; cancels an open claim; repeat call returns the row; audit `payment.waive` |
 | `mark_payment_refunded(p_payment_id, p_note)` | admin | needs `refund_status = 'pending'` and a note; repeat call returns the row; audit `payment.refund` |
 | `event_participants_staff(p_event_id)` | `is_event_staff` | names and payment state, no contact data |
 | `event_custody_holdings(p_event_id)` | `is_event_staff` | per custodian: amount, payment count; refunded money excluded |
@@ -144,8 +162,8 @@ audit metadata holds changed column names and status only, never applicant text.
 ### Storage (009)
 
 - `receipts`: private, 4 MB, PDF/JPEG/PNG/WebP. Object name `<uid>/<registration_id>/<file>`. Insert only into the
-  caller's folder for their own active registration whose payment is `pending` or `rejected`. Read: folder owner or
-  admin. No update. Delete: admin.
+  caller's folder for their own active registration whose payment is `pending` or `rejected`. Read: folder owner,
+  admin, or staff assigned to the matching event. No update. Delete: admin.
 - `public-assets`: public, 2 MB, JPEG/PNG/WebP (no SVG, which can carry script). Read: everyone. Write: admin.
 
 ### Error codes

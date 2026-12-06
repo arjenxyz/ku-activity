@@ -399,14 +399,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "class_year": string | null,"created_at": string,"department": string | null,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"kvkk_consent_at": string | null,"kvkk_consent_version": string | null,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"student_no": string | null,"updated_at": string
+                    "approval_code": string | null,"approved_at": string | null,"approved_by": string | null,"class_year": string | null,"created_at": string,"department": string | null,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"kvkk_consent_at": string | null,"kvkk_consent_version": string | null,"phone": string | null,"registration_status": "pending" | "approved","role": Database["public"]['Enums']["app_role"],"student_no": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
+                    "approval_code"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"registration_status"?: "pending" | "approved","role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
+                    "approval_code"?: string | null,"approved_at"?: string | null,"approved_by"?: string | null,"class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"registration_status"?: "pending" | "approved","role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -570,6 +570,9 @@ isOneToOne: false
 "accept_cash_handoff":
 { Args: { "p_token_hash": string }; Returns: Json
                            },
+"approve_pending_registration":
+{ Args: { "p_actor_id": string,"p_code": string,"p_role": Database["public"]['Enums']["app_role"] }; Returns: Json
+                           },
 "admin_delete_event":
 { Args: { "p_event_id": string }; Returns: undefined
                            },
@@ -717,6 +720,38 @@ isOneToOne: false
 { Args: { "p_event_id": string }; Returns: {
               "amount_due": number,"amount_paid": number,"full_name": string,"last_scan_at": string,"payment_method": string,"payment_status": Database["public"]['Enums']["payment_status"],"registration_id": string,"registration_no": string,"scans_count": number
             }[]
+                           },
+"list_event_staff":
+{ Args: { "p_event_id": string }; Returns: {
+              "assigned_at": string,"full_name": string | null,"profile_id": string
+            }[]
+                           },
+"list_my_staff_event_ids":
+{ Args: Record<PropertyKey, never>; Returns: { "event_id": string }[]
+                           },
+"list_assignable_event_staff":
+{ Args: { "p_event_id": string }; Returns: {
+              "full_name": string | null,"profile_id": string
+            }[]
+                           },
+"list_staff_payment_claims":
+{ Args: { "p_event_id": string }; Returns: {
+              "amount_due": number,"amount_matched": boolean,"claim_id": string,"code_matched": boolean,"confidence": string,"event_id": string,"extract_method": string,"iban_matched": boolean,"ocr": NonNullable<Json>,"participant_name": string | null,"receipt_file_name": string,"receipt_mime": string,"receipt_path": string,"registration_no": string,"review_note": string,"reviewed_at": string | null,"reviewed_by": string | null,"status": string,"submitted_at": string
+            }[]
+                           },
+"staff_save_event":
+{ Args: { "p_event_id": string | null,"p_payload": Json }; Returns: string
+                           },
+"staff_set_event_status":
+{ Args: { "p_event_id": string,"p_status": Database["public"]['Enums']["event_status"] }; Returns: {
+              "capacity": number | null,"created_at": string,"created_by": string | null,"description": string | null,"ends_at": string,"fee_amount": number,"id": string,"location": string | null,"payment_iban": string | null,"planning": NonNullable<Json>,"registration_deadline": string | null,"registration_prefix": string,"registration_seq": number,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"updated_at": string
+            }
+                           },
+"assign_event_staff":
+{ Args: { "p_event_id": string,"p_profile_id": string }; Returns: Json
+                           },
+"remove_event_staff":
+{ Args: { "p_event_id": string,"p_profile_id": string }; Returns: undefined
                            },
 "event_seat_counts":
 { Args: { "p_event_ids": (string)[] }; Returns: {

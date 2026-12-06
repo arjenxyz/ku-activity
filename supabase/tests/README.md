@@ -1,39 +1,14 @@
 # Database tests
 
-`006_007_rls.sql` checks the RLS policies, grants and RPCs from migrations 006 and 007 as admin, student, staff and
-anon. It runs in one transaction and rolls back, and stops at the first failing check. Run it only against a **local**
-database, never the hosted project.
-
-## Option A: Supabase CLI (needs Docker)
-
-```bash
-supabase start
-supabase db reset            # applies migrations 001-007
-psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/tests/006_007_rls.sql
-```
-
-## Option B: plain PostgreSQL 15+
-
-Create an empty database, run this stub, then migrations 001 to 007 in order, then the test file:
-
-```sql
-create schema auth;
-create schema extensions;
-create extension pgcrypto schema extensions;   -- where Supabase keeps it
-create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
-create role authenticated; create role anon;    -- once per cluster
-create function auth.uid() returns uuid language sql stable
-  as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-grant usage on schema auth, public to authenticated, anon;
-grant execute on function auth.uid() to authenticated, anon;
--- mimic Supabase default grants
-alter default privileges in schema public grant all on tables to authenticated, anon;
-alter default privileges in schema public grant all on functions to authenticated, anon;
-```
+The database test runner applies every migration to a fresh local PostgreSQL
+database, runs the SQL tests, and checks that every public table has RLS
+enabled. It also creates local-only Supabase `auth`, `storage`, and role stubs.
+Never point it at a hosted project.
 
 ```bash
-for f in supabase/migrations/00{1,2,3,4,5,6,7}_*.sql; do psql -v ON_ERROR_STOP=1 -d test -f "$f"; done
-psql -d test -f supabase/tests/006_007_rls.sql
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ems_test npm run test:db
 ```
 
-Each passing check prints `NOTICE:  ok - ...`; the run ends with `ALL TESTS PASSED`.
+The suite includes RLS and RPC tests for registrations, payments, notifications,
+two-stage registration approval, and event-staff ownership and delegation. It
+runs each SQL test in a transaction and rolls back its fixtures.

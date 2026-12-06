@@ -43,12 +43,17 @@ export type MatrixRow = {
 export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>>> = {
   '/api/admin/email-preview': () => import('@/app/api/admin/email-preview/route'),
   '/api/admin/email-test': () => import('@/app/api/admin/email-test/route'),
+  '/api/admin/approvals': () => import('@/app/api/admin/approvals/route'),
   '/api/dev/view': () => import('@/app/api/dev/view/route'),
   '/api/admin/events': () => import('@/app/api/admin/events/route'),
   '/api/admin/events/delete-challenge': () => import('@/app/api/admin/events/delete-challenge/route'),
   '/api/admin/sponsors': () => import('@/app/api/admin/sponsors/route'),
   '/api/admin/team': () => import('@/app/api/admin/team/route'),
   '/api/admin/team/members': () => import('@/app/api/admin/team/members/route'),
+  '/api/staff/events': () => import('@/app/api/staff/events/route'),
+  '/api/staff/events/[id]/workspace': () => import('@/app/api/staff/events/[id]/workspace/route'),
+  '/api/staff/events/[id]/claims': () => import('@/app/api/staff/events/[id]/claims/route'),
+  '/api/staff/events/[id]/team': () => import('@/app/api/staff/events/[id]/team/route'),
   '/api/check-in': () => import('@/app/api/check-in/route'),
   '/api/cron/notifications': () => import('@/app/api/cron/notifications/route'),
   '/api/cron/supabase-keepalive': () => import('@/app/api/cron/supabase-keepalive/route'),
@@ -89,6 +94,7 @@ function rows(route: string, method: HttpMethod, expect: Expectations, extra: Ex
 }
 
 const NON_ADMIN = { anon: 401, student: 403, otherStudent: 403, staff: 403, unassignedStaff: 403 } as const;
+const NON_STAFF = { anon: 401, student: 403, otherStudent: 403, admin: 403 } as const;
 const OWN_REG = { id: 'demo-reg-abana-ayse' };
 /** A well-formed registration id the stubbed database does not know. */
 const REG_UUID = '11111111-2222-4333-8444-555555555555';
@@ -127,6 +133,8 @@ export const ROUTE_MATRIX: MatrixRow[] = [
     env: { RESEND_WEBHOOK_SECRET: 'whsec_dGVzdC13ZWJob29rLXNlY3JldA==' },
     note: 'unsigned payload is refused',
   }),
+  ...rows('/api/admin/approvals', 'GET', { ...NON_ADMIN }),
+  ...rows('/api/admin/approvals', 'POST', { ...NON_ADMIN, admin: 400 }, { body: { code: 'invalid' } }),
   ...rows('/api/admin/email-preview', 'GET', { ...NON_ADMIN, admin: 200 }),
   ...rows('/api/admin/email-preview', 'GET', { admin: 200, student: 403 }, { query: 'kind=payment_due' }),
   ...rows('/api/admin/email-preview', 'GET', { admin: 200, student: 403 }, { query: 'auth=reset_password&lang=en' }),
@@ -159,6 +167,23 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   ...rows('/api/admin/team/members', 'POST', NON_ADMIN, { body: {} }),
   ...rows('/api/admin/team/members', 'PATCH', NON_ADMIN, { body: {} }),
   ...rows('/api/admin/team/members', 'DELETE', NON_ADMIN, { body: {} }),
+
+  // --- Event staff workspace -----------------------------------------------
+  ...rows('/api/staff/events', 'GET', { ...NON_STAFF, staff: 500, unassignedStaff: 500 }, {
+    note: 'staff event listing requires the database RPC, disabled in this route-test stub',
+  }),
+  ...rows('/api/staff/events', 'POST', { ...NON_STAFF, staff: 400, unassignedStaff: 400 }, { body: {} }),
+  ...rows('/api/staff/events', 'PATCH', { ...NON_STAFF, staff: 400, unassignedStaff: 400 }, { body: {} }),
+  ...rows('/api/staff/events/[id]/workspace', 'GET', { ...NON_STAFF, staff: 404, unassignedStaff: 404 }, { params: { id: REG_UUID } }),
+  ...rows('/api/staff/events/[id]/claims', 'POST', { ...NON_STAFF, staff: 400, unassignedStaff: 400 }, {
+    params: { id: REG_UUID }, body: {},
+  }),
+  ...rows('/api/staff/events/[id]/team', 'POST', { ...NON_STAFF, staff: 400, unassignedStaff: 400 }, {
+    params: { id: REG_UUID }, body: {},
+  }),
+  ...rows('/api/staff/events/[id]/team', 'DELETE', { ...NON_STAFF, staff: 400, unassignedStaff: 400 }, {
+    params: { id: REG_UUID },
+  }),
 
   // --- Staff check-in -------------------------------------------------------
   ...rows('/api/check-in', 'POST', { anon: 401, student: 403, otherStudent: 403, staff: 400, admin: 400 }, {

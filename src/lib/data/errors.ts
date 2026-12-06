@@ -30,6 +30,9 @@ export const DATA_ERROR_CODES = [
   'HAS_PAYMENTS',
   'FEE_LOCKED',
   'PAYMENT_LOCKED',
+  'ACTIVE_EVENT_LIMIT',
+  'INVALID_STAFF',
+  'ALREADY_ASSIGNED',
 ] as const;
 
 export type DataErrorCode = (typeof DATA_ERROR_CODES)[number];
@@ -64,6 +67,9 @@ export const DATA_ERROR_STATUS: Record<DataErrorCode, number> = {
   HAS_PAYMENTS: 409,
   FEE_LOCKED: 409,
   PAYMENT_LOCKED: 409,
+  ACTIVE_EVENT_LIMIT: 409,
+  INVALID_STAFF: 400,
+  ALREADY_ASSIGNED: 409,
 };
 
 /** Turkish text for a code, from the shared i18n table. */

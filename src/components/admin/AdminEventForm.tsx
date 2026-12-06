@@ -147,10 +147,14 @@ export function AdminEventForm({
   mode,
   eventId,
   event,
+  endpointPath = '/api/admin/events',
+  returnPath = '/admin/events',
 }: {
   mode: 'create' | 'edit';
   eventId?: string;
   event?: AdminEvent;
+  endpointPath?: string;
+  returnPath?: string;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState>(() => (event ? eventToForm(event) : emptyForm));
@@ -241,7 +245,7 @@ export function AdminEventForm({
           meals: form.planning.meals.filter((meal) => meal.menu.trim() || meal.notes.trim()),
         },
       };
-      const response = await fetch('/api/admin/events', {
+      const response = await fetch(endpointPath, {
         method: mode === 'edit' ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
@@ -251,7 +255,7 @@ export function AdminEventForm({
         setError(userErrorMessage(payload?.error, (mode === 'edit' ? 'Güncellenemedi' : 'Oluşturulamadı')));
         return;
       }
-      router.push('/admin/events');
+      router.push(returnPath);
       router.refresh();
     } finally {
       setLoading(false);

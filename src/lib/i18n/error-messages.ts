@@ -133,6 +133,18 @@ const API_CODES: Record<string, Text> = {
     tr: 'Ödemesi olan kayıt yalnızca yönetici tarafından iptal edilebilir.',
     en: 'A registration with a payment can only be cancelled by an admin.',
   },
+  ACTIVE_EVENT_LIMIT: {
+    tr: 'Yeni bir etkinlik oluşturmadan önce mevcut etkinliğini tamamlamalı veya iptal etmelisin.',
+    en: 'Finish or cancel your current event before creating another one.',
+  },
+  INVALID_STAFF: {
+    tr: 'Yalnızca onaylı etkinlik görevlileri atanabilir.',
+    en: 'Only approved event staff can be assigned.',
+  },
+  ALREADY_ASSIGNED: {
+    tr: 'Bu görevli etkinlik ekibine zaten atanmış.',
+    en: 'This staff member is already assigned to the event.',
+  },
 };
 
 /** Bir API / RPC hata kodunun metni (bilinmiyorsa null). Sunucu tarafı da bunu kullanır. */

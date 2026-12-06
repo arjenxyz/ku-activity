@@ -1,7 +1,7 @@
 -- Tests for migration 011 (e-posta bildirimleri: outbox, tetikleyiciler, hatırlatmalar).
 --
--- Run against a LOCAL database with migrations 001-011 applied (scripts/db-test.sh does this).
--- Everything runs in one transaction and is rolled back.
+-- Run against the LOCAL database created by scripts/db-test.sh, with all
+-- migrations applied. Everything runs in one transaction and is rolled back.
 
 \set ON_ERROR_STOP 1
 \set QUIET 1
@@ -97,6 +97,9 @@ insert into auth.users (id, email, raw_user_meta_data) values
   (tests.uid('a6'), 's3@test.local',    '{"full_name":"Öğrenci Üç"}');
 update public.profiles set role = 'admin' where id = tests.uid('a1');
 update public.profiles set role = 'staff' where id = tests.uid('a4');
+update public.profiles
+   set registration_status = 'approved', is_active = true, approval_code = null
+ where id in (tests.uid('a1'), tests.uid('a2'), tests.uid('a3'), tests.uid('a4'), tests.uid('a6'));
 
 set local role authenticated;
 select tests.as_user('a1');

@@ -1,9 +1,7 @@
 -- RLS + RPC tests for migrations 008, 009 and 010 (DB-02).
 --
--- Run against a LOCAL database that has migrations 001-010 applied (seed.sql
--- optional), with the auth stub from supabase/tests/README.md and the storage
--- stub from supabase/README.md. Everything runs in one transaction and is
--- rolled back, so the database is left unchanged.
+-- Run against the LOCAL database created by scripts/db-test.sh, with all
+-- migrations applied. Everything runs in one transaction and is rolled back.
 --
 -- Any failed check raises an exception and stops the run (ON_ERROR_STOP).
 -- Each passing check prints "ok - <description>".
@@ -95,6 +93,16 @@ insert into auth.users (id, email, raw_user_meta_data) values
 update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000a1';
 update public.profiles set role = 'staff' where id in ('00000000-0000-0000-0000-0000000000a4',
                                                        '00000000-0000-0000-0000-0000000000a5');
+update public.profiles
+   set registration_status = 'approved', is_active = true, approval_code = null
+ where id in (
+   '00000000-0000-0000-0000-0000000000a1',
+   '00000000-0000-0000-0000-0000000000a2',
+   '00000000-0000-0000-0000-0000000000a3',
+   '00000000-0000-0000-0000-0000000000a4',
+   '00000000-0000-0000-0000-0000000000a5',
+   '00000000-0000-0000-0000-0000000000a6'
+ );
 
 insert into storage.objects (bucket_id, name) values ('public-assets', 'sponsors/logo.png');
 

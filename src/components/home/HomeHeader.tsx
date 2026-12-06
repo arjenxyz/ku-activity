@@ -44,12 +44,16 @@ export function ExploreMenuButton({ className }: { className?: string }) {
   );
 }
 
-export function HomeHeader() {
+export function HomeHeader({
+  initialSession = null,
+}: {
+  initialSession?: SiteSession | null;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [session, setSession] = useState<SiteSession | null>(null);
+  const [session, setSession] = useState<SiteSession | null>(initialSession);
   const headerRef = useRef<HTMLElement>(null);
 
   useBodyScrollLock(open);

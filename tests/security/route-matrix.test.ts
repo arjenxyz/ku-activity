@@ -41,7 +41,7 @@ describe('route authorization matrix', () => {
   it('every route module in src/app/api is listed', async () => {
     const { globSync } = await import('node:fs');
     const files = globSync('src/app/api/**/route.ts').map((f) =>
-      '/' + f.replace(/^src\/app\//, '').replace(/\/route\.ts$/, '')
+      '/' + f.replace(/\\/g, '/').replace(/^src\/app\//, '').replace(/\/route\.ts$/, '')
     );
     // Routes with no auth decisions to make (static assets, health).
     const exempt = new Set(['/api/pwa-icon/[size]', '/api/qr', '/api/public/supabase-status', '/api/demo/logout']);

@@ -1,8 +1,8 @@
 -- RLS + RPC tests for migrations 006 and 007 (DB-01).
 --
--- Run against a LOCAL database that has migrations 001-007 applied
--- (see supabase/tests/README.md). Everything runs in one transaction and is
--- rolled back at the end, so the database is left unchanged.
+-- Run against the LOCAL database created by scripts/db-test.sh, with all
+-- migrations applied. Test users are explicitly approved after checking that
+-- a public signup starts pending.
 --
 -- Any failed check raises an exception and stops the run (ON_ERROR_STOP).
 -- Each passing check prints "ok - <description>".
@@ -75,12 +75,24 @@ insert into auth.users (id, email, raw_user_meta_data) values
 update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-0000000000a1';
 update public.profiles set role = 'staff' where id in ('00000000-0000-0000-0000-0000000000a4',
                                                        '00000000-0000-0000-0000-0000000000a5');
-
 select tests.ok(
   (select role = 'student' and full_name = 'Evil' and phone is null and department = 'Turizm'
           and kvkk_consent_version = '2026-12' and kvkk_consent_at is not null
+          and registration_status = 'pending' and not is_active
+          and approval_code ~ '^KU-[A-F0-9]{24}$'
      from public.profiles where id = '00000000-0000-0000-0000-0000000000a6'),
-  'signup metadata role=admin is ignored; profile is student, fields trimmed, KVKK consent stored');
+  'public signup is always pending with a random approval code; role metadata is ignored');
+
+update public.profiles
+   set registration_status = 'approved', is_active = true, approval_code = null
+ where id in (
+   '00000000-0000-0000-0000-0000000000a1',
+   '00000000-0000-0000-0000-0000000000a2',
+   '00000000-0000-0000-0000-0000000000a3',
+   '00000000-0000-0000-0000-0000000000a4',
+   '00000000-0000-0000-0000-0000000000a5',
+   '00000000-0000-0000-0000-0000000000a6'
+ );
 
 insert into public.team_openings (id, title) values ('00000000-0000-0000-0000-00000000f001', 'Medya ekibi');
 

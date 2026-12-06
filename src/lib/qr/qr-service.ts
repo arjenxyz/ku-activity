@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 
-const CODE_PATTERN = /^KU-[A-Z0-9]{4}$/;
+const CODE_PATTERN = /^KU-[A-F0-9]{24}$/;
 const CHECKIN_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
 
 export function isApprovalQrCode(value: string) {

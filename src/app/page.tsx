@@ -5,6 +5,8 @@ import { HomeFooter } from '@/components/home/HomeFooter';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { RegistrationPreview } from '@/components/home/RegistrationPreview';
 import { RotatingWord } from '@/components/home/RotatingWord';
+import { homePathForRole } from '@/lib/auth/roles';
+import { getSiteSession } from '@/lib/auth/get-site-session';
 import {
   BalloonSticker,
   HeartSticker,
@@ -163,10 +165,23 @@ function FeatureRow({
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const session = await getSiteSession();
+  const signedInDestination = session
+    ? session.role === 'student'
+      ? '/kayitlarim'
+      : homePathForRole(session.role)
+    : null;
+
   return (
     <div className="bz-canvas flex min-h-[100dvh] flex-col text-ink">
-      <HomeHeader />
+      <HomeHeader
+        initialSession={
+          session
+            ? { role: session.role, name: session.name, demo: session.demo }
+            : null
+        }
+      />
 
       <main className="flex flex-1 flex-col">
         {/* Hero */}
@@ -194,10 +209,19 @@ export default function HomePage() {
               Etkinlikleri keşfet
               <FiArrowRight className="h-4 w-4" aria-hidden />
             </Link>
-            <Link href="/login" className="bz-chip transition hover:-translate-y-px">
-              <Avatars className="hidden sm:flex" />
-              <span className="sm:pl-1">Zaten üye misin? Giriş yap</span>
-            </Link>
+            {signedInDestination ? (
+              <Link href={signedInDestination} className="bz-chip transition hover:-translate-y-px">
+                <Avatars className="hidden sm:flex" />
+                <span className="sm:pl-1">
+                  {session?.role === 'student' ? 'Etkinliklerime git' : 'Panele git'}
+                </span>
+              </Link>
+            ) : (
+              <Link href="/login" className="bz-chip transition hover:-translate-y-px">
+                <Avatars className="hidden sm:flex" />
+                <span className="sm:pl-1">Zaten üye misin? Giriş yap</span>
+              </Link>
+            )}
           </div>
 
           <a href="#nasil" className="bz-btn-ghost absolute bottom-8 left-1/2 -translate-x-1/2">

@@ -39,6 +39,24 @@ export async function GET(request: Request) {
       logServerError('auth:callback', { code: (error as { code?: string }).code ?? null });
       return toLogin(next === '/auth/reset' ? 'reset-link' : 'confirmed');
     }
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles')
+        .select('registration_status')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (profileError || !profile) {
+        logServerError('auth:callback:approval', { code: profileError?.code ?? 'profile_missing' });
+        return toLogin('approval-status');
+      }
+      if (profile.registration_status === 'pending') {
+        return NextResponse.redirect(new URL('/kayit-onay-bekleniyor', url.origin));
+      }
+    }
   } catch (err) {
     logServerError('auth:callback', err instanceof Error ? err.message : 'unknown');
     return toLogin('link');
