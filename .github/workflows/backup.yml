@@ -1,0 +1,164 @@
+# Encrypted database + Storage backups and keepalive (OPS-01).
+# Runbook: docs/ops/backup-and-restore.md
+#
+# Daily 03:30 Europe/Istanbul: `supabase db dump` (roles, schema, data) of
+# production, encrypted with `age` to BACKUP_AGE_RECIPIENT, kept 30 days as a
+# workflow artifact. On Sundays, and on a manual run with "full" ticked, the
+# receipts and public-assets Storage files are added and the backup is
+# restored into a throwaway Postgres container (restore-verify.sh); a broken
+# backup fails the run and GitHub e-mails the repository owner.
+#
+# The repository is public, so its logs and artifacts are public: only the
+# encrypted .age file is uploaded and the scripts print no data, secrets or
+# row counts here. The private key never comes near GitHub.
+#
+# Turn on: repository variable BACKUPS_ENABLED=true and the secrets listed in
+# docs/ops/backup-and-restore.md. Until then only manual runs work.
+name: Backup
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # 00:30 UTC = 03:30 Europe/Istanbul (UTC+3 all year)
+  workflow_dispatch:
+    inputs:
+      full:
+        description: 'Include Storage files (receipts, logos) and run the restore check'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+env:
+  # Supabase CLI used for `db dump`. Tested with 3.5.0; update deliberately.
+  SUPABASE_CLI_VERSION: 3.5.0
+  # Scratch database for the restore check. Keep its major version >= the
+  # production Postgres major version (Dashboard > Settings > Infrastructure).
+  RESTORE_IMAGE: supabase/postgres:17.6.1.054
+
+jobs:
+  backup:
+    name: Encrypted backup
+    if: >-
+      github.repository == 'arjenxyz/ku-activity' &&
+      (github.event_name == 'workflow_dispatch' || vars.BACKUPS_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check configuration
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          missing=0
+          for name in SUPABASE_DB_URL BACKUP_AGE_RECIPIENT SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Decide backup scope
+        id: scope
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            full="${{ inputs.full }}"
+          elif [ "$(TZ=Europe/Istanbul date +%u)" = "7" ]; then
+            full=true
+          else
+            full=false
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "Full backup with Storage and restore check: $full"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Install age and psql
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age postgresql-client jq >/dev/null
+
+      - name: Start scratch database for the restore check
+        if: steps.scope.outputs.full == 'true'
+        run: |
+          docker run -d --name restore-db -e POSTGRES_PASSWORD=postgres -p 54329:5432 "$RESTORE_IMAGE" >/dev/null
+          for i in $(seq 1 60); do
+            if PGPASSWORD=postgres psql -h 127.0.0.1 -p 54329 -U supabase_admin -d postgres -Atc 'select 1' >/dev/null 2>&1; then
+              sleep 5; exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::scratch database did not start"; exit 1
+
+      - name: Back up
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          BACKUP_STORAGE: ${{ steps.scope.outputs.full == 'true' && '1' || '0' }}
+          BACKUP_DIR: ${{ runner.temp }}/backup-out
+          BACKUP_KEEP_PLAIN_DIR: ${{ steps.scope.outputs.full == 'true' && format('{0}/backup-plain', runner.temp) || '' }}
+          BACKUP_LABEL: bulusuruz-production
+        run: bash scripts/db/backup.sh > /dev/null
+
+      - name: Restore check
+        if: steps.scope.outputs.full == 'true'
+        env:
+          RESTORE_DB_URL: postgresql://supabase_admin:postgres@127.0.0.1:54329/postgres
+          BACKUP_SOURCE: ${{ runner.temp }}/backup-plain
+          VERIFY_SHOW_DETAILS: '0'
+        run: bash scripts/db/restore-verify.sh
+
+      - name: Remove unencrypted files
+        if: always()
+        run: |
+          rm -rf "${{ runner.temp }}/backup-plain"
+          docker rm -f restore-db >/dev/null 2>&1 || true
+
+      - name: Upload encrypted backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}-${{ steps.scope.outputs.full == 'true' && 'full' || 'db' }}
+          path: ${{ runner.temp }}/backup-out/*.tar.gz.age
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  keepalive:
+    # Supabase Free pauses a project after 7 idle days. The app's cron keeps
+    # production awake; this also pings staging (which also serves the demo),
+    # whose preview deployments have no public cron. Skipped when the
+    # secrets are missing.
+    name: Keep Supabase projects awake
+    if: github.repository == 'arjenxyz/ku-activity'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping projects
+        env:
+          PROD_URL: ${{ secrets.SUPABASE_URL }}
+          PROD_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          STAGING_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+          STAGING_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+        run: |
+          status=0
+          ping() { # label url key
+            if [ -z "$2" ] || [ -z "$3" ]; then echo "$1: not configured, skipped"; return 0; fi
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+              -H "apikey: $3" -H "Authorization: Bearer $3" \
+              "${2%/}/rest/v1/events?select=id&limit=1" || true)"
+            echo "$1: HTTP $code"
+            [ "$code" = "200" ] || status=1
+          }
+          ping production "$PROD_URL" "$PROD_KEY"
+          ping staging "$STAGING_URL" "$STAGING_KEY"
+          exit $status

@@ -1,0 +1,38 @@
+# Dependabot (OPS-01): weekly grouped update PRs, free on GitHub.
+# Security updates are turned on in Settings > Code security
+# ("Dependabot alerts" and "Dependabot security updates"); they arrive as
+# their own PRs whenever a vulnerability is published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Istanbul
+    open-pull-requests-limit: 5
+    groups:
+      # All minor and patch bumps in one PR a week; majors stay separate so
+      # each breaking change is reviewed on its own.
+      npm-minor-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      npm-security:
+        applies-to: security-updates
+        patterns: ['*']
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Istanbul
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
