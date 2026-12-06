@@ -17,6 +17,7 @@
     "email:export": "EMAIL_PREVIEW_DIR=.email-preview vitest run tests/email/templates.test.ts"
   },
   "dependencies": {
+    "@sentry/nextjs": "^11.23.0",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.49.8",
     "@types/qrcode": "^1.5.6",

@@ -56,6 +56,7 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/demo/login': () => import('@/app/api/demo/login/route'),
   '/api/demo/logout': () => import('@/app/api/demo/logout/route'),
   '/api/events': () => import('@/app/api/events/route'),
+  '/api/health': () => import('@/app/api/health/route'),
   '/api/events/[id]': () => import('@/app/api/events/[id]/route'),
   '/api/notifications/preferences': () => import('@/app/api/notifications/preferences/route'),
   '/api/notifications/unsubscribe': () => import('@/app/api/notifications/unsubscribe/route'),
@@ -223,4 +224,8 @@ export const ROUTE_MATRIX: MatrixRow[] = [
     query: OWN_PARTICIPANT,
     requires: 'PAY-01',
   }),
+  // --- MON-01 ---------------------------------------------------------------
+  // Public uptime probe; Supabase is stubbed in tests, so the database is "down" (503) for everyone.
+  // Same answer with or without a session: cron details need the CRON_SECRET header only.
+  ...rows('/api/health', 'GET', { anon: 503, student: 503, admin: 503 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
 ];

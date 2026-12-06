@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 /** Origin of the Supabase project (https + wss for Realtime), or nothing when unset. */
 function supabaseOrigins(): string[] {
@@ -75,4 +76,34 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+/**
+ * Sentry (MON-01, docs/monitoring.md) wraps the build only when a DSN is set, so local, CI and
+ * fork builds stay free of it. Source maps are uploaded only with SENTRY_AUTH_TOKEN and are
+ * always deleted from the public output afterwards. The browser tunnel (/monitoring) is
+ * same-origin, so connect-src 'self' already allows it.
+ */
+// Defined (possibly empty) so Next inlines it and drops the browser SDK from the bundle when unset.
+process.env.NEXT_PUBLIC_SENTRY_DSN ??= '';
+const sentryEnabled = Boolean(process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN);
+
+export default sentryEnabled
+  ? withSentryConfig(nextConfig, {
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: process.env.SENTRY_AUTH_TOKEN,
+      silent: !process.env.CI,
+      telemetry: false,
+      sourcemaps: {
+        disable: !process.env.SENTRY_AUTH_TOKEN,
+        deleteSourcemapsAfterUpload: true,
+      },
+      bundleSizeOptimizations: {
+        excludeDebugStatements: true,
+        excludeTracing: true,
+        excludeReplayShadowDom: true,
+        excludeReplayIframe: true,
+      },
+      routeManifestInjection: false,
+      suppressOnRouterTransitionStartWarning: true,
+    })
+  : nextConfig;
