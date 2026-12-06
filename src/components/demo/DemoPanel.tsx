@@ -4,7 +4,7 @@ import { StatCard } from '@/components/ui/StatCard';
 import { TableCell, TableHeader } from '@/components/ui/Table';
 import { cardClass } from '@/components/ui/styles';
 import { DEMO_AUDIT, DEMO_CHECKIN_TOKEN, DEMO_EVENTS, DEMO_PARTICIPANTS } from '@/lib/demo/data';
-import { DEMO_COOKIE, parseDemoRole } from '@/lib/demo/session';
+import { DEMO_COOKIE, verifyDemoCookie } from '@/lib/demo/session';
 import type { AppRole } from '@/lib/auth/roles';
 
 export type DemoView =
@@ -180,7 +180,7 @@ function SampleBanner() {
 
 export async function DemoPanel({ view }: { view: DemoView }) {
   const jar = await cookies();
-  const role = parseDemoRole(jar.get(DEMO_COOKIE)?.value);
+  const role = await verifyDemoCookie(jar.get(DEMO_COOKIE)?.value);
   const copy = TITLES[view];
   const inferredRole: AppRole = role
     ?? (view.startsWith('admin-') ? 'admin' : view.startsWith('staff-') ? 'staff' : 'student');

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSiteSession } from '@/lib/auth/get-site-session';
+import { requireRole } from '@/lib/auth/require-role';
 import { getDemoProfile, updateDemoProfile } from '@/lib/demo/profiles-store';
 import { getSessionProfile } from '@/lib/auth/get-profile';
 import { validateProfilePatch } from '@/lib/profile/validate';
@@ -32,10 +32,9 @@ function toClientProfile(row: {
 }
 
 export async function GET() {
-  const session = await getSiteSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Oturum gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin', 'staff', 'student']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
 
   if (session.demo) {
     const profile = getDemoProfile(session.role);
@@ -68,10 +67,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'student') {
-    return NextResponse.json({ error: 'Öğrenci oturumu gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['student']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
 
   let body: unknown;
   try {

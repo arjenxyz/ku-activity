@@ -1,15 +1,14 @@
 import { NextResponse } from 'next/server';
-import { getSiteSession } from '@/lib/auth/get-site-session';
+import { requireRole } from '@/lib/auth/require-role';
 import { isManualCheckinCode } from '@/lib/checkin-token';
 import { getCatalogEvent } from '@/lib/events/catalog-store';
 import { recordCheckIn } from '@/lib/demo/registrations-store';
 import { isCheckinQrToken } from '@/lib/qr/qr-service';
 
 export async function POST(request: Request) {
-  const session = await getSiteSession();
-  if (!session || (session.role !== 'staff' && session.role !== 'admin')) {
-    return NextResponse.json({ error: 'Görevli oturumu gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['staff', 'admin']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
 
   const body = (await request.json().catch(() => null)) as {
     token?: string;
@@ -48,7 +47,7 @@ export async function POST(request: Request) {
       token,
       eventId,
       dayId,
-      staffKey: session.role,
+      staffKey: session.userId,
     });
     const day = event.days.find((item) => item.id === result.attendance.dayId);
     const cardName = result.checkCard?.name ?? null;

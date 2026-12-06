@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { updateSession, getSupabaseMiddlewareClient } from '@/utils/supabase/middleware';
 import { homePathForRole, isAppRole, type AppRole } from '@/lib/auth/roles';
-import { DEMO_COOKIE, parseDemoRole } from '@/lib/demo/session';
+import { DEMO_COOKIE, verifyDemoCookie } from '@/lib/auth/demo-cookie';
 
 const PUBLIC_PREFIXES = [
   '/login',
@@ -26,7 +26,8 @@ function isPublicPath(pathname: string) {
 }
 
 async function getRole(request: NextRequest): Promise<AppRole | null> {
-  const demoRole = parseDemoRole(request.cookies.get(DEMO_COOKIE)?.value);
+  // Null unless DEMO_MODE=true, a secret is set and the cookie's HMAC is valid.
+  const demoRole = await verifyDemoCookie(request.cookies.get(DEMO_COOKIE)?.value);
   if (demoRole) return demoRole;
 
   const supabase = await getSupabaseMiddlewareClient(request);

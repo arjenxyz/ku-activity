@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSiteSession } from '@/lib/auth/get-site-session';
+import { requireRole } from '@/lib/auth/require-role';
 import {
   createSponsor,
   listAllSponsors,
@@ -9,25 +9,17 @@ import {
 
 export const dynamic = 'force-dynamic';
 
-async function requireAdmin() {
-  const session = await getSiteSession();
-  if (!session || session.role !== 'admin') return null;
-  return session;
-}
-
 export async function GET() {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
   return NextResponse.json({
     sponsors: listAllSponsors().filter((row) => row.active),
   });
 }
 
 export async function POST(request: Request) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
 
   try {
     const body = (await request.json()) as {
@@ -57,9 +49,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
 
   try {
     const body = (await request.json()) as {
@@ -93,9 +84,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  if (!(await requireAdmin())) {
-    return NextResponse.json({ error: 'Yetkisiz' }, { status: 401 });
-  }
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return auth.response;
 
   try {
     const { searchParams } = new URL(request.url);

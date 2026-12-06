@@ -12,7 +12,6 @@ import { normalizeCheckCards, type EventCheckCard } from '@/lib/events/catalog';
 import { getCatalogEvent } from '@/lib/events/catalog-store';
 import { isRegistrationFeeCleared } from '@/lib/payments/fee-gate';
 import { ensurePaymentParticipant } from '@/lib/payments/payment-store';
-import type { AppRole } from '@/lib/auth/roles';
 
 export type RegistrationStatus = 'pending' | 'confirmed' | 'cancelled';
 
@@ -92,7 +91,7 @@ function seed(s: Store) {
   const row: DemoRegistration = {
     id: 'demo-reg-abana-ayse',
     eventId: 'abana-2027',
-    ownerKey: 'student',
+    ownerKey: 'demo-student',
     ownerName: 'Ayşe Yılmaz',
     registrationNo: 'ABN-2027-000184',
     manualCode: 'EMS-7F3A9C',
@@ -110,14 +109,9 @@ function seed(s: Store) {
   s.regs.set(row.id, row);
 }
 
-export function ownerKeyForRole(role: AppRole, emailHint?: string | null) {
-  if (role === 'student') return emailHint?.toLowerCase() || 'student';
-  return role;
-}
-
 export function listRegistrationsForOwner(ownerKey: string) {
   return [...store().regs.values()]
-    .filter((row) => row.ownerKey === ownerKey || (ownerKey === 'student' && row.ownerKey === 'student'))
+    .filter((row) => row.ownerKey === ownerKey)
     .sort((a, b) => b.registeredAt.localeCompare(a.registeredAt));
 }
 

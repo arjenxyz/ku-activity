@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getSiteSession } from '@/lib/auth/get-site-session';
+import { requireRole } from '@/lib/auth/require-role';
 import {
   getCheckCardProgress,
   getRawToken,
   getRegistration,
-  ownerKeyForRole,
 } from '@/lib/demo/registrations-store';
 import { isRegistrationFeeCleared } from '@/lib/payments/fee-gate';
 
@@ -12,13 +11,12 @@ type Params = { params: Promise<{ id: string }> };
 
 /** Returns opaque check-in token for the student's own registration QR. */
 export async function GET(request: Request, { params }: Params) {
-  const session = await getSiteSession();
-  if (!session || (session.role !== 'student' && session.role !== 'admin')) {
-    return NextResponse.json({ error: 'Oturum gerekli' }, { status: 401 });
-  }
+  const auth = await requireRole(['student', 'admin']);
+  if (!auth.ok) return auth.response;
+  const session = auth.user;
   const { id } = await params;
   const row = getRegistration(id);
-  const ownerKey = ownerKeyForRole('student');
+  const ownerKey = session.userId;
   if (!row || (row.ownerKey !== ownerKey && session.role !== 'admin')) {
     return NextResponse.json({ error: 'Kayıt bulunamadı' }, { status: 404 });
   }

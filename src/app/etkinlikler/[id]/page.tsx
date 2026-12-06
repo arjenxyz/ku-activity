@@ -6,7 +6,6 @@ import { getCatalogEvent, isRegistrationOpen } from '@/lib/events/catalog-store'
 import {
   listRegistrationsForEvent,
   listRegistrationsForOwner,
-  ownerKeyForRole,
 } from '@/lib/demo/registrations-store';
 import { getDemoProfile } from '@/lib/demo/profiles-store';
 
@@ -25,7 +24,7 @@ export default async function EventDetailPage({ params }: Props) {
   const registrationOpen = isRegistrationOpen(event);
   const mine =
     session?.role === 'student'
-      ? listRegistrationsForOwner(ownerKeyForRole('student')).find(
+      ? listRegistrationsForOwner(session.userId).find(
           (row) => row.eventId === event.id && row.status !== 'cancelled'
         )
       : null;
