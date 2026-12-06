@@ -26,9 +26,9 @@ const BANK_KEYWORDS = [
 ] as const;
 
 const MIN_PDF_TEXT_CHARS = 40;
-/** Soft cap for the full extract pipeline (claims maxDuration is 60s). */
-const EXTRACT_BUDGET_MS = 28_000;
-const OCR_JOB_BUDGET_MS = 22_000;
+/** Soft cap for the full extract pipeline (RCPT-01 rev. 3: 45 s, well inside the function limit; then manual review). */
+const EXTRACT_BUDGET_MS = 45_000;
+const OCR_JOB_BUDGET_MS = 40_000;
 
 export const RECEIPT_NOT_RECOGNIZED_ERROR =
   'Dosya dekont gibi görünmüyor. Banka dekontu (PDF/foto) yükleyin.';

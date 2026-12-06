@@ -65,6 +65,7 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/notifications/unsubscribe': () => import('@/app/api/notifications/unsubscribe/route'),
   '/api/payments/cash': () => import('@/app/api/payments/cash/route'),
   '/api/payments/claims': () => import('@/app/api/payments/claims/route'),
+  '/api/payments/claims/[id]/receipt': () => import('@/app/api/payments/claims/[id]/receipt/route'),
   '/api/payments/custody': () => import('@/app/api/payments/custody/route'),
   '/api/payments/participants': () => import('@/app/api/payments/participants/route'),
   '/api/profile': () => import('@/app/api/profile/route'),
@@ -220,6 +221,12 @@ export const ROUTE_MATRIX: MatrixRow[] = [
     body: { claimId: 'claim_demo_mehmet', approve: true, disclaimerAck: true },
     requires: 'PAY-01',
   }),
+  // RCPT-01: signed receipt links. Staff never see receipts; RLS hides other people's claims (404).
+  ...rows('/api/payments/claims/[id]/receipt', 'GET', { anon: 401, staff: 403, student: 404, otherStudent: 404, admin: 404 }, {
+    params: { id: '0b8f4c1e-2d6a-4f3b-9c1e-2d6a4f3b9c1e' },
+    note: 'no claim row is visible in the stubbed database',
+  }),
+  ...rows('/api/payments/claims/[id]/receipt', 'GET', { student: 400 }, { params: { id: 'not-a-uuid' } }),
   ...rows('/api/payments/cash', 'POST', { anon: 401, student: 403, otherStudent: 403 }, {
     body: { action: 'accept', token: 'unknown-token' },
     requires: 'PAY-01',
