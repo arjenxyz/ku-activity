@@ -19,6 +19,7 @@
    - `migrations/008_payments.sql`
    - `migrations/009_receipts_storage.sql`
    - `migrations/010_sponsors_team.sql`
+   - `migrations/011_notifications.sql` (e-posta bildirimleri, bkz. `docs/email-notifications.md`)
 4. Local development only: `seed.sql` (two demo events, five sponsors; no users). Never run it on production.
 
 Do not apply anything to the hosted project until the pull request is reviewed and approved.
@@ -206,3 +207,21 @@ Run `rollback/010_down.sql`, `rollback/009_down.sql`, `rollback/008_down.sql`, t
 buckets first (a bucket with objects cannot be deleted). `008_down` restores DB-01's `cancel_registration` and the
 placeholder fee rule. Verified locally: 001-010 → down to 007 gives a schema identical to a fresh 001-007 →
 up again → all tests pass. After go-live, restore from a backup instead.
+
+## E-posta bildirimleri (011)
+
+`011_notifications.sql` adds `notification_preferences` and `notification_outbox`, triggers on
+`event_registrations`, `payments` and `events`, and four `service_role`-only functions:
+
+| Function | Called by | Notes |
+| --- | --- | --- |
+| `enqueue_due_notifications()` | `/api/cron/notifications` | 24h / 2h event reminders and a one-time payment reminder; returns counts |
+| `claim_notifications(p_limit)` | `/api/cron/notifications` | locks due rows (`skip locked`), re-validates each one, applies preferences, suppression, quiet hours (22:00–08:00 Europe/Istanbul) and a daily cap of 4 optional e-mails |
+| `finish_notification(p_id, p_resend_id, p_error, p_retryable)` | `/api/cron/notifications` | `sent`, or back-off retry (5/10/20/40 min), `failed` after 5 attempts |
+| `suppress_email_address(p_email, p_reason)` | `/api/webhooks/resend` | hard bounce or complaint: no more e-mail to that address |
+
+Rules worth knowing: every row has a unique `dedupe_key`, so a trigger or cron firing twice never makes a second
+e-mail. A student cancelling their own unpaid registration gets no e-mail. Receipt uploads send nothing (the
+student just saw the result). Event time/place edits within 15 minutes are merged into one e-mail and dropped
+if reverted. `archived` before the start and deleting a future event both count as a cancellation.
+Rollback: `rollback/011_down.sql`. Tests: `tests/011_notifications.sql`.

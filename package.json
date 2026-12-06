@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:db": "bash scripts/db-test.sh"
+    "test:db": "bash scripts/db-test.sh",
+    "email:dev": "email dev --dir src/emails --port 3001",
+    "email:export": "EMAIL_PREVIEW_DIR=.email-preview vitest run tests/email/templates.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",
@@ -28,7 +30,9 @@
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-email": "^6.11.19",
     "react-icons": "^5.5.0",
+    "resend": "^6.42.0",
     "server-only": "^0.0.1",
     "sharp": "^0.35.5",
     "tesseract.js": "^7.0.0"

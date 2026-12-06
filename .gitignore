@@ -49,3 +49,4 @@ src/lib/payments/tessdata/*.traineddata.gz
 
 # i18n translation caches (local, resumable)
 scripts/_translate-cache-*.json
+.email-preview/

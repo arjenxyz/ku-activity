@@ -30,6 +30,9 @@ vi.mock('@/lib/auth/get-site-session', async (importOriginal) => {
   };
 });
 
+// `server-only` throws outside a React Server Component bundle; route handlers import it.
+vi.mock('server-only', () => ({}));
+
 vi.mock('next/headers', () => ({
   cookies: vi.fn(async () => cookieJar()),
   headers: vi.fn(async () => new Headers()),
