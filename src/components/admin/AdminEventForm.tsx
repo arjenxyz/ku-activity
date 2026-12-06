@@ -5,18 +5,19 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { FiPlus, FiTrash2 } from 'react-icons/fi';
 import { inputClass, labelClass } from '@/components/auth/authStyles';
-import type { CatalogEvent, CatalogEventStatus, CostBearer, EventPlanning, MealSlot } from '@/lib/events/catalog';
+import { ADMIN_STATUS_LABELS, type AdminEventStatus } from '@/components/admin/AdminStatusSelect';
+import type { CatalogEvent, CostBearer, EventPlanning, MealSlot } from '@/lib/events/catalog';
 import {
   COST_BEARER_LABELS,
   MEAL_SLOT_LABELS,
-  STATUS_LABELS,
   emptyPlanning,
 } from '@/lib/events/catalog';
 import { userErrorMessage } from '@/lib/i18n/error-messages';
 
-type AdminEvent = CatalogEvent & { registeredCount?: number };
-type DayDraft = { label: string; dateIso: string };
-type ActivityDraft = { dayIndex: number; title: string; startsAt: string };
+type AdminEvent = Omit<CatalogEvent, 'status'> & { status: AdminEventStatus; registeredCount?: number };
+/** `id` is kept for existing rows so registrations and scans stay attached when the event is edited. */
+type DayDraft = { id?: string; label: string; dateIso: string };
+type ActivityDraft = { id?: string; dayIndex: number; title: string; startsAt: string };
 type CheckCardDraft = { id: string; name: string };
 type FormState = {
   title: string;
@@ -25,9 +26,8 @@ type FormState = {
   startsAtIso: string;
   endsAtIso: string;
   capacity: number;
-  status: CatalogEventStatus;
+  status: AdminEventStatus;
   registrationDeadlineIso: string;
-  assignedToStaff: boolean;
   registrationPrefix: string;
   days: DayDraft[];
   activities: ActivityDraft[];
@@ -68,7 +68,6 @@ const emptyForm: FormState = {
   capacity: 100,
   status: 'registration_open',
   registrationDeadlineIso: '',
-  assignedToStaff: true,
   registrationPrefix: '',
   days: [{ label: 'Gün 1', dateIso: '' }],
   activities: [{ dayIndex: 0, title: '', startsAt: '' }],
@@ -101,15 +100,16 @@ function eventToForm(event: AdminEvent): FormState {
     capacity: event.capacity,
     status: event.status,
     registrationDeadlineIso: toLocalInput(event.registrationDeadlineIso),
-    assignedToStaff: event.assignedToStaff,
     registrationPrefix: event.registrationPrefix,
     days: event.days.map((day) => ({
+      id: day.id,
       label: day.label,
       dateIso: toLocalInput(day.dateIso || event.startsAtIso),
     })),
     activities:
       event.activities.length > 0
         ? event.activities.map((activity) => ({
+            id: activity.id,
             dayIndex: dayIndexById.get(activity.dayId) ?? 0,
             title: activity.title,
             startsAt: activity.startsAt ?? '',
@@ -215,6 +215,7 @@ export function AdminEventForm({
         registrationDeadlineIso: fromLocalInput(form.registrationDeadlineIso),
         registrationPrefix: form.registrationPrefix.trim() || prefixHint,
         days: form.days.map((day) => ({
+          id: day.id,
           label: day.label,
           dateIso: fromLocalInput(day.dateIso) || fromLocalInput(form.startsAtIso),
         })),
@@ -1297,16 +1298,12 @@ export function AdminEventForm({
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="status" className={labelClass}>Durum</label>
-                <select id="status" className={inputClass} value={form.status} onChange={(e) => patch('status', e.target.value as CatalogEventStatus)}>
-                  {(Object.keys(STATUS_LABELS) as CatalogEventStatus[]).map((key) => (
-                    <option key={key} value={key}>{STATUS_LABELS[key]}</option>
+                <select id="status" className={inputClass} value={form.status} onChange={(e) => patch('status', e.target.value as AdminEventStatus)}>
+                  {(Object.keys(ADMIN_STATUS_LABELS) as AdminEventStatus[]).map((key) => (
+                    <option key={key} value={key}>{ADMIN_STATUS_LABELS[key]}</option>
                   ))}
                 </select>
               </div>
-              <label className="mt-7 flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-                <input type="checkbox" checked={form.assignedToStaff} onChange={(e) => patch('assignedToStaff', e.target.checked)} />
-                Görevliye ata (check-in)
-              </label>
             </div>
           </section>
 

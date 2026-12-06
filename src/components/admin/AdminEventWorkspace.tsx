@@ -15,7 +15,7 @@ import {
 } from 'react-icons/fi';
 import type { CatalogEvent } from '@/lib/events/catalog';
 
-type AdminEvent = CatalogEvent & { registeredCount?: number };
+type AdminEvent = Omit<CatalogEvent, 'status'> & { status: string; slug?: string; registeredCount?: number };
 
 const TOOLS = [
   {
@@ -59,7 +59,7 @@ export function AdminEventWorkspace({ eventId }: { eventId: string }) {
     void (async () => {
       const response = await fetch('/api/admin/events');
       const payload = (await response.json().catch(() => null)) as { events?: AdminEvent[] } | null;
-      setEvent(payload?.events?.find((item) => item.id === eventId) ?? null);
+      setEvent(payload?.events?.find((item) => item.id === eventId || item.slug === eventId) ?? null);
       setReady(true);
     })();
   }, [eventId]);
@@ -118,7 +118,7 @@ export function AdminEventWorkspace({ eventId }: { eventId: string }) {
           return (
             <li key={tool.label}>
               <Link
-                href={tool.href(eventId)}
+                href={tool.href(event?.id ?? eventId)}
                 className="flex h-full items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#6E56F8]/30 hover:shadow-md"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEBFF] text-[#6E56F8]">

@@ -94,7 +94,7 @@ const OWN_PARTICIPANT = 'eventId=abana-2027&registrationNo=ABN-2027-000184';
 export const ROUTE_MATRIX: MatrixRow[] = [
   // --- Public -------------------------------------------------------------
   ...rows('/api/events', 'GET', { anon: 200, student: 200, admin: 200 }),
-  ...rows('/api/events/[id]', 'GET', { anon: 200 }, { params: { id: 'abana-2027' } }),
+  ...rows('/api/events/[id]', 'GET', { anon: 404 }, { params: { id: 'abana-2027' }, note: 'EVT-01: read from Supabase; the test stub has no rows' }),
   ...rows('/api/session', 'GET', { anon: 200, student: 200 }),
   ...rows('/api/sponsors', 'GET', { anon: 200 }),
   ...rows('/api/team/members', 'GET', { anon: 200 }),

@@ -4,14 +4,31 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FiCheck, FiChevronDown } from 'react-icons/fi';
 import type { CatalogEventStatus } from '@/lib/events/catalog';
-import { STATUS_LABELS } from '@/lib/events/catalog';
+import { STATUS_LABELS as CATALOG_STATUS_LABELS } from '@/lib/events/catalog';
+
+/** Every status the database knows: the public ones plus admin-only `draft` and `archived`. */
+export type AdminEventStatus = CatalogEventStatus | 'draft' | 'archived';
+
+export const ADMIN_STATUS_LABELS: Record<AdminEventStatus, string> = {
+  draft: 'Taslak',
+  ...CATALOG_STATUS_LABELS,
+  archived: 'Arşiv',
+};
+
+const STATUS_LABELS = ADMIN_STATUS_LABELS;
 
 const STATUS_OPTIONS: Array<{
-  value: CatalogEventStatus;
+  value: AdminEventStatus;
   hint: string;
   tone: string;
   dot: string;
 }> = [
+  {
+    value: 'draft',
+    hint: 'Yalnızca yöneticiler görür',
+    tone: 'bg-slate-50 text-slate-500 ring-slate-200',
+    dot: 'bg-slate-300',
+  },
   {
     value: 'published',
     hint: 'Listede görünür, kayıt henüz kapalı',
@@ -35,6 +52,12 @@ const STATUS_OPTIONS: Array<{
     hint: 'Etkinlik tamamlandı',
     tone: 'bg-slate-100 text-slate-600 ring-slate-200',
     dot: 'bg-slate-400',
+  },
+  {
+    value: 'archived',
+    hint: 'Listelerden kaldırılır, kayıtlar saklanır',
+    tone: 'bg-slate-100 text-slate-500 ring-slate-200',
+    dot: 'bg-slate-500',
   },
 ];
 
@@ -61,8 +84,8 @@ export function AdminStatusSelect({
   onChange,
   disabled = false,
 }: {
-  value: CatalogEventStatus;
-  onChange: (status: CatalogEventStatus) => void;
+  value: AdminEventStatus;
+  onChange: (status: AdminEventStatus) => void;
   disabled?: boolean;
 }) {
   const [open, setOpen] = useState(false);

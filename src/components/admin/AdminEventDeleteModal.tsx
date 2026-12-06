@@ -20,6 +20,7 @@ export function AdminEventDeleteModal({
   const titleId = useId();
   const [mounted, setMounted] = useState(false);
   const [challenge, setChallenge] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [typed, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,12 +39,16 @@ export function AdminEventDeleteModal({
         });
         const payload = (await response.json().catch(() => null)) as {
           code?: string;
+          challenge?: string;
           error?: string;
         } | null;
         if (!response.ok) {
           throw new Error(payload?.error ?? 'Onay kodu alınamadı');
         }
-        if (!cancelled) setChallenge(payload?.code ?? null);
+        if (!cancelled) {
+          setChallenge(payload?.code ?? null);
+          setToken(payload?.challenge ?? null);
+        }
       } catch (err) {
         if (!cancelled) {
           setError(userErrorMessage(err, 'Onay kodu alınamadı'));
@@ -65,7 +70,7 @@ export function AdminEventDeleteModal({
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!challenge) return;
+    if (!challenge || !token) return;
     if (typed.trim() !== challenge) {
       setError('Kod eşleşmiyor');
       return;
@@ -76,7 +81,7 @@ export function AdminEventDeleteModal({
       const response = await fetch('/api/admin/events', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: eventId, confirmCode: typed.trim() }),
+        body: JSON.stringify({ id: eventId, confirmCode: typed.trim(), challenge: token }),
       });
       const payload = (await response.json().catch(() => null)) as {
         error?: string;

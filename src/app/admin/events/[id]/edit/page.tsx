@@ -1,23 +1,17 @@
 import { notFound } from 'next/navigation';
 import { AdminEventForm } from '@/components/admin/AdminEventForm';
-import { getCatalogEvent } from '@/lib/events/catalog-store';
-import { listRegistrationsForEvent } from '@/lib/demo/registrations-store';
+import { getDb } from '@/lib/data/db';
+import { getEventByIdOrSlug } from '@/lib/data/events-read';
+
+export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ id: string }> };
 
+/** Accepts the event UUID or its slug. */
 export default async function EditEventPage({ params }: Props) {
   const { id } = await params;
-  const event = getCatalogEvent(id);
+  const event = await getEventByIdOrSlug(await getDb(), decodeURIComponent(id));
   if (!event) notFound();
 
-  return (
-    <AdminEventForm
-      mode="edit"
-      eventId={event.id}
-      event={{
-        ...event,
-        registeredCount: listRegistrationsForEvent(event.id).length,
-      }}
-    />
-  );
+  return <AdminEventForm mode="edit" eventId={event.id} event={event} />;
 }

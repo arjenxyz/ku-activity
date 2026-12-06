@@ -12,11 +12,18 @@ import {
   FiUserCheck,
 } from 'react-icons/fi';
 import { AdminEventDeleteModal } from '@/components/admin/AdminEventDeleteModal';
-import { AdminStatusSelect } from '@/components/admin/AdminStatusSelect';
-import type { CatalogEvent, CatalogEventStatus } from '@/lib/events/catalog';
-import { STATUS_LABELS } from '@/lib/events/catalog';
+import {
+  ADMIN_STATUS_LABELS,
+  AdminStatusSelect,
+  type AdminEventStatus,
+} from '@/components/admin/AdminStatusSelect';
+import type { CatalogEvent } from '@/lib/events/catalog';
 
-type AdminEvent = CatalogEvent & { registeredCount?: number };
+type AdminEvent = Omit<CatalogEvent, 'status'> & {
+  status: AdminEventStatus;
+  slug?: string;
+  registeredCount?: number;
+};
 type FilterKey = 'all' | 'registration_open' | 'published' | 'other';
 
 function bandFor(id: string) {
@@ -50,10 +57,10 @@ export function AdminEventsPanel() {
     return event.status === filter;
   });
 
-  async function setStatus(id: string, status: CatalogEventStatus) {
+  async function setStatus(id: string, status: AdminEventStatus) {
     setEvents((prev) =>
       prev.map((event) =>
-        event.id === id ? { ...event, status, statusLabel: STATUS_LABELS[status] } : event
+        event.id === id ? { ...event, status, statusLabel: ADMIN_STATUS_LABELS[status] } : event
       )
     );
     const response = await fetch('/api/admin/events', {

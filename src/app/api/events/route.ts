@@ -1,20 +1,17 @@
 import { NextResponse } from 'next/server';
-import { listCatalogEvents } from '@/lib/events/catalog-store';
-import { listRegistrationsForEvent } from '@/lib/demo/registrations-store';
+import { getDb } from '@/lib/data/db';
+import { dataErrorResponse } from '@/lib/data/errors';
+import { listVisibleEvents } from '@/lib/data/events-read';
 
 export const dynamic = 'force-dynamic';
 
+/** Public event list. RLS hides draft and archived events from everyone but admins and assigned staff. */
 export async function GET() {
-  const events = listCatalogEvents().map((event) => {
-    const taken = listRegistrationsForEvent(event.id).length;
-    return {
-      ...event,
-      registeredCount: taken,
-      seatsLeft: Math.max(0, event.capacity - taken),
-    };
-  });
-  return NextResponse.json(
-    { events },
-    { headers: { 'Cache-Control': 'no-store' } }
-  );
+  try {
+    const db = await getDb();
+    const events = await listVisibleEvents(db);
+    return NextResponse.json({ events }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    return dataErrorResponse(error, 'Etkinlikler yüklenemedi');
+  }
 }

@@ -1,21 +1,23 @@
 import { NextResponse } from 'next/server';
-import { getCatalogEvent } from '@/lib/events/catalog-store';
-import { listRegistrationsForEvent } from '@/lib/demo/registrations-store';
+import { getDb } from '@/lib/data/db';
+import { dataErrorResponse } from '@/lib/data/errors';
+import { getEventByIdOrSlug } from '@/lib/data/events-read';
+
+export const dynamic = 'force-dynamic';
 
 type Params = { params: Promise<{ id: string }> };
 
+/** One event by UUID or slug (RLS decides visibility). */
 export async function GET(_request: Request, { params }: Params) {
   const { id } = await params;
-  const event = getCatalogEvent(id);
-  if (!event) {
-    return NextResponse.json({ error: 'Etkinlik bulunamadı' }, { status: 404 });
+  try {
+    const db = await getDb();
+    const event = await getEventByIdOrSlug(db, id);
+    if (!event) {
+      return NextResponse.json({ error: 'Etkinlik bulunamadı' }, { status: 404 });
+    }
+    return NextResponse.json({ event }, { headers: { 'Cache-Control': 'no-store' } });
+  } catch (error) {
+    return dataErrorResponse(error, 'Etkinlik yüklenemedi');
   }
-  const taken = listRegistrationsForEvent(event.id).length;
-  return NextResponse.json({
-    event: {
-      ...event,
-      registeredCount: taken,
-      seatsLeft: Math.max(0, event.capacity - taken),
-    },
-  });
 }
