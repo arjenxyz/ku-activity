@@ -69,17 +69,15 @@ export function AdminCashAccept({ eventId: eventIdProp }: { eventId?: string } =
         body: JSON.stringify({
           action: 'accept',
           token,
-          staffId: 'demo-staff',
-          staffName: 'Demo Görevli',
         }),
       });
       const payload = (await response.json().catch(() => null)) as {
         error?: string;
-        participant?: { name: string };
+        participant?: { name: string; custodianName?: string | null };
       } | null;
       if (!response.ok) throw new Error(payload?.error ?? 'Teslim alınamadı');
       setDone(
-        `${payload?.participant?.name ?? 'Katılımcı'} — elden teslim kaydedildi. Sorumluluk: Demo Görevli.`
+        `${payload?.participant?.name ?? 'Katılımcı'} — elden teslim kaydedildi. Sorumluluk: ${payload?.participant?.custodianName ?? 'siz'}.`
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Hata');

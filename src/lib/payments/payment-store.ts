@@ -202,16 +202,14 @@ export function createTransferClaim(input: {
 
   const open = store().claims.find(
     (claim) =>
+      claim.eventId === participant.eventId &&
       claim.registrationNo === participant.registrationNo &&
       claim.status === 'awaiting_review'
   );
   if (open) throw new Error('Zaten incelemede bir dekont var');
 
-  const strong =
-    input.confidence === 'strong' &&
-    input.codeMatched &&
-    input.amountMatched &&
-    input.ibanMatched;
+  // PAY-01: no OCR auto-approval. A strong match is only a hint for the admin;
+  // the match flags and confidence are stored, but every receipt waits for review.
   const now = nowIso();
 
   const claim: PaymentClaim = {
@@ -229,39 +227,28 @@ export function createTransferClaim(input: {
     ibanMatched: input.ibanMatched,
     confidence: input.confidence,
     extractMethod: input.extractMethod,
-    status: strong ? 'approved' : 'awaiting_review',
+    status: 'awaiting_review',
     submittedAt: now,
-    reviewedAt: strong ? now : null,
-    reviewedById: strong ? 'system' : null,
-    reviewedByName: strong ? 'Sistem' : null,
-    reviewNote: strong ? 'Otomatik onay: kod, tutar ve IBAN eşleşti' : '',
-    disclaimerAck: strong,
-    autoApproved: strong,
+    reviewedAt: null,
+    reviewedById: null,
+    reviewedByName: null,
+    reviewNote: '',
+    disclaimerAck: false,
+    autoApproved: false,
   };
 
   store().claims.unshift(claim);
 
-  if (strong) {
-    mutateParticipant(participant.eventId, participant.registrationNo, {
-      paymentStatus: 'paid',
-      paidAmount: participant.paymentAmount,
-      paymentMethod: 'transfer',
-      paymentNote: 'Otomatik onaylı havale (OCR)',
-      custodianStaffId: 'system',
-      custodianName: 'Sistem',
-    });
-  } else {
-    mutateParticipant(participant.eventId, participant.registrationNo, {
-      paymentStatus: 'claimed',
-      paymentMethod: 'transfer',
-      paymentNote: 'Dekont yüklendi — admin incelemesi bekleniyor',
-    });
-  }
+  mutateParticipant(participant.eventId, participant.registrationNo, {
+    paymentStatus: 'claimed',
+    paymentMethod: 'transfer',
+    paymentNote: 'Dekont yüklendi — admin incelemesi bekleniyor',
+  });
 
   return {
     claim: { ...claim },
     participant: getParticipant(participant.eventId, participant.registrationNo)!,
-    autoApproved: strong,
+    autoApproved: false,
   };
 }
 
@@ -349,12 +336,15 @@ export function acceptCashHandoff(input: {
     throw new Error('QR süresi dolmuş');
   }
 
+  const current = store().participants.find(
+    (row) => row.eventId === handoff.eventId && row.registrationNo === handoff.registrationNo
+  );
+  if (!current) throw new Error('Katılımcı bulunamadı');
+
   handoff.consumedAt = nowIso();
   const participant = mutateParticipant(handoff.eventId, handoff.registrationNo, {
     paymentStatus: 'paid',
-    paidAmount: store().participants.find(
-      (row) => row.registrationNo === handoff.registrationNo
-    )!.paymentAmount,
+    paidAmount: current.paymentAmount,
     paymentMethod: 'cash',
     paymentNote: `Elden teslim · ${input.staffName}`,
     custodianStaffId: input.staffId,
@@ -459,4 +449,40 @@ export function getHandoff(token: string) {
 export function getCustodyByToken(token: string) {
   const row = store().custody.find((item) => item.token === token);
   return row ? { ...row } : null;
+}
+
+/* ---------- PAY-01: input validation helpers (shared by the payment routes) ---------- */
+
+export const PAYMENT_LIMITS = {
+  id: 200,
+  note: 1000,
+  maxAmount: 1_000_000,
+} as const;
+
+/** Non-empty string of at most 200 characters (ids, registration numbers, tokens). */
+export function parsePaymentId(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > PAYMENT_LIMITS.id) return null;
+  return trimmed;
+}
+
+/** Finite number > 0 and <= 1,000,000. */
+export function parsePaymentAmount(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  if (value <= 0 || value > PAYMENT_LIMITS.maxAmount) return null;
+  return value;
+}
+
+export function parseCustodyChannel(value: unknown): CustodyChannel | null {
+  return value === 'cash' || value === 'bank_transfer' ? value : null;
+}
+
+/** Student-safe view of a claim: no receipt image and no raw OCR text. */
+export function toStudentClaim(claim: PaymentClaim) {
+  const { receiptDataUrl: _receipt, ocr, ...rest } = claim;
+  void _receipt;
+  const { rawText: _raw, ...ocrRest } = ocr;
+  void _raw;
+  return { ...rest, ocr: ocrRest };
 }
