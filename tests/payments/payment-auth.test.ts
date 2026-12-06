@@ -111,3 +111,161 @@ describe.skipIf(!PAY01_MERGED)('payments: student limits', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe.skipIf(!PAY01_MERGED)('payments: cash hand-off', () => {
+  async function createOwnHandoff() {
+    mockSession(SESSIONS.student);
+    const res = await (await cash()).POST(jsonRequest('/api/payments/cash', 'POST', { action: 'create', ...OWN }));
+    expect(res.status).toBe(200);
+    return (await res.json()).handoff.token as string;
+  }
+
+  it('the owning student polls status fields only; others get 403; staff sees the full record', async () => {
+    const token = await createOwnHandoff();
+
+    const own = await (await cash()).GET(jsonRequest(`/api/payments/cash?token=${token}`));
+    expect(own.status).toBe(200);
+    expect(own.headers.get('cache-control')).toBe('no-store');
+    expect(Object.keys((await own.json()).handoff).sort()).toEqual(['amount', 'consumedAt', 'expiresAt']);
+
+    mockSession(SESSIONS.otherStudent);
+    expect((await (await cash()).GET(jsonRequest(`/api/payments/cash?token=${token}`))).status).toBe(403);
+
+    mockSession(SESSIONS.staff);
+    const full = await (await (await cash()).GET(jsonRequest(`/api/payments/cash?token=${token}`))).json();
+    expect(full.handoff.token).toBe(token);
+    expect(full.handoff.registrationNo).toBe(OWN.registrationNo);
+  });
+
+  it('staff cannot create a hand-off QR (403)', async () => {
+    mockSession(SESSIONS.staff);
+    const res = await (await cash()).POST(jsonRequest('/api/payments/cash', 'POST', { action: 'create', ...OWN }));
+    expect(res.status).toBe(403);
+  });
+
+  it('the accepter comes from the session, not the body; the student poll then shows consumedAt', async () => {
+    const token = await createOwnHandoff();
+
+    mockSession(SESSIONS.staff);
+    const res = await (await cash()).POST(
+      jsonRequest('/api/payments/cash', 'POST', { action: 'accept', token, staffId: 'evil', staffName: 'Evil' })
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.participant.paymentStatus).toBe('paid');
+    expect(body.participant.custodianStaffId).toBe(SESSIONS.staff.userId);
+    expect(body.participant.custodianName).toBe(SESSIONS.staff.name);
+
+    mockSession(SESSIONS.student);
+    const poll = await (await (await cash()).GET(jsonRequest(`/api/payments/cash?token=${token}`))).json();
+    expect(poll.handoff.consumedAt).toBeTruthy();
+  });
+});
+
+describe.skipIf(!PAY01_MERGED)('payments: review and cancel', () => {
+  it('the reviewer comes from the admin session, not the body', async () => {
+    mockSession(SESSIONS.student);
+    const upload = await (await (await claims()).POST(uploadRequest())).json();
+    const claimId: string = upload.claim.id;
+
+    mockSession(SESSIONS.admin);
+    const res = await (await claims()).PATCH(
+      jsonRequest('/api/payments/claims', 'PATCH', {
+        claimId,
+        approve: true,
+        disclaimerAck: true,
+        reviewerId: 'evil',
+        reviewerName: 'Evil',
+      })
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.claim.reviewedById).toBe(SESSIONS.admin.userId);
+    expect(body.claim.reviewedByName).toBe(SESSIONS.admin.name);
+    expect(body.participant.paymentStatus).toBe('paid');
+  });
+
+  it('the owning student can cancel a pending claim; an admin cannot cancel for them (403)', async () => {
+    mockSession(SESSIONS.student);
+    const upload = await (await (await claims()).POST(uploadRequest())).json();
+    const claimId: string = upload.claim.id;
+    const cancelBody = { claimId, cancel: true, ...OWN };
+
+    mockSession(SESSIONS.admin);
+    expect((await (await claims()).PATCH(jsonRequest('/api/payments/claims', 'PATCH', cancelBody))).status).toBe(403);
+
+    mockSession(SESSIONS.otherStudent);
+    expect((await (await claims()).PATCH(jsonRequest('/api/payments/claims', 'PATCH', cancelBody))).status).toBe(403);
+
+    mockSession(SESSIONS.student);
+    const res = await (await claims()).PATCH(jsonRequest('/api/payments/claims', 'PATCH', cancelBody));
+    expect(res.status).toBe(200);
+    expect((await res.json()).participant.paymentStatus).toBe('pending');
+  });
+});
+
+describe.skipIf(!PAY01_MERGED)('payments: custody', () => {
+  it('from and to come from the sessions, not the body', async () => {
+    mockSession(SESSIONS.staff);
+    const created = await (
+      await (await custody()).POST(
+        jsonRequest('/api/payments/custody', 'POST', {
+          action: 'create',
+          eventId: 'abana-2027',
+          amount: 850,
+          channel: 'cash',
+          fromStaffId: 'evil',
+          fromStaffName: 'Evil',
+        })
+      )
+    ).json();
+    expect(created.transfer.fromStaffId).toBe(SESSIONS.staff.userId);
+
+    mockSession(SESSIONS.admin);
+    const res = await (await custody()).POST(
+      jsonRequest('/api/payments/custody', 'POST', {
+        action: 'complete',
+        token: created.transfer.token,
+        toStaffId: 'evil',
+        toStaffName: 'Evil',
+      })
+    );
+    expect(res.status).toBe(200);
+    const { transfer } = await res.json();
+    expect(transfer.status).toBe('completed');
+    expect(transfer.toStaffId).toBe(SESSIONS.admin.userId);
+    expect(transfer.toStaffName).toBe(SESSIONS.admin.name);
+  });
+});
+
+describe.skipIf(!PAY01_MERGED)('payments: input validation (400)', () => {
+  const base = { action: 'create', eventId: 'abana-2027', amount: 10, channel: 'cash' };
+
+  it.each([
+    ['amount 0', { ...base, amount: 0 }],
+    ['amount over 1,000,000', { ...base, amount: 1_000_001 }],
+    ['amount as string', { ...base, amount: '10' }],
+    ['unknown channel', { ...base, channel: 'crypto' }],
+    ['note over 1000 chars', { ...base, note: 'a'.repeat(1001) }],
+    ['event id over 200 chars', { ...base, eventId: 'e'.repeat(201) }],
+  ])('custody create: %s', async (_name, body) => {
+    mockSession(SESSIONS.staff);
+    const res = await (await custody()).POST(jsonRequest('/api/payments/custody', 'POST', body));
+    expect(res.status).toBe(400);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('cash accept with an over-long token', async () => {
+    mockSession(SESSIONS.staff);
+    const res = await (await cash()).POST(
+      jsonRequest('/api/payments/cash', 'POST', { action: 'accept', token: 't'.repeat(201) })
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it('claims PATCH with a malformed body', async () => {
+    mockSession(SESSIONS.admin);
+    const res = await (await claims()).PATCH(jsonRequest('/api/payments/claims', 'PATCH', { claimId: '', approve: true }));
+    expect(res.status).toBe(400);
+  });
+});
