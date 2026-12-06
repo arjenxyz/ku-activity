@@ -9,6 +9,7 @@ import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import { APP_SHORT_NAME } from '@/lib/brand';
 import type { PaymentStatus } from '@/lib/payments/types';
 import { userErrorMessage } from '@/lib/i18n/error-messages';
+import { useQrImageUrl } from '@/components/qr/StudentQrClient';
 
 type CheckCardState = {
   index: number;
@@ -165,7 +166,7 @@ export function RegisteredEventExtras({
     return () => window.clearTimeout(timer);
   }, [qrOpen, completed]);
 
-  const qrSrc = token ? `/api/qr?token=${encodeURIComponent(token)}` : null;
+  const qrSrc = useQrImageUrl(token);
   const fromLabel = location.split(',')[0]?.trim() || location;
   const cardTitle = completed ? 'Tamamlandı' : checkCard?.name || 'Geçiş kartı';
   const cardNumber =
@@ -289,6 +290,8 @@ export function RegisteredEventExtras({
               height={108}
               className="h-[108px] w-[108px] bg-white"
             />
+          ) : token ? (
+            <div className="h-[108px] w-[108px] animate-pulse rounded-lg bg-slate-100" />
           ) : null}
         </div>
       </div>

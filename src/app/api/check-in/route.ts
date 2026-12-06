@@ -1,91 +1,62 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/auth/require-role';
-import { isManualCheckinCode } from '@/lib/checkin-token';
-import { getCatalogEvent } from '@/lib/events/catalog-store';
-import { recordCheckIn } from '@/lib/demo/registrations-store';
-import { isCheckinQrToken } from '@/lib/qr/qr-service';
+import {
+  checkinErrorResponse,
+  listAssignedEventKeys,
+  parseCheckinInput,
+  recordCheckin,
+  toCheckinResponse,
+} from '@/lib/data/checkin';
+import { getDb } from '@/lib/data/db';
+import { demoForbidden, isLegacyDemo } from '@/lib/data/errors';
+import { getEventByIdOrSlug } from '@/lib/data/events-read';
+import { attendanceMessages } from '@/lib/i18n/attendance-messages';
 
+export const dynamic = 'force-dynamic';
+
+const NO_STORE = { 'Cache-Control': 'no-store' };
+
+/**
+ * Scan a pass. Staff may only scan events assigned to them; the `record_checkin` RPC enforces this
+ * again, records the scanning person and advances check cards atomically.
+ */
 export async function POST(request: Request) {
   const auth = await requireRole(['staff', 'admin']);
   if (!auth.ok) return auth.response;
-  const session = auth.user;
+  const user = auth.user;
 
   const body = (await request.json().catch(() => null)) as {
-    token?: string;
-    eventId?: string;
-    dayId?: string | null;
+    token?: unknown;
+    eventId?: unknown;
+    dayId?: unknown;
   } | null;
 
-  const token = body?.token?.trim() ?? '';
-  const eventId = body?.eventId?.trim() ?? '';
-  if (!isCheckinQrToken(token) && !isManualCheckinCode(token)) {
-    return NextResponse.json({ error: 'Geçersiz QR veya manuel kod' }, { status: 400 });
+  const input = parseCheckinInput(typeof body?.token === 'string' ? body.token : '');
+  const eventKey = typeof body?.eventId === 'string' ? body.eventId.trim() : '';
+  const dayId = typeof body?.dayId === 'string' && body.dayId.trim() ? body.dayId.trim() : null;
+  if (!input) {
+    return NextResponse.json({ error: attendanceMessages.invalidInput }, { status: 400, headers: NO_STORE });
   }
-  if (!eventId) {
-    return NextResponse.json({ error: 'Etkinlik seçilmedi' }, { status: 400 });
+  if (!eventKey) {
+    return NextResponse.json({ error: attendanceMessages.noEvent }, { status: 400, headers: NO_STORE });
   }
-
-  const event = getCatalogEvent(eventId);
-  if (!event) {
-    return NextResponse.json({ error: 'Etkinlik bulunamadı' }, { status: 404 });
-  }
-  if (session.role === 'staff' && !event.assignedToStaff) {
-    return NextResponse.json({ error: 'Bu etkinliğe atanmadın' }, { status: 403 });
-  }
-
-  let dayId: string | null = body?.dayId === undefined ? null : body.dayId;
-  if (dayId) {
-    if (!event.days.some((day) => day.id === dayId)) {
-      return NextResponse.json({ error: 'Geçersiz gün' }, { status: 400 });
-    }
-  } else if (event.days.length === 1) {
-    dayId = event.days[0].id;
-  }
+  if (isLegacyDemo(user)) return demoForbidden();
 
   try {
-    const result = recordCheckIn({
-      token,
-      eventId,
-      dayId,
-      staffKey: session.userId,
-    });
-    const day = event.days.find((item) => item.id === result.attendance.dayId);
-    const cardName = result.checkCard?.name ?? null;
-    const nextName = result.nextCheckCard?.name ?? null;
-    let message: string;
-    if (result.duplicate && result.completed) {
-      message = 'Tüm geçiş kartları tamamlandı';
-    } else if (result.duplicate) {
-      message = cardName
-        ? `“${cardName}” zaten okutulmuş`
-        : 'Bu katılımcı için check-in zaten kayıtlı';
-    } else if (result.completed) {
-      message = cardName
-        ? `“${cardName}” kaydedildi · tüm kartlar tamam`
-        : 'Check-in kaydedildi · tüm kartlar tamam';
-    } else {
-      message = cardName
-        ? `“${cardName}” kaydedildi${nextName ? ` · sıradaki: ${nextName}` : ''}`
-        : 'Check-in kaydedildi';
+    const db = await getDb();
+    if (user.role === 'staff') {
+      const assigned = await listAssignedEventKeys(db, user.userId);
+      if (!assigned.has(eventKey)) {
+        return NextResponse.json({ error: attendanceMessages.notAssigned }, { status: 403, headers: NO_STORE });
+      }
     }
-
-    return NextResponse.json({
-      ok: true,
-      duplicate: result.duplicate,
-      completed: result.completed,
-      registrationNo: result.registration.registrationNo,
-      name: result.registration.ownerName,
-      eventTitle: event.title,
-      dayLabel: day?.label ?? null,
-      checkedInAt: result.attendance.checkedInAt,
-      checkCardName: cardName,
-      nextCheckCardName: nextName,
-      message,
-    });
-  } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Check-in başarısız' },
-      { status: 400 }
-    );
+    const event = await getEventByIdOrSlug(db, eventKey);
+    if (!event) {
+      return NextResponse.json({ error: attendanceMessages.eventNotFound }, { status: 404, headers: NO_STORE });
+    }
+    const result = await recordCheckin(db, { eventId: event.id, input, dayId });
+    return NextResponse.json(toCheckinResponse(result, event), { headers: NO_STORE });
+  } catch (error) {
+    return checkinErrorResponse(error);
   }
 }

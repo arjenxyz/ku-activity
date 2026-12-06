@@ -26,7 +26,7 @@ export default async function StaffCheckInPage({ searchParams }: Props) {
         </div>
       </div>
       <Suspense fallback={<p className="text-sm text-slate-500">Yükleniyor…</p>}>
-        <StaffCheckInClient staffOnlyAssigned lockedEventId={eventId.trim()} />
+        <StaffCheckInClient lockedEventId={eventId.trim()} />
       </Suspense>
     </div>
   );

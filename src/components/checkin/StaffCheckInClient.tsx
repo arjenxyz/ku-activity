@@ -10,11 +10,12 @@ import {
 import { inputClass, labelClass, primaryButtonClass } from '@/components/auth/authStyles';
 import { cardClass } from '@/components/ui/styles';
 import { userErrorMessage } from '@/lib/i18n/error-messages';
+import { attendanceMessages } from '@/lib/i18n/attendance-messages';
 
 type CatalogLite = {
   id: string;
+  slug?: string;
   title: string;
-  assignedToStaff: boolean;
   days: Array<{ id: string; label: string; date: string }>;
 };
 
@@ -33,13 +34,14 @@ type Result = {
 };
 
 export function StaffCheckInClient({
-  staffOnlyAssigned,
   lockedEventId,
 }: {
+  /** @deprecated The server only returns events the caller may scan. */
   staffOnlyAssigned?: boolean;
   lockedEventId?: string;
 }) {
   const [events, setEvents] = useState<CatalogLite[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [eventId, setEventId] = useState(lockedEventId ?? '');
   const [dayId, setDayId] = useState('');
   const [manualToken, setManualToken] = useState('');
@@ -50,28 +52,36 @@ export function StaffCheckInClient({
   const scannerRef = useRef<ReturnType<typeof createQrScanner> | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     void (async () => {
-      const response = await fetch('/api/events');
-      const payload = (await response.json().catch(() => null)) as { events?: CatalogLite[] } | null;
-      let rows = (payload?.events ?? []).filter((item) =>
-        staffOnlyAssigned ? item.assignedToStaff : true
-      );
+      const response = await fetch('/api/check-in/events', { cache: 'no-store' }).catch(() => null);
+      const payload = (await response?.json().catch(() => null)) as {
+        events?: CatalogLite[];
+        error?: string;
+      } | null;
+      if (cancelled) return;
+      if (!response?.ok) {
+        setError(userErrorMessage(payload?.error, 'Etkinlikler yüklenemedi'));
+      }
+      let rows = payload?.events ?? [];
       if (lockedEventId) {
-        rows = rows.filter((item) => item.id === lockedEventId);
+        rows = rows.filter((item) => item.id === lockedEventId || item.slug === lockedEventId);
       }
       setEvents(rows);
-      const initial = lockedEventId || rows[0]?.id || '';
-      setEventId(initial);
-      const first = rows.find((item) => item.id === initial) ?? rows[0];
+      setLoaded(true);
+      const first = rows[0];
+      setEventId(first?.id ?? '');
       setDayId(first?.days[0]?.id || '');
     })();
-  }, [staffOnlyAssigned, lockedEventId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [lockedEventId]);
 
   const event = events.find((item) => item.id === eventId) ?? events[0];
 
   useEffect(() => {
     if (!event) return;
-    if (lockedEventId && event.id !== lockedEventId) return;
     setDayId(event.days[0]?.id ?? '');
   }, [eventId, event, lockedEventId]);
 
@@ -140,6 +150,20 @@ export function StaffCheckInClient({
     await scannerRef.current?.stop().catch(() => undefined);
     scannerRef.current = null;
     setScanning(false);
+  }
+
+  if (loaded && events.length === 0) {
+    return (
+      <div className="space-y-4">
+        <div className={`${cardClass} p-4`} role="status">
+          <p className="text-sm font-medium text-[#221C46]">{attendanceMessages.noAssignedEvents}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Bir yönetici seni etkinliğe atadığında burada görünecek.
+          </p>
+        </div>
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+      </div>
+    );
   }
 
   return (
@@ -231,29 +255,31 @@ export function StaffCheckInClient({
         </button>
       </form>
 
-      {error ? <p className="text-sm text-red-700">{error}</p> : null}
-      {result?.ok ? (
-        <div className={`${cardClass} p-4 ${result.duplicate ? 'ring-1 ring-amber-300' : 'ring-1 ring-emerald-300'}`}>
-          <p className="font-semibold text-[#221C46]">{result.message}</p>
-          <p className="mt-2 text-sm text-slate-700">
-            {result.name} · {result.registrationNo}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
-            {result.eventTitle}
-            {result.dayLabel ? ` · ${result.dayLabel}` : ''}
-          </p>
-          {result.checkCardName ? (
-            <p className="mt-2 text-sm font-medium text-[#221C46]">
-              Okutulan: {result.checkCardName}
-              {result.nextCheckCardName
-                ? ` → sıradaki: ${result.nextCheckCardName}`
-                : result.completed
-                  ? ' → tamamlandı'
-                  : ''}
+      <div role="status" aria-live="polite" aria-atomic="true">
+        {error ? <p className="text-sm text-red-700">{error}</p> : null}
+        {result?.ok ? (
+          <div className={`${cardClass} p-4 ${result.duplicate ? 'ring-1 ring-amber-300' : 'ring-1 ring-emerald-300'}`}>
+            <p className="font-semibold text-[#221C46]">{result.message}</p>
+            <p className="mt-2 text-sm text-slate-700">
+              {result.name} · {result.registrationNo}
             </p>
-          ) : null}
-        </div>
-      ) : null}
+            <p className="mt-1 text-xs text-slate-500">
+              {result.eventTitle}
+              {result.dayLabel ? ` · ${result.dayLabel}` : ''}
+            </p>
+            {result.checkCardName ? (
+              <p className="mt-2 text-sm font-medium text-[#221C46]">
+                Okutulan: {result.checkCardName}
+                {result.nextCheckCardName
+                  ? ` → sıradaki: ${result.nextCheckCardName}`
+                  : result.completed
+                    ? ' → tamamlandı'
+                    : ''}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

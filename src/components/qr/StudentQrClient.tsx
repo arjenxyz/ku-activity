@@ -13,6 +13,47 @@ type RegOption = {
   canShowQr: boolean;
 };
 
+/**
+ * Object URL of a QR PNG rendered by `POST /api/qr`, so the token never appears in a URL.
+ * The URL is revoked when the value changes or the component unmounts.
+ */
+export function useQrImageUrl(value: string | null): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!value) {
+      setUrl(null);
+      return;
+    }
+    let cancelled = false;
+    let objectUrl: string | null = null;
+    void (async () => {
+      try {
+        const response = await fetch('/api/qr', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ value }),
+          cache: 'no-store',
+        });
+        if (!response.ok) throw new Error('qr');
+        const blob = await response.blob();
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      } catch {
+        if (!cancelled) setUrl(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      setUrl(null);
+    };
+  }, [value]);
+
+  return url;
+}
+
 export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
   const searchParams = useSearchParams();
   const preferred = searchParams.get('registration');
@@ -27,6 +68,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
     eventId: string;
   } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const qrSrc = useQrImageUrl(token);
 
   const selectable = useMemo(() => {
     const confirmed = regs.filter((row) => row.canShowQr);
@@ -121,7 +163,6 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
     );
   }
 
-  const qrSrc = token ? `/api/qr?token=${encodeURIComponent(token)}` : null;
   const locked = Boolean(lockedEventId);
 
   return (

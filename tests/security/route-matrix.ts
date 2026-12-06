@@ -50,6 +50,7 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/admin/team': () => import('@/app/api/admin/team/route'),
   '/api/admin/team/members': () => import('@/app/api/admin/team/members/route'),
   '/api/check-in': () => import('@/app/api/check-in/route'),
+  '/api/check-in/events': () => import('@/app/api/check-in/events/route'),
   '/api/cron/notifications': () => import('@/app/api/cron/notifications/route'),
   '/api/cron/maintenance': () => import('@/app/api/cron/maintenance/route'),
   '/api/cron/supabase-keepalive': () => import('@/app/api/cron/supabase-keepalive/route'),
@@ -172,6 +173,8 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   ...rows('/api/check-in', 'POST', { unassignedStaff: 403, staff: 403 }, {
     body: { token: 'EMS-7F3A9C', eventId: 'tanisma-2026' },
   }),
+
+  ...rows('/api/check-in/events', 'GET', { anon: 401, student: 403, otherStudent: 403, staff: 200, unassignedStaff: 200, admin: 200 }),
 
   // --- Profile --------------------------------------------------------------
   // Auth passes for every role; the stub database has no profile row, so 404 (SEC-02 removed the demo profile store).
