@@ -1,0 +1,172 @@
+/**
+ * Authorization matrix: one row per (route, method, role) with the expected
+ * HTTP status. `route-matrix.test.ts` runs every row.
+ *
+ * Every task that adds or changes an API route adds or updates its rows here
+ * in the same PR. TEST-02 completes the matrix against real Supabase.
+ *
+ * Roles (see tests/helpers/session.ts):
+ *   anon, student (owns demo-reg-abana-ayse), otherStudent, staff,
+ *   unassignedStaff, admin.
+ *
+ * `requires` marks rows that describe behaviour from a task not yet merged;
+ * they are skipped until that task lands (see tests/helpers/features.ts).
+ */
+import type { TestRole } from '../helpers/session';
+
+export type MatrixRole = TestRole;
+export type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
+
+export type MatrixRow = {
+  /** Route as in src/app/api, e.g. `/api/registrations/[id]`. Must be a key of ROUTE_MODULES. */
+  route: string;
+  method: HttpMethod;
+  role: MatrixRole;
+  expected: number;
+  /** Values for dynamic segments, e.g. `{ id: 'demo-reg-abana-ayse' }`. */
+  params?: Record<string, string>;
+  /** Query string without `?`. */
+  query?: string;
+  /** JSON body (or form fields when `form` is true). */
+  body?: Record<string, unknown>;
+  form?: boolean;
+  /** Extra request headers. */
+  headers?: Record<string, string>;
+  /** Environment for this row (restored afterwards). */
+  env?: Record<string, string>;
+  /** Task id whose merge this row depends on. */
+  requires?: 'PAY-01';
+  note?: string;
+};
+
+/** Route → handler module. Add new routes here. */
+export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>>> = {
+  '/api/admin/events': () => import('@/app/api/admin/events/route'),
+  '/api/admin/events/delete-challenge': () => import('@/app/api/admin/events/delete-challenge/route'),
+  '/api/admin/sponsors': () => import('@/app/api/admin/sponsors/route'),
+  '/api/admin/team': () => import('@/app/api/admin/team/route'),
+  '/api/admin/team/members': () => import('@/app/api/admin/team/members/route'),
+  '/api/check-in': () => import('@/app/api/check-in/route'),
+  '/api/cron/supabase-keepalive': () => import('@/app/api/cron/supabase-keepalive/route'),
+  '/api/demo/login': () => import('@/app/api/demo/login/route'),
+  '/api/events': () => import('@/app/api/events/route'),
+  '/api/events/[id]': () => import('@/app/api/events/[id]/route'),
+  '/api/payments/cash': () => import('@/app/api/payments/cash/route'),
+  '/api/payments/claims': () => import('@/app/api/payments/claims/route'),
+  '/api/payments/custody': () => import('@/app/api/payments/custody/route'),
+  '/api/payments/participants': () => import('@/app/api/payments/participants/route'),
+  '/api/profile': () => import('@/app/api/profile/route'),
+  '/api/registrations': () => import('@/app/api/registrations/route'),
+  '/api/registrations/[id]': () => import('@/app/api/registrations/[id]/route'),
+  '/api/registrations/[id]/token': () => import('@/app/api/registrations/[id]/token/route'),
+  '/api/session': () => import('@/app/api/session/route'),
+  '/api/sponsors': () => import('@/app/api/sponsors/route'),
+  '/api/team/members': () => import('@/app/api/team/members/route'),
+};
+
+type Expectations = Partial<Record<MatrixRole, number>>;
+type Extra = Omit<MatrixRow, 'route' | 'method' | 'role' | 'expected'>;
+
+/** Expand one route+method into a row per role. */
+function rows(route: string, method: HttpMethod, expect: Expectations, extra: Extra = {}): MatrixRow[] {
+  return (Object.entries(expect) as Array<[MatrixRole, number]>).map(([role, expected]) => ({
+    route,
+    method,
+    role,
+    expected,
+    ...extra,
+  }));
+}
+
+const NON_ADMIN = { anon: 401, student: 403, otherStudent: 403, staff: 403, unassignedStaff: 403 } as const;
+const OWN_REG = { id: 'demo-reg-abana-ayse' };
+const OWN_PARTICIPANT = 'eventId=abana-2027&registrationNo=ABN-2027-000184';
+
+export const ROUTE_MATRIX: MatrixRow[] = [
+  // --- Public -------------------------------------------------------------
+  ...rows('/api/events', 'GET', { anon: 200, student: 200, admin: 200 }),
+  ...rows('/api/events/[id]', 'GET', { anon: 200 }, { params: { id: 'abana-2027' } }),
+  ...rows('/api/session', 'GET', { anon: 200, student: 200 }),
+  ...rows('/api/sponsors', 'GET', { anon: 200 }),
+  ...rows('/api/team/members', 'GET', { anon: 200 }),
+  ...rows('/api/demo/login', 'POST', { anon: 404, admin: 404 }, { body: { role: 'admin' }, env: { DEMO_MODE: 'false' } }),
+  // Cron needs the header secret; a session never helps.
+  ...rows('/api/cron/supabase-keepalive', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
+
+  // --- Admin only -----------------------------------------------------------
+  ...rows('/api/admin/events', 'GET', { ...NON_ADMIN, admin: 200 }),
+  ...rows('/api/admin/events', 'POST', { ...NON_ADMIN, admin: 400 }, { body: {}, note: 'admin: empty body fails validation' }),
+  ...rows('/api/admin/events', 'PATCH', { ...NON_ADMIN, admin: 400 }, { body: {} }),
+  ...rows('/api/admin/events', 'DELETE', { ...NON_ADMIN, admin: 400 }, { body: { id: 'abana-2027' } }),
+  ...rows('/api/admin/events/delete-challenge', 'POST', { ...NON_ADMIN, admin: 404 }, { body: { id: 'no-such-event' } }),
+  ...rows('/api/admin/sponsors', 'GET', { ...NON_ADMIN, admin: 200 }),
+  ...rows('/api/admin/sponsors', 'POST', NON_ADMIN, { body: {} }),
+  ...rows('/api/admin/sponsors', 'PATCH', NON_ADMIN, { body: {} }),
+  ...rows('/api/admin/sponsors', 'DELETE', NON_ADMIN, { body: {} }),
+  ...rows('/api/admin/team', 'GET', NON_ADMIN),
+  ...rows('/api/admin/team', 'POST', NON_ADMIN, { body: {} }),
+  ...rows('/api/admin/team', 'PATCH', NON_ADMIN, { body: {} }),
+  ...rows('/api/admin/team/members', 'GET', { ...NON_ADMIN, admin: 200 }),
+  ...rows('/api/admin/team/members', 'POST', NON_ADMIN, { body: {} }),
+  ...rows('/api/admin/team/members', 'PATCH', NON_ADMIN, { body: {} }),
+  ...rows('/api/admin/team/members', 'DELETE', NON_ADMIN, { body: {} }),
+
+  // --- Staff check-in -------------------------------------------------------
+  ...rows('/api/check-in', 'POST', { anon: 401, student: 403, otherStudent: 403, staff: 400, admin: 400 }, {
+    body: { token: 'not-a-token', eventId: 'abana-2027' },
+  }),
+  // tanisma-2026 has assignedToStaff=false. Per-user assignment arrives with ADM-01/STF-01;
+  // until then every staff account counts as unassigned for it.
+  ...rows('/api/check-in', 'POST', { unassignedStaff: 403, staff: 403 }, {
+    body: { token: 'EMS-7F3A9C', eventId: 'tanisma-2026' },
+  }),
+
+  // --- Profile --------------------------------------------------------------
+  ...rows('/api/profile', 'GET', { anon: 401, student: 200, staff: 200, admin: 200 }),
+  ...rows('/api/profile', 'PATCH', { anon: 401, staff: 403, admin: 403, unassignedStaff: 403 }, { body: {} }),
+
+  // --- Registrations --------------------------------------------------------
+  ...rows('/api/registrations', 'GET', { anon: 401, staff: 403, unassignedStaff: 403, student: 200, otherStudent: 200, admin: 200 }),
+  ...rows('/api/registrations', 'POST', { anon: 401, staff: 403, admin: 403, student: 400 }, { body: {} }),
+  ...rows('/api/registrations/[id]', 'GET', { anon: 401, staff: 403, student: 200, otherStudent: 404, admin: 200 }, { params: OWN_REG }),
+  ...rows('/api/registrations/[id]', 'DELETE', { anon: 401, staff: 403, admin: 403, otherStudent: 400 }, {
+    params: OWN_REG,
+    note: 'otherStudent gets 400 "Kayıt bulunamadı" (store error), not 404',
+  }),
+  ...rows('/api/registrations/[id]/token', 'GET', { anon: 401, staff: 403, otherStudent: 404, student: 403 }, {
+    params: OWN_REG,
+    note: 'student: 403 because the seeded registration fee is not paid yet',
+  }),
+
+  // --- Payments (PAY-01 rules) ----------------------------------------------
+  ...rows('/api/payments/claims', 'GET', { anon: 401, student: 200, staff: 403, admin: 200 }, { requires: 'PAY-01' }),
+  ...rows('/api/payments/claims', 'PATCH', { anon: 401, student: 403, staff: 403 }, {
+    body: { claimId: 'claim_demo_mehmet', approve: true, disclaimerAck: true },
+    requires: 'PAY-01',
+  }),
+  ...rows('/api/payments/cash', 'POST', { anon: 401, student: 403, otherStudent: 403 }, {
+    body: { action: 'accept', token: 'unknown-token' },
+    requires: 'PAY-01',
+  }),
+  ...rows('/api/payments/cash', 'POST', { anon: 401, otherStudent: 403 }, {
+    body: { action: 'create', eventId: 'abana-2027', registrationNo: 'ABN-2027-000184' },
+    requires: 'PAY-01',
+  }),
+  ...rows('/api/payments/cash', 'GET', { anon: 401 }, { query: 'token=unknown', requires: 'PAY-01' }),
+  ...rows('/api/payments/custody', 'GET', { anon: 401, student: 403, staff: 200, admin: 200 }, {
+    query: 'eventId=abana-2027',
+    requires: 'PAY-01',
+  }),
+  ...rows('/api/payments/custody', 'POST', { anon: 401, student: 403 }, {
+    body: { action: 'create', eventId: 'abana-2027', amount: 100, channel: 'cash' },
+    requires: 'PAY-01',
+  }),
+  ...rows('/api/payments/participants', 'GET', { anon: 401, student: 403, staff: 200, admin: 200 }, {
+    query: 'eventId=abana-2027',
+    requires: 'PAY-01',
+  }),
+  ...rows('/api/payments/participants', 'GET', { anon: 401, student: 200, otherStudent: 403, staff: 200, admin: 200 }, {
+    query: OWN_PARTICIPANT,
+    requires: 'PAY-01',
+  }),
+];
