@@ -30,7 +30,7 @@ export function EventCard({
   taken,
   needsPayment = false,
 }: {
-  event: CatalogEvent;
+  event: CatalogEvent & { slug?: string };
   alreadyIn: boolean;
   taken: number;
   needsPayment?: boolean;
@@ -51,10 +51,10 @@ export function EventCard({
   return (
     <li className="group">
       <Link
-        href={`/etkinlikler/${event.id}`}
+        href={`/etkinlikler/${encodeURIComponent(event.slug ?? event.id)}`}
         className="relative flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-card ring-1 ring-grape-100/60 transition duration-300 hover:-translate-y-1 hover:shadow-pop"
       >
-        <div className={`relative h-24 overflow-hidden bg-gradient-to-br ${coverFor(event.id)}`} aria-hidden>
+        <div className={`relative h-24 overflow-hidden bg-gradient-to-br ${coverFor(event.slug ?? event.id)}`} aria-hidden>
           <span className="absolute -right-6 -top-8 h-28 w-28 rounded-full bg-white/30" />
           <span className="absolute left-6 top-5 h-10 w-10 rounded-full bg-white/25" />
           <span className="absolute bottom-3 right-20 h-4 w-4 rounded-full bg-white/50" />
@@ -82,7 +82,7 @@ export function EventCard({
             {event.title}
           </h2>
           <p className="mt-1 text-xs font-medium text-ink-muted">
-            {categoryFor(event.id)} <span className="mx-1 text-grape-200">·</span>{' '}
+            {categoryFor(event.slug ?? event.id)} <span className="mx-1 text-grape-200">·</span>{' '}
             {dayCount > 1 ? `${dayCount} gün` : 'Tek gün'}
           </p>
         </div>
@@ -108,7 +108,7 @@ export function EventCard({
                 Kontenjan {event.capacity}
               </span>
               <span className={seatsLeft <= 10 ? 'font-medium text-amber-700' : ''}>
-                {seatsLeft} kalan
+                {seatsLeft === 0 && !alreadyIn ? 'Kontenjan doldu' : `${seatsLeft} kalan`}
               </span>
             </div>
             <div className="h-2.5 overflow-hidden rounded-full bg-grape-50">

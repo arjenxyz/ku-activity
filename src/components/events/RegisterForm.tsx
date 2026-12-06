@@ -49,7 +49,7 @@ export function RegisterForm({ event }: { event: CatalogEvent }) {
         registration?: { id: string };
       } | null;
       if (!response.ok) {
-        setError(userErrorMessage(payload?.error, 'Kayıt başarısız'));
+        setError(userErrorMessage(payload, 'Kayıt başarısız'));
         return;
       }
       router.push(`/kayitlarim?highlight=${payload?.registration?.id ?? ''}`);

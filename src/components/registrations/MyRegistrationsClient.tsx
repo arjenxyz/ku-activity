@@ -8,6 +8,7 @@ import { userErrorMessage } from '@/lib/i18n/error-messages';
 type Row = {
   id: string;
   eventId: string;
+  eventSlug?: string | null;
   eventTitle: string;
   location: string;
   registrationNo: string;
@@ -20,7 +21,12 @@ type Row = {
   feeLabel?: string | null;
   paymentStatus?: string | null;
   paymentNote?: string | null;
+  paymentDeadlineLabel?: string | null;
 };
+
+function eventHref(row: Row) {
+  return `/etkinlikler/${encodeURIComponent(row.eventSlug || row.eventId)}`;
+}
 
 export function MyRegistrationsClient() {
   const searchParams = useSearchParams();
@@ -30,13 +36,13 @@ export function MyRegistrationsClient() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function load() {
-    const response = await fetch('/api/registrations');
+    const response = await fetch('/api/registrations', { cache: 'no-store' });
     const payload = (await response.json().catch(() => null)) as {
       registrations?: Row[];
       error?: string;
     } | null;
     if (!response.ok) {
-      setError(userErrorMessage(payload?.error, 'Kayıtlar yüklenemedi'));
+      setError(userErrorMessage(payload, 'Kayıtlar yüklenemedi'));
       return;
     }
     setRows(payload?.registrations ?? []);
@@ -53,7 +59,7 @@ export function MyRegistrationsClient() {
       const response = await fetch(`/api/registrations/${id}`, { method: 'DELETE' });
       const payload = (await response.json().catch(() => null)) as { error?: string } | null;
       if (!response.ok) {
-        setError(userErrorMessage(payload?.error, 'İptal başarısız'));
+        setError(userErrorMessage(payload, 'İptal başarısız'));
         return;
       }
       await load();
@@ -100,6 +106,11 @@ export function MyRegistrationsClient() {
             </span>
           </div>
           <p className="mt-3 text-sm text-slate-600">{row.location}</p>
+          {row.needsPayment && row.paymentDeadlineLabel ? (
+            <p className="mt-2 rounded-xl bg-sun-100 px-3 py-2 text-xs font-medium text-ink">
+              Ödemeni {row.paymentDeadlineLabel} saatine kadar yapmazsan kaydın otomatik iptal edilir.
+            </p>
+          ) : null}
           {row.needsPayment && row.paymentStatus === 'rejected' && row.paymentNote ? (
             <p className="mt-2 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">
               Red nedeni: {row.paymentNote}
@@ -108,7 +119,7 @@ export function MyRegistrationsClient() {
           <div className="mt-4 flex flex-wrap gap-2">
             {row.needsPayment ? (
               <Link
-                href={`/etkinlikler/${row.eventId}`}
+                href={eventHref(row)}
                 className={`inline-flex items-center gap-1.5 rounded-2xl px-3 py-2 text-sm font-medium text-white ${
                   row.paymentStatus === 'claimed'
                     ? 'bg-amber-500'
@@ -126,14 +137,14 @@ export function MyRegistrationsClient() {
             ) : null}
             {row.canShowQr ? (
               <Link
-                href={`/etkinlikler/${row.eventId}`}
+                href={eventHref(row)}
                 className="rounded-2xl bg-[#221C46] px-3 py-2 text-sm font-medium text-white"
               >
                 Geçiş kartı
               </Link>
             ) : null}
             <Link
-              href={`/etkinlikler/${row.eventId}`}
+              href={eventHref(row)}
               className="rounded-[1.75rem] border border-grape-100/70 bg-white px-3 py-2 text-sm font-medium text-ink"
             >
               Etkinlik

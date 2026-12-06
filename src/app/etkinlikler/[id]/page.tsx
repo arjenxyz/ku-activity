@@ -2,12 +2,15 @@ import { notFound } from 'next/navigation';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { StudentEventDetail } from '@/components/events/StudentEventDetail';
 import { getSiteSession } from '@/lib/auth/get-site-session';
-import { getCatalogEvent, isRegistrationOpen } from '@/lib/events/catalog-store';
+import { getDb } from '@/lib/data/db';
+import { isLegacyDemo } from '@/lib/data/errors';
+import { getEventByIdOrSlug } from '@/lib/data/events-read';
 import {
-  listRegistrationsForEvent,
-  listRegistrationsForOwner,
-} from '@/lib/demo/registrations-store';
-import { getDemoProfile } from '@/lib/demo/profiles-store';
+  getStudentProfile,
+  isPublicEventStatus,
+  isRegistrationOpenFor,
+  listMyRegistrations,
+} from '@/lib/data/registrations';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -15,32 +18,34 @@ export const dynamic = 'force-dynamic';
 
 export default async function EventDetailPage({ params }: Props) {
   const { id } = await params;
-  const event = getCatalogEvent(id);
-  if (!event) notFound();
+  const db = await getDb();
+  const event = await getEventByIdOrSlug(db, decodeURIComponent(id));
+  if (!event || !isPublicEventStatus(event)) notFound();
 
   const session = await getSiteSession();
-  const taken = listRegistrationsForEvent(event.id).length;
-  const seatsLeft = Math.max(0, event.capacity - taken);
-  const registrationOpen = isRegistrationOpen(event);
-  const mine =
-    session?.role === 'student'
-      ? listRegistrationsForOwner(session.userId).find(
-          (row) => row.eventId === event.id && row.status !== 'cancelled'
-        )
-      : null;
-  const studentNo =
-    session?.role === 'student' ? getDemoProfile('student')?.studentNo ?? null : null;
+  const isStudent = session?.role === 'student';
+  const realStudent = isStudent && !isLegacyDemo(session);
+
+  const [mine, profile] = realStudent
+    ? await Promise.all([
+        listMyRegistrations(db, session.userId).then(
+          (rows) => rows.find((row) => row.eventId === event.id && row.status !== 'cancelled') ?? null
+        ),
+        getStudentProfile(db, session.userId),
+      ])
+    : [null, null];
 
   return (
     <div className="min-h-[100dvh] bz-canvas px-4 pb-12 pt-[calc(var(--home-chrome-h,4.5rem)+2rem)] text-ink sm:px-8">
       <HomeHeader />
       <StudentEventDetail
         event={event}
-        seatsLeft={seatsLeft}
-        registrationOpen={registrationOpen}
-        mine={mine ?? null}
-        isStudent={session?.role === 'student'}
-        studentNo={studentNo}
+        seatsLeft={event.seatsLeft}
+        registrationOpen={isRegistrationOpenFor(event)}
+        mine={mine}
+        ownerName={profile?.fullName || session?.name || 'Katılımcı'}
+        isStudent={isStudent}
+        studentNo={profile?.studentNo ?? null}
       />
     </div>
   );

@@ -5,8 +5,14 @@ import { EventCard } from '@/components/events/EventCard';
 import type { CatalogEvent } from '@/lib/events/catalog';
 
 type DiscoverEvent = CatalogEvent & {
+  slug?: string;
   registeredCount?: number;
 };
+
+const PUBLIC_STATUSES = new Set(['published', 'registration_open', 'registration_closed', 'completed']);
+
+/** Refresh interval: seat counts change slowly; each refresh costs two Supabase reads (free tier). */
+const REFRESH_MS = 30_000;
 
 type MineMap = Record<string, { needsPayment: boolean }>;
 
@@ -30,7 +36,8 @@ export function EventsDiscover({
         events?: DiscoverEvent[];
       } | null;
       if (eventsRes.ok && eventsPayload?.events) {
-        setEvents(eventsPayload.events);
+        // Admins also receive drafts from /api/events; this page lists public events only.
+        setEvents(eventsPayload.events.filter((event) => PUBLIC_STATUSES.has(event.status)));
       }
 
       if (regsRes?.ok) {
@@ -54,8 +61,9 @@ export function EventsDiscover({
   }, []);
 
   useEffect(() => {
-    void refresh();
-    const interval = window.setInterval(() => void refresh(), 4000);
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh();
+    }, REFRESH_MS);
     const onFocus = () => void refresh();
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refresh();

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import {
   FiArrowLeft,
   FiCalendar,
@@ -11,8 +12,7 @@ import { EventPlanningSections } from '@/components/events/EventPlanningSections
 import { JoinApplyButton } from '@/components/events/JoinApplyButton';
 import { RegisteredEventExtras } from '@/components/events/RegisteredEventExtras';
 import type { CatalogEvent } from '@/lib/events/catalog';
-import type { DemoRegistration } from '@/lib/demo/registrations-store';
-import { presentRegistration } from '@/lib/registrations/present';
+import type { PresentedRegistration } from '@/lib/registrations/present';
 
 const THEMES: Record<string, { band: string; glow: string; mark: string }> = {
   'abana-2027': {
@@ -38,12 +38,16 @@ function themeFor(id: string) {
 }
 
 type Props = {
-  event: CatalogEvent;
+  event: CatalogEvent & { slug?: string };
   seatsLeft: number;
   registrationOpen: boolean;
-  mine: DemoRegistration | null;
+  mine: PresentedRegistration | null;
+  /** Name printed on the pass (from the student's profile). */
+  ownerName?: string;
   isStudent: boolean;
   studentNo?: string | null;
+  /** Shown instead of the join button when the event is full (WAIT-01 adds the waitlist here). */
+  onFullAction?: ReactNode;
 };
 
 export function StudentEventDetail({
@@ -51,14 +55,16 @@ export function StudentEventDetail({
   seatsLeft,
   registrationOpen,
   mine,
+  ownerName = 'Katılımcı',
   isStudent,
   studentNo = null,
+  onFullAction,
 }: Props) {
-  const theme = themeFor(event.id);
+  const theme = themeFor(event.slug ?? event.id);
   const dateLabel =
     event.startsAt === event.endsAt ? event.startsAt : `${event.startsAt} – ${event.endsAt}`;
   const dayCount = event.days.length;
-  const presentedMine = mine ? presentRegistration(mine) : null;
+  const presentedMine = mine;
 
   return (
     <div className={`mx-auto w-full max-w-6xl ${mine ? '' : 'pb-16 sm:pb-20'}`}>
@@ -78,7 +84,7 @@ export function StudentEventDetail({
             <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
           </span>
           <span className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-1 text-[11px] text-slate-500 ring-1 ring-slate-200">
-            /etkinlikler/{event.id}
+            /etkinlikler/{event.slug ?? event.id}
           </span>
         </div>
         <div className="border-b border-slate-100 bg-white px-5 py-5 sm:px-6">
@@ -146,7 +152,7 @@ export function StudentEventDetail({
             eventTitle={event.title}
             location={event.location}
             dateLabel={dateLabel}
-            passengerName={mine.ownerName}
+            passengerName={ownerName}
             needsPayment={presentedMine?.needsPayment}
             feeLabel={presentedMine?.feeLabel}
             paymentIban={presentedMine?.paymentIban}
@@ -158,6 +164,11 @@ export function StudentEventDetail({
             paymentNote={presentedMine?.paymentNote}
             openClaimId={presentedMine?.openClaimId}
           >
+            {presentedMine?.paymentDeadlineLabel ? (
+              <p className="rounded-2xl border border-sun-300 bg-sun-100 px-4 py-3 text-sm font-medium text-ink">
+                Ödemeni {presentedMine.paymentDeadlineLabel} saatine kadar yapmazsan kaydın otomatik iptal edilir.
+              </p>
+            ) : null}
             <EventDetailBody event={event} />
             <div className="border-t border-slate-100 pt-4">
               <Link
@@ -184,6 +195,7 @@ export function StudentEventDetail({
             registrationOpen={registrationOpen}
             seatsLeft={seatsLeft}
             edgeVariant
+            onFullAction={onFullAction}
           />
         </div>
       ) : null}

@@ -1,7 +1,6 @@
 'use client';
 
-import { useState } from 'react';
-import { useEffect } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -17,6 +16,8 @@ type Props = {
   registrationOpen: boolean;
   seatsLeft: number;
   edgeVariant?: boolean;
+  /** Rendered under "Kontenjan doldu" when the event is full (WAIT-01 puts the waitlist button here). */
+  onFullAction?: ReactNode;
 };
 
 export function JoinApplyButton({
@@ -25,11 +26,13 @@ export function JoinApplyButton({
   registrationOpen,
   seatsLeft,
   edgeVariant = false,
+  onFullAction,
 }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const [fullNow, setFullNow] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [rulesModalOpen, setRulesModalOpen] = useState(false);
   const [rulesAccepted, setRulesAccepted] = useState(false);
@@ -73,10 +76,16 @@ export function JoinApplyButton({
       });
       const payload = (await response.json().catch(() => null)) as {
         error?: string;
+        code?: string;
         registration?: { id: string };
       } | null;
       if (!response.ok) {
-        setError(userErrorMessage(payload?.error, 'Başvuru gönderilemedi'));
+        if (payload?.code === 'EVENT_FULL') {
+          setFullNow(true);
+          router.refresh();
+          return;
+        }
+        setError(userErrorMessage(payload, 'Başvuru gönderilemedi'));
         return;
       }
       setDone(true);
@@ -172,10 +181,19 @@ export function JoinApplyButton({
     );
   }
 
-  if (!registrationOpen || seatsLeft <= 0) {
+  if (registrationOpen && (seatsLeft <= 0 || fullNow)) {
+    return (
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+        <p className="text-sm font-semibold text-ink">Kontenjan doldu</p>
+        {onFullAction ?? null}
+      </div>
+    );
+  }
+
+  if (!registrationOpen) {
     return (
       <p className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-600">
-        Kayıt şu an kapalı veya kontenjan dolu.
+        Kayıt şu an kapalı.
       </p>
     );
   }
@@ -214,8 +232,19 @@ export function JoinApplyButton({
 
   return (
     <>
-      <div className={edgeVariant ? '' : 'space-y-3'}>
-        {!edgeVariant && error ? <p className="text-sm text-red-700">{error}</p> : null}
+      <div className={edgeVariant ? 'relative' : 'space-y-3'}>
+        {error ? (
+          <p
+            role="alert"
+            className={
+              edgeVariant
+                ? 'absolute right-full top-1/2 mr-2 w-56 -translate-y-1/2 rounded-xl bg-white px-3 py-2 text-xs text-red-700 shadow-lg ring-1 ring-red-200'
+                : 'text-sm text-red-700'
+            }
+          >
+            {error}
+          </p>
+        ) : null}
         {!edgeVariant && hasFee ? (
           <p className="text-sm text-slate-600">
             Katılım ücreti {formatFeeTry(fee)}. Başvurudan sonra ödeme adımlarını Etkinliklerim’de

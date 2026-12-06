@@ -1,62 +1,75 @@
 /**
- * Registration isolation tests (in-memory store).
- * Ownership: REG-01 owns this file when it moves registrations to Supabase; it
- * may adapt these tests but must keep equivalent coverage.
+ * Registration isolation tests (REG-01: Supabase).
+ * Coverage kept from the in-memory version: list scoping, no cross-student read / token / cancel,
+ * and no token material in responses. RLS is simulated by the fake Db (owner-only rows); the routes
+ * also check ownership themselves, which `asAdmin: true` for a non-admin viewer exercises.
  */
-import { describe, expect, it } from 'vitest';
-import { jsonRequest, mockSession, routeParams, SESSIONS } from '../helpers';
-import { GET as listGET, POST as createPOST } from '@/app/api/registrations/route';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createClient } from '@/utils/supabase/server';
+import { encryptCheckinToken } from '@/lib/checkin-token';
+import { jsonRequest, makeSession, mockSession, routeParams, SESSIONS } from '../helpers';
+import { GET as listGET } from '@/app/api/registrations/route';
 import { DELETE as regDELETE, GET as regGET } from '@/app/api/registrations/[id]/route';
 import { GET as tokenGET } from '@/app/api/registrations/[id]/token/route';
+import { STUDENT_A, STUDENT_B, record, registrationsDb } from './fake-db';
 
-const SEEDED_ID = 'demo-reg-abana-ayse'; // owned by SESSIONS.student
+const A = makeSession('student', STUDENT_A, 'Ayşe');
+const B = makeSession('student', STUDENT_B, 'Mehmet');
+const MINE = record({ checkin_token_encrypted: encryptCheckinToken('tok-a') } as never);
+const THEIRS = record({
+  id: '11111111-0000-4000-8000-0000000000bb',
+  profile_id: STUDENT_B,
+  registration_no: 'ABN-2027-000002',
+  checkin_token_encrypted: encryptCheckinToken('tok-b'),
+} as never);
 
-async function registerOtherStudent() {
-  mockSession(SESSIONS.otherStudent);
-  const res = await createPOST(
-    jsonRequest('/api/registrations', 'POST', { eventId: 'abana-2027', dayIds: ['abana-d1'] })
-  );
-  expect(res.status).toBe(201);
-  return (await res.json()).registration as { id: string; registrationNo: string };
+function as(viewer: string, leakyRls = false) {
+  const fake = registrationsDb({ viewer, asAdmin: leakyRls, rows: [MINE, THEIRS] });
+  vi.mocked(createClient).mockImplementation((async () => fake.db) as unknown as typeof createClient);
+  return fake;
 }
+
+afterEach(() => vi.mocked(createClient).mockReset());
 
 describe('registrations: students only see their own', () => {
   it('list endpoints are scoped to the caller', async () => {
-    const other = await registerOtherStudent();
-
-    mockSession(SESSIONS.student);
+    as(STUDENT_A);
+    mockSession(A);
     const mine = (await (await listGET()).json()).registrations as Array<{ id: string }>;
-    expect(mine.map((r) => r.id)).toContain(SEEDED_ID);
-    expect(mine.map((r) => r.id)).not.toContain(other.id);
+    expect(mine.map((r) => r.id)).toEqual([MINE.id]);
 
-    mockSession(SESSIONS.otherStudent);
+    as(STUDENT_B, true); // even if RLS returned everything, the profile_id filter applies
+    mockSession(B);
     const theirs = (await (await listGET()).json()).registrations as Array<{ id: string }>;
-    expect(theirs.map((r) => r.id)).toEqual([other.id]);
+    expect(theirs.map((r) => r.id)).toEqual([THEIRS.id]);
   });
 
   it('a student cannot read, fetch the QR token of, or cancel another student’s registration', async () => {
-    const other = await registerOtherStudent();
-
-    mockSession(SESSIONS.student);
-    expect((await regGET(jsonRequest(`/api/registrations/${other.id}`), routeParams({ id: other.id }))).status).toBe(404);
-    expect(
-      (await tokenGET(jsonRequest(`/api/registrations/${other.id}/token`), routeParams({ id: other.id }))).status
-    ).toBe(404);
-    const del = await regDELETE(jsonRequest(`/api/registrations/${other.id}`, 'DELETE'), routeParams({ id: other.id }));
-    expect(del.status).toBeGreaterThanOrEqual(400);
-
-    mockSession(SESSIONS.otherStudent);
-    const still = await regGET(jsonRequest(`/api/registrations/${other.id}`), routeParams({ id: other.id }));
-    expect(still.status).toBe(200);
-    expect((await still.json()).registration.status).not.toBe('cancelled');
-
-    expect((await regGET(jsonRequest(`/api/registrations/${SEEDED_ID}`), routeParams({ id: SEEDED_ID }))).status).toBe(404);
+    for (const leaky of [false, true]) {
+      const fake = as(STUDENT_A, leaky);
+      mockSession(A);
+      const id = THEIRS.id;
+      expect((await regGET(jsonRequest(`/api/registrations/${id}`), routeParams({ id }))).status).toBe(404);
+      expect((await tokenGET(jsonRequest(`/api/registrations/${id}/token`), routeParams({ id }))).status).toBe(404);
+      const del = await regDELETE(jsonRequest(`/api/registrations/${id}`, 'DELETE'), routeParams({ id }));
+      expect(del.status).toBe(404);
+      expect(fake.rpc).not.toHaveBeenCalled();
+    }
   });
 
   it('registration responses never expose token material', async () => {
+    as(STUDENT_A);
+    mockSession(A);
+    const one = await regGET(jsonRequest(`/api/registrations/${MINE.id}`), routeParams({ id: MINE.id }));
+    const listed = await listGET();
+    const text = JSON.stringify([await one.json(), await listed.json()]);
+    expect(text).not.toMatch(/tokenHash|tokenEncrypted|checkin_token|tok-a/);
+  });
+
+  it('legacy cookie demo sessions see nothing', async () => {
+    as(STUDENT_A, true);
     mockSession(SESSIONS.student);
-    const res = await regGET(jsonRequest(`/api/registrations/${SEEDED_ID}`), routeParams({ id: SEEDED_ID }));
-    const text = JSON.stringify(await res.json());
-    expect(text).not.toMatch(/tokenHash|tokenEncrypted/);
+    expect((await (await listGET()).json()).registrations).toEqual([]);
+    expect((await regGET(jsonRequest(`/api/registrations/${MINE.id}`), routeParams({ id: MINE.id }))).status).toBe(404);
   });
 });

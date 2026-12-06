@@ -2,6 +2,9 @@ import { Suspense } from 'react';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { MyRegistrationsClient } from '@/components/registrations/MyRegistrationsClient';
 import { getSiteSession } from '@/lib/auth/get-site-session';
+import { isLegacyDemo } from '@/lib/data/errors';
+
+export const dynamic = 'force-dynamic';
 
 export default async function MyRegistrationsPage() {
   const session = await getSiteSession();
@@ -15,9 +18,9 @@ export default async function MyRegistrationsPage() {
           {session?.name ? `${session.name} · ` : ''}
           Başvuruların, ücret ödemesi ve geçiş kartların burada.
         </p>
-        {session?.demo ? (
+        {session && isLegacyDemo(session) ? (
           <p className="mx-auto mt-4 max-w-md rounded-2xl bg-white/70 px-3 py-2 text-center text-xs font-medium text-ink">
-            Demo oturumu — kayıtlar bu sunucu belleğinde tutulur.
+            Demo oturumunda kayıt yapılamaz. Kayıt için hesabınla giriş yap.
           </p>
         ) : null}
         <div className="mt-8">

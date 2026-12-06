@@ -89,6 +89,8 @@ function rows(route: string, method: HttpMethod, expect: Expectations, extra: Ex
 
 const NON_ADMIN = { anon: 401, student: 403, otherStudent: 403, staff: 403, unassignedStaff: 403 } as const;
 const OWN_REG = { id: 'demo-reg-abana-ayse' };
+/** A well-formed registration id the stubbed database does not know. */
+const REG_UUID = '11111111-2222-4333-8444-555555555555';
 const OWN_PARTICIPANT = 'eventId=abana-2027&registrationNo=ABN-2027-000184';
 
 export const ROUTE_MATRIX: MatrixRow[] = [
@@ -175,15 +177,20 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   // --- Registrations --------------------------------------------------------
   ...rows('/api/registrations', 'GET', { anon: 401, staff: 403, unassignedStaff: 403, student: 200, otherStudent: 200, admin: 200 }),
   ...rows('/api/registrations', 'POST', { anon: 401, staff: 403, admin: 403, student: 400 }, { body: {} }),
-  ...rows('/api/registrations/[id]', 'GET', { anon: 401, staff: 403, student: 200, otherStudent: 404, admin: 200 }, { params: OWN_REG }),
-  ...rows('/api/registrations/[id]', 'DELETE', { anon: 401, staff: 403, admin: 403, otherStudent: 400 }, {
+  // REG-01: registrations live in Supabase (stubbed here: no rows). The legacy cookie demo sessions
+  // (student, admin) have no Supabase user, so they see nothing and cannot write. Ownership with real
+  // rows is covered in tests/registrations/.
+  ...rows('/api/registrations/[id]', 'GET', { anon: 401, staff: 403, student: 404, otherStudent: 404, admin: 404 }, { params: OWN_REG }),
+  ...rows('/api/registrations/[id]', 'GET', { otherStudent: 404 }, { params: { id: REG_UUID } }),
+  ...rows('/api/registrations/[id]', 'DELETE', { anon: 401, staff: 403, admin: 403, student: 403, otherStudent: 404 }, {
     params: OWN_REG,
-    note: 'otherStudent gets 400 "Kayıt bulunamadı" (store error), not 404',
+    note: 'student: legacy demo session cannot write (demoForbidden)',
   }),
-  ...rows('/api/registrations/[id]/token', 'GET', { anon: 401, staff: 403, otherStudent: 404, student: 403 }, {
+  ...rows('/api/registrations/[id]', 'DELETE', { otherStudent: 404 }, { params: { id: REG_UUID } }),
+  ...rows('/api/registrations/[id]/token', 'GET', { anon: 401, staff: 403, otherStudent: 404, student: 404, admin: 404 }, {
     params: OWN_REG,
-    note: 'student: 403 because the seeded registration fee is not paid yet',
   }),
+  ...rows('/api/registrations/[id]/token', 'GET', { otherStudent: 404 }, { params: { id: REG_UUID } }),
 
   // --- Payments (PAY-01 rules) ----------------------------------------------
   ...rows('/api/payments/claims', 'GET', { anon: 401, student: 200, staff: 403, admin: 200 }, { requires: 'PAY-01' }),
