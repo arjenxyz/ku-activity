@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { render } from 'react-email';
 import { requireRole } from '@/lib/auth/require-role';
 import { getEmailConfig } from '@/lib/email/config';
+import { toEmailLocale } from '@/lib/email/format';
 import { buildEmail, isNotificationKind, KIND_LABELS, NOTIFICATION_KINDS, SAMPLE_NAME, SAMPLE_NOW, samplePayload } from '@/lib/email/registry';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,7 @@ function escapeHtml(value: string) {
  * Admin: GET /api/admin/email-preview            → şablon listesi
  *        GET /api/admin/email-preview?kind=...   → örnek veriyle HTML
  *        &format=text                            → düz metin sürümü
+ *        &lang=en                                → İngilizce sürüm
  */
 export async function GET(request: Request) {
   const auth = await requireRole(['admin']);
@@ -28,15 +30,16 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const kind = url.searchParams.get('kind');
+  const locale = toEmailLocale(url.searchParams.get('lang'));
   const baseUrl = getEmailConfig().baseUrl;
 
   if (!kind) {
     const items = NOTIFICATION_KINDS.map((k) => {
-      const { subject } = buildEmail(k, samplePayload(k), { baseUrl, fullName: SAMPLE_NAME, preferencesUrl: null, unsubscribeUrl: null, now: SAMPLE_NOW });
-      return `<li><a href="?kind=${k}">${escapeHtml(KIND_LABELS[k])}</a><br><small>${escapeHtml(subject)}</small> · <a href="?kind=${k}&amp;format=text">düz metin</a></li>`;
+      const { subject } = buildEmail(k, samplePayload(k), { locale, baseUrl, fullName: SAMPLE_NAME, preferencesUrl: null, unsubscribeUrl: null, now: SAMPLE_NOW });
+      return `<li><a href="?kind=${k}&amp;lang=${locale}">${escapeHtml(KIND_LABELS[k])}</a><br><small>${escapeHtml(subject)}</small> · <a href="?kind=${k}&amp;lang=${locale}&amp;format=text">düz metin</a></li>`;
     }).join('');
     return new NextResponse(
-      `<!doctype html><html lang="tr"><meta charset="utf-8"><title>E-posta şablonları</title><body style="font-family:system-ui;max-width:720px;margin:40px auto;line-height:1.6"><h1>E-posta şablonları</h1><ul>${items}</ul></body></html>`,
+      `<!doctype html><html lang="tr"><meta charset="utf-8"><title>E-posta şablonları</title><body style="font-family:system-ui;max-width:720px;margin:40px auto;line-height:1.6"><h1>E-posta şablonları</h1><p><a href="?lang=tr">Türkçe</a> · <a href="?lang=en">English</a></p><ul>${items}</ul></body></html>`,
       { headers: HTML_HEADERS }
     );
   }
@@ -44,6 +47,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'NOT_FOUND' }, { status: 404 });
   }
   const built = buildEmail(kind, samplePayload(kind), {
+    locale,
     baseUrl,
     fullName: SAMPLE_NAME,
     preferencesUrl: `${baseUrl}/eposta-tercihleri`,

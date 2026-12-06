@@ -12,7 +12,8 @@ import EventChanged, { changeSummary, type EventSnapshot } from '@/emails/event-
 import EventCancelled from '@/emails/event-cancelled';
 import WaitlistSeatOpen from '@/emails/waitlist-seat-open';
 import type { CommonProps, EmailEvent } from '@/emails/types';
-import { firstName, formatMoney, formatTime, relativeDay } from './format';
+import { firstName, formatMoney, formatTime, relativeDay, type EmailLocale } from './format';
+import { capitalize } from '@/emails/event-reminder';
 import type { UnsubscribeCategory } from './links';
 
 export const NOTIFICATION_KINDS = [
@@ -76,6 +77,7 @@ function num(value: unknown): number {
 }
 
 export type RenderContext = {
+  locale: EmailLocale;
   baseUrl: string;
   fullName: string | null;
   preferencesUrl: string | null;
@@ -115,7 +117,10 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
   const payment = obj(payload.payment);
   const event = eventFrom(payload, ctx.baseUrl);
   const registrationNo = str(payload.registration_no) ?? '';
+  const locale = ctx.locale;
+  const tr = locale === 'tr';
   const common: CommonProps = {
+    locale,
     name: firstName(ctx.fullName),
     baseUrl: ctx.baseUrl,
     preferencesUrl: ctx.preferencesUrl,
@@ -130,12 +135,14 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
   switch (kind) {
     case 'registration_confirmed':
       return {
-        subject: `Yerin ayrıldı: ${event.title}`,
+        subject: tr ? `Yerin ayrıldı: ${event.title}` : `Your spot is saved: ${event.title}`,
         element: <RegistrationConfirmed {...common} event={event} registrationNo={registrationNo} qrUrl={urls.qr} />,
       };
     case 'payment_due':
       return {
-        subject: `Kaydın alındı, ödeme adımı seni bekliyor: ${event.title}`,
+        subject: tr
+          ? `Kaydın alındı, ödeme adımı seni bekliyor: ${event.title}`
+          : `You're registered, payment is the last step: ${event.title}`,
         element: (
           <PaymentDue
             {...common}
@@ -150,7 +157,7 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
       };
     case 'payment_reminder':
       return {
-        subject: `Ödemen henüz görünmüyor: ${event.title}`,
+        subject: tr ? `Ödemen henüz görünmüyor: ${event.title}` : `We can't see your payment yet: ${event.title}`,
         element: (
           <PaymentReminder
             {...common}
@@ -167,10 +174,13 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
     case 'payment_confirmed': {
       const method = payment.method === 'cash' ? 'cash' : payment.method === 'transfer' ? 'transfer' : null;
       return {
-        subject:
-          method === 'cash'
+        subject: tr
+          ? method === 'cash'
             ? `Elden ödemen teslim alındı, QR kodun hazır: ${event.title}`
-            : `Ödemen onaylandı, QR kodun hazır: ${event.title}`,
+            : `Ödemen onaylandı, QR kodun hazır: ${event.title}`
+          : method === 'cash'
+            ? `Cash payment received, your QR code is ready: ${event.title}`
+            : `Payment approved, your QR code is ready: ${event.title}`,
         element: (
           <PaymentConfirmed
             {...common}
@@ -186,7 +196,9 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
     }
     case 'payment_rejected':
       return {
-        subject: `Dekontunu onaylayamadık, yeniden yükleyebilir misin? ${event.title}`,
+        subject: tr
+          ? `Dekontunu onaylayamadık, yeniden yükleyebilir misin? ${event.title}`
+          : `We couldn't approve your receipt, can you upload it again? ${event.title}`,
         element: (
           <PaymentRejected
             {...common}
@@ -202,7 +214,7 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
       };
     case 'payment_waived':
       return {
-        subject: `Ücretin muaf tutuldu, QR kodun hazır: ${event.title}`,
+        subject: tr ? `Ücretin muaf tutuldu, QR kodun hazır: ${event.title}` : `Your fee was waived, your QR code is ready: ${event.title}`,
         element: (
           <PaymentWaived {...common} event={event} registrationNo={registrationNo} note={str(payment.note)} qrUrl={urls.qr} />
         ),
@@ -210,7 +222,9 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
     case 'registration_cancelled': {
       const refundPending = payload.refund_pending === true;
       return {
-        subject: `Kaydın iptal edildi${refundPending ? ', iaden başlatıldı' : ''}: ${event.title}`,
+        subject: tr
+          ? `Kaydın iptal edildi${refundPending ? ', iaden başlatıldı' : ''}: ${event.title}`
+          : `Registration cancelled${refundPending ? ', refund started' : ''}: ${event.title}`,
         element: (
           <RegistrationCancelled
             {...common}
@@ -226,7 +240,9 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
     }
     case 'refund_completed':
       return {
-        subject: `${formatMoney(num(payment.amount_paid))} iaden yapıldı: ${event.title}`,
+        subject: tr
+          ? `${formatMoney(num(payment.amount_paid), locale)} iaden yapıldı: ${event.title}`
+          : `Your ${formatMoney(num(payment.amount_paid), locale)} refund has been sent: ${event.title}`,
         element: (
           <RefundCompleted
             {...common}
@@ -242,12 +258,16 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
       const soon = kind === 'event_reminder_2h';
       const paymentStatus = str(payload.payment_status);
       const paymentPending = paymentStatus !== null && !['paid', 'waived'].includes(paymentStatus);
-      const time = formatTime(event.startsAt);
-      const day = relativeDay(event.startsAt, ctx.now);
+      const time = formatTime(event.startsAt, locale);
+      const day = relativeDay(event.startsAt, ctx.now, locale);
       return {
-        subject: soon
-          ? `Birazdan başlıyor, saat ${time}: ${event.title}`
-          : `${day.charAt(0).toLocaleUpperCase('tr-TR')}${day.slice(1)}, saat ${time}: ${event.title}`,
+        subject: tr
+          ? soon
+            ? `Birazdan başlıyor, saat ${time}: ${event.title}`
+            : `${capitalize(day, 'tr')}, saat ${time}: ${event.title}`
+          : soon
+            ? `Starting soon, at ${time}: ${event.title}`
+            : `${capitalize(day, 'en')} at ${time}: ${event.title}`,
         element: (
           <EventReminder
             {...common}
@@ -267,13 +287,13 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
       const before = snapshot(payload.old);
       const after = snapshot(payload.new);
       return {
-        subject: `${event.title}: ${changeSummary(before, after)}`,
+        subject: `${event.title}: ${changeSummary(before, after, locale)}`,
         element: <EventChanged {...common} event={event} registrationNo={registrationNo} before={before} after={after} />,
       };
     }
     case 'event_cancelled':
       return {
-        subject: `İptal: ${event.title}`,
+        subject: tr ? `İptal: ${event.title}` : `Cancelled: ${event.title}`,
         element: (
           <EventCancelled
             {...common}
@@ -286,7 +306,7 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
       };
     case 'waitlist_seat_open':
       return {
-        subject: `Bir yer açıldı: ${event.title}`,
+        subject: tr ? `Bir yer açıldı: ${event.title}` : `A spot opened up: ${event.title}`,
         element: (
           <WaitlistSeatOpen
             {...common}

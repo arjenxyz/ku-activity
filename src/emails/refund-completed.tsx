@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Callout, Details, Greeting, Layout, P, SignOff, Title } from './components/ui';
+import { Callout, DETAIL_LABELS, Details, Greeting, Layout, P, SignOff, Title } from './components/ui';
 import { formatMoney } from '@/lib/email/format';
 import { PREVIEW_COMMON, PREVIEW_EVENT, type CommonProps, type EmailEvent } from './types';
 
@@ -11,32 +11,46 @@ export type RefundCompletedProps = CommonProps & {
 };
 
 export default function RefundCompleted(props: RefundCompletedProps) {
-  const { event } = props;
+  const { event, locale } = props;
+  const amount = formatMoney(props.amount, locale);
+  const c =
+    locale === 'tr'
+      ? {
+          preview: `${amount} iaden yapıldı.`,
+          eyebrow: 'İade tamamlandı',
+          reason: `Bu e-postayı ${event.title} ödemenin iadesi tamamlandığı için aldın.`,
+          title: 'İaden yapıldı',
+          intro: <><strong>{event.title}</strong> için ödediğin tutarın iadesini tamamladık. Bankana bağlı olarak hesabına geçmesi birkaç iş günü sürebilir.</>,
+          amountLabel: 'İade tutarı',
+          noteTitle: 'Ekibimizin notu',
+          outro: 'Birkaç iş günü içinde hesabında göremezsen bu e-postayı yanıtla, birlikte kontrol edelim.',
+        }
+      : {
+          preview: `Your ${amount} refund has been sent.`,
+          eyebrow: 'Refund completed',
+          reason: `You received this e-mail because the refund for ${event.title} is complete.`,
+          title: 'Your refund is on its way',
+          intro: <>We’ve completed the refund for <strong>{event.title}</strong>. Depending on your bank, it may take a few business days to reach your account.</>,
+          amountLabel: 'Refund amount',
+          noteTitle: 'Note from our team',
+          outro: "If you don't see it within a few business days, reply to this e-mail and we'll check it together.",
+        };
   return (
-    <Layout
-      preview={`${formatMoney(props.amount)} iaden yapıldı.`}
-      eyebrow="İade tamamlandı"
-      tone="mint"
-      baseUrl={props.baseUrl}
-      preferencesUrl={props.preferencesUrl}
-      reason={`Bu e-postayı ${event.title} ödemenin iadesi tamamlandığı için aldın.`}
-    >
-      <Title>İaden yapıldı</Title>
-      <Greeting name={props.name} />
-      <P>
-        <strong>{event.title}</strong> için ödediğin tutarın iadesini tamamladık. Bankana bağlı olarak hesabına geçmesi birkaç iş günü sürebilir.
-      </P>
+    <Layout locale={locale} preview={c.preview} eyebrow={c.eyebrow} tone="mint" baseUrl={props.baseUrl} preferencesUrl={props.preferencesUrl} reason={c.reason}>
+      <Title>{c.title}</Title>
+      <Greeting name={props.name} locale={locale} />
+      <P>{c.intro}</P>
       <Details
         tone="mint"
         rows={[
-          { label: 'İade tutarı', value: formatMoney(props.amount), strong: true },
-          { label: 'Etkinlik', value: event.title },
-          { label: 'Kayıt no', value: props.registrationNo, mono: true },
+          { label: c.amountLabel, value: amount, strong: true },
+          { label: DETAIL_LABELS[locale].event, value: event.title },
+          { label: DETAIL_LABELS[locale].registrationNo, value: props.registrationNo, mono: true },
         ]}
       />
-      {props.note ? <Callout tone="grape" title="Ekibimizin notu">{props.note}</Callout> : null}
-      <P muted>Birkaç iş günü içinde hesabında göremezsen bu e-postayı yanıtla, birlikte kontrol edelim.</P>
-      <SignOff />
+      {props.note ? <Callout tone="grape" title={c.noteTitle}>{props.note}</Callout> : null}
+      <P muted>{c.outro}</P>
+      <SignOff locale={locale} />
     </Layout>
   );
 }

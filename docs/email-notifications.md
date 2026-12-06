@@ -21,8 +21,19 @@ Her e-posta ya bir işlemin sonucunu bildirir ya da kişinin yapması gereken bi
 | `event_cancelled` | Gelecekteki etkinlik arşivlendi veya silindi | | Hayır |
 | `waitlist_seat_open` | Bekleme listesinde yer açıldı (şablon hazır, bekleme listesi henüz yok) | | Hayır |
 
-Ek olarak Supabase Auth e-postalarının Türkçe şablonları `supabase/templates/` altında:
+Ek olarak Supabase Auth e-postalarının şablonları `supabase/templates/` altında:
 `confirm_signup`, `reset_password`, `magic_link`, `email_change`.
+
+### Dil (Türkçe / İngilizce)
+
+Her e-postanın Türkçe ve İngilizce sürümü var. Kişinin dili `notification_preferences.email_locale` sütununda (`tr` varsayılan):
+
+- Sitede dil seçiciden İngilizce (veya Türkçe dışında herhangi bir dil) seçen, oturum açmış kullanıcının e-posta dili otomatik olarak `en` olur; Türkçeye dönünce `tr`.
+- `/eposta-tercihleri` sayfasında "E-posta dili" seçimiyle elle değiştirilebilir. Sayfa da kişinin diline göre Türkçe veya İngilizce açılır.
+- Tarih, saat ve para biçimleri dile göre değişir (`17 Nisan 2027 Cumartesi · 09.30` / `Saturday, 17 April 2027 · 09:30`). Saat dilimi her zaman İstanbul.
+- Etkinlik adı, yeri ve admin notları (ör. dekont red nedeni) girildiği dilde kalır.
+- Supabase Auth e-postalarında her dosya iki dili de içerir; Supabase kullanıcı metadata'sında `locale: "en"` görürse İngilizce, yoksa Türkçe gönderir
+  (`{{ if and .Data .Data.locale (eq .Data.locale "en") }}…{{ else }}…{{ end }}`). SEC-02 kayıt formu signup sırasında bu alanı sitenin diline göre doldurmalı.
 
 ### Gereksiz e-postayı önleyen kurallar
 
@@ -69,7 +80,7 @@ Dosyalar:
 
 ## Önizleme
 
-- Admin olarak `/api/admin/email-preview` → tüm şablonların listesi, `?kind=payment_due` HTML, `&format=text` düz metin.
+- Admin olarak `/api/admin/email-preview` → tüm şablonların listesi, `?kind=payment_due` HTML, `&format=text` düz metin, `&lang=en` İngilizce.
 - `npm run email:export` → `.email-preview/` altına her şablonun HTML ve metin hâli; Supabase Auth şablonlarını da
   `supabase/templates/` altına yeniden üretir.
 - `npm run email:dev` → React Email'in canlı önizleme sunucusu (`localhost:3001`).
@@ -91,11 +102,8 @@ Hiçbiri otomatik yapılmadı; sırası önemli.
    Verilen `whsec_...` değerini `RESEND_WEBHOOK_SECRET` olarak ekle.
 7. **Supabase Auth SMTP:** Authentication → SMTP Settings: host `smtp.resend.com`, port `465`, kullanıcı `resend`,
    şifre = Resend API anahtarı (ayrı bir anahtar önerilir), gönderen aynı alan adı. Sonra Authentication → Email Templates
-   altında dört şablonun içeriğini `supabase/templates/*.html` dosyalarından yapıştır. Konu satırları:
-   - Confirm signup: `Buluşuruz hesabını doğrula`
-   - Reset password: `Buluşuruz şifreni sıfırla`
-   - Magic link: `Buluşuruz giriş bağlantın`
-   - Change email: `Yeni e-posta adresini doğrula`
+   altında dört şablonun içeriğini `supabase/templates/*.html` dosyalarından, konu satırlarını da aynı adlı
+   `*.subject.txt` dosyalarından yapıştır (ikisi de dile göre Türkçe/İngilizce seçen koşulu içerir).
 
 Yeni alan adı ilk günlerde düşük hacimle ısınmalı (Resend: yeni alan adında ilk gün ~150 e-posta).
 

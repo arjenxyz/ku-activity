@@ -10,6 +10,9 @@ export const APP_TAGLINE_TR =
 /** Yasal sayfalarda ve footer'da gösterilen bağımsızlık notu */
 export const APP_DISCLAIMER =
   'Buluşuruz bağımsız, kişisel bir projedir. Herhangi bir üniversite, fakülte veya resmî kurumla bağlantısı yoktur.';
+/** İngilizce e-postalar için aynı not */
+export const APP_DISCLAIMER_EN =
+  'Buluşuruz is an independent, personal project. It is not affiliated with any university, faculty or official institution.';
 export const DEFAULT_APP_URL = '';
 export const DEFAULT_SUPPORT_EMAIL = '';
 export const DEFAULT_DEVELOPER_NAME = '';

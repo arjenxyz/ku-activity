@@ -4,7 +4,7 @@ import { APP_NAME } from '@/lib/brand';
 import { PreferencesForm } from './preferences-form';
 
 export const metadata: Metadata = {
-  title: `E-posta tercihleri · ${APP_NAME}`,
+  title: `E-posta tercihleri / Email preferences · ${APP_NAME}`,
   robots: { index: false, follow: false },
 };
 

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { render } from 'react-email';
 import { isAllowedRecipient, type EmailConfig } from './config';
 import { buildEmail, isNotificationKind, OPTIONAL_KIND_CATEGORY } from './registry';
+import { toEmailLocale } from './format';
 import { createPreferencesToken, oneClickUnsubscribeUrl, preferencesUrl } from './links';
 
 /** claim_notifications() satırı */
@@ -14,6 +15,8 @@ export type ClaimedNotification = {
   profile_id: string;
   payload: unknown;
   attempts: number;
+  /** Alıcının e-posta dili (notification_preferences.email_locale), varsayılan 'tr' */
+  locale?: string | null;
 };
 
 export interface OutboxStore {
@@ -59,6 +62,7 @@ export async function prepareEmail(row: ClaimedNotification, config: EmailConfig
   const unsubscribe = token && category ? oneClickUnsubscribeUrl(config.baseUrl, token, category) : null;
 
   const built = buildEmail(row.kind, row.payload, {
+    locale: toEmailLocale(row.locale),
     baseUrl: config.baseUrl,
     fullName: row.full_name,
     preferencesUrl: token ? preferencesUrl(config.baseUrl, token) : null,

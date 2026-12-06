@@ -1,7 +1,9 @@
 import type { EmailEvent } from './components/ui';
+import type { EmailLocale } from '@/lib/email/format';
 
 /** Her şablonun aldığı ortak bilgiler */
 export type CommonProps = {
+  locale: EmailLocale;
   /** Alıcının adı (yalnızca ilk isim); bilinmiyorsa null */
   name: string | null;
   baseUrl: string;
@@ -15,6 +17,7 @@ export type { EmailEvent };
 export const PREVIEW_BASE = 'https://bulusuruz.example';
 
 export const PREVIEW_COMMON: CommonProps = {
+  locale: 'tr',
   name: 'Ayşe',
   baseUrl: PREVIEW_BASE,
   preferencesUrl: `${PREVIEW_BASE}/eposta-tercihleri?t=ornek`,

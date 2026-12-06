@@ -160,6 +160,8 @@ select tests.throws($q$ update public.notification_preferences set suppressed_at
   'a student cannot clear their own suppression');
 select tests.throws($q$ insert into public.notification_preferences (profile_id) values ('00000000-0000-0000-0000-0000000000a2') $q$,
   '42501', 'a student cannot create preferences for someone else');
+select tests.throws($q$ update public.notification_preferences set email_locale = 'de' $q$,
+  '23514', 'only tr and en are accepted as e-mail language');
 select tests.as_user('a2');
 select tests.ok((select count(*) = 0 from public.notification_preferences), 'a student cannot read others'' preferences');
 
@@ -167,9 +169,9 @@ select tests.ok((select count(*) = 0 from public.notification_preferences), 'a s
 -- Claim and finish
 -- ===========================================================================
 set local role service_role;
-select tests.ok((select count(*) = 2 and bool_and(to_email = 's1@test.local' and full_name = 'Öğrenci Bir')
+select tests.ok((select count(*) = 2 and bool_and(to_email = 's1@test.local' and full_name = 'Öğrenci Bir' and locale = 'tr')
                    from public.claim_notifications(50)),
-  'claim returns due rows with the recipient address and name');
+  'claim returns due rows with the recipient address, name and default language (tr)');
 select tests.ok((select count(*) = 0 from public.claim_notifications(50)), 'claimed rows are not returned twice');
 select tests.ok(tests.n('payment_due', 'a2', 'sending') = 1, 'claimed rows are in sending state');
 
@@ -469,6 +471,17 @@ reset role;
 select tests.ok((select status = 'sent' from public.notification_outbox where dedupe_key = 'quiet/off'),
   'quiet hours can be turned off per person');
 select set_config('notifications.clock', '', true);
+
+-- ===========================================================================
+-- E-mail language
+-- ===========================================================================
+update public.notification_preferences set email_locale = 'en' where profile_id = tests.uid('a6');
+insert into public.notification_outbox (kind, profile_id, dedupe_key, payload)
+values ('waitlist_seat_open', tests.uid('a6'), 'lang/en', '{}');
+set local role service_role;
+select tests.ok((select locale = 'en' from public.claim_notifications(50) where dedupe_key = 'lang/en'),
+  'claim returns the recipient''s e-mail language');
+reset role;
 
 -- ===========================================================================
 -- Hygiene

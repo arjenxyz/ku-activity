@@ -13,8 +13,8 @@ import {
   Section,
   Text,
 } from 'react-email';
-import { APP_DISCLAIMER, APP_NAME } from '@/lib/brand';
-import { formatRange } from '@/lib/email/format';
+import { APP_DISCLAIMER, APP_DISCLAIMER_EN, APP_NAME } from '@/lib/brand';
+import { formatRange, type EmailLocale } from '@/lib/email/format';
 
 /**
  * Buluşuruz e-posta tasarımı: sitedeki yumuşak, sıcak görünümün e-posta karşılığı.
@@ -54,6 +54,7 @@ const toneStyles: Record<Tone, { bg: string; border: string; accent: string; bar
 };
 
 export type LayoutProps = {
+  locale: EmailLocale;
   preview: string;
   /** Tepedeki küçük etiket, ör. "Kayıt onayı" */
   eyebrow: string;
@@ -70,6 +71,7 @@ export type LayoutProps = {
 };
 
 export function Layout({
+  locale,
   preview,
   eyebrow,
   tone = 'grape',
@@ -83,12 +85,12 @@ export function Layout({
   const t = toneStyles[tone];
   const logo = baseUrl.startsWith('https://') ? `${baseUrl}/brand/app-icon.png` : null;
   return (
-    <Html lang="tr" dir="ltr">
+    <Html lang={locale} dir="ltr">
       <Head>
         <meta name="color-scheme" content="light" />
         <meta name="supported-color-schemes" content="light" />
       </Head>
-      <Body lang="tr" style={{ backgroundColor: colors.page, margin: 0, padding: '24px 0', fontFamily: fontStack, color: colors.ink }}>
+      <Body lang={locale} style={{ backgroundColor: colors.page, margin: 0, padding: '24px 0', fontFamily: fontStack, color: colors.ink }}>
         <Preview>{preview}</Preview>
         <Container style={{ maxWidth: '560px', width: '100%', margin: '0 auto', padding: '0 12px' }}>
           <Section style={{ padding: '8px 8px 16px' }}>
@@ -98,7 +100,7 @@ export function Layout({
                   src={logo}
                   width="32"
                   height="32"
-                  alt={`${APP_NAME} ana sayfası`}
+                  alt={locale === 'tr' ? `${APP_NAME} ana sayfası` : `${APP_NAME} home page`}
                   style={{ display: 'inline-block', borderRadius: '10px', verticalAlign: 'middle' }}
                 />
               ) : null}
@@ -158,19 +160,19 @@ export function Layout({
                 {unsubscribeUrl ? (
                   <>
                     <Link href={unsubscribeUrl} style={footerLink}>
-                      {unsubscribeLabel ?? 'Bu tür e-postaları kapat'}
+                      {unsubscribeLabel ?? (locale === 'tr' ? 'Bu tür e-postaları kapat' : 'Turn off these e-mails')}
                     </Link>
                     {preferencesUrl ? ' · ' : null}
                   </>
                 ) : null}
                 {preferencesUrl ? (
                   <Link href={preferencesUrl} style={footerLink}>
-                    E-posta tercihlerim
+                    {locale === 'tr' ? 'E-posta tercihlerim' : 'Email preferences'}
                   </Link>
                 ) : null}
               </Text>
             ) : null}
-            <Text style={{ ...footerText, color: '#8C88A8' }}>{APP_DISCLAIMER}</Text>
+            <Text style={{ ...footerText, color: '#8C88A8' }}>{locale === 'tr' ? APP_DISCLAIMER : APP_DISCLAIMER_EN}</Text>
           </Section>
         </Container>
       </Body>
@@ -225,7 +227,8 @@ export function P({ children, muted = false }: { children: React.ReactNode; mute
   );
 }
 
-export function Greeting({ name }: { name: string | null }) {
+export function Greeting({ name, locale }: { name: string | null; locale: EmailLocale }) {
+  if (locale === 'en') return <P>{name ? `Hi ${name},` : 'Hi there,'}</P>;
   return <P>{name ? `Merhaba ${name},` : 'Merhaba,'}</P>;
 }
 
@@ -368,12 +371,12 @@ export function Divider() {
   return <Hr style={{ border: 'none', borderTop: `1px solid ${colors.grape100}`, margin: '20px 0' }} />;
 }
 
-export function SignOff() {
+export function SignOff({ locale }: { locale: EmailLocale }) {
   return (
     <P muted>
-      Görüşmek üzere,
+      {locale === 'tr' ? 'Görüşmek üzere,' : 'See you soon,'}
       <br />
-      {APP_NAME} ekibi
+      {locale === 'tr' ? `${APP_NAME} ekibi` : `The ${APP_NAME} team`}
     </P>
   );
 }
@@ -387,12 +390,19 @@ export type EmailEvent = {
 };
 
 /** Etkinliğin temel bilgileri */
+export const DETAIL_LABELS = {
+  tr: { event: 'Etkinlik', when: 'Ne zaman', where: 'Nerede', registrationNo: 'Kayıt no' },
+  en: { event: 'Event', when: 'When', where: 'Where', registrationNo: 'Registration no.' },
+} as const;
+
 export function EventDetails({
+  locale,
   event,
   registrationNo,
   tone = 'grape',
   extra = [],
 }: {
+  locale: EmailLocale;
   event: EmailEvent;
   registrationNo?: string | null;
   tone?: Tone;
@@ -402,10 +412,10 @@ export function EventDetails({
     <Details
       tone={tone}
       rows={[
-        { label: 'Etkinlik', value: event.title, strong: true },
-        { label: 'Ne zaman', value: formatRange(event.startsAt, event.endsAt) },
-        { label: 'Nerede', value: event.location || null },
-        { label: 'Kayıt no', value: registrationNo || null, mono: true },
+        { label: DETAIL_LABELS[locale].event, value: event.title, strong: true },
+        { label: DETAIL_LABELS[locale].when, value: formatRange(event.startsAt, event.endsAt, locale) },
+        { label: DETAIL_LABELS[locale].where, value: event.location || null },
+        { label: DETAIL_LABELS[locale].registrationNo, value: registrationNo || null, mono: true },
         ...extra,
       ]}
     />

@@ -78,6 +78,14 @@ export function LocaleProvider({
       applyDocumentLocale(next);
       persistLocale(next);
       window.dispatchEvent(new CustomEvent('crewledger:locale-change', { detail: next }));
+      // E-posta dilini de eşitle (yalnızca oturum açmış gerçek kullanıcılar; diğerlerinde 401 döner ve yok sayılır).
+      // Türkçe dışındaki her dil İngilizce e-posta alır.
+      void fetch('/api/notifications/preferences', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email_locale: next === 'tr' ? 'tr' : 'en' }),
+        keepalive: true,
+      }).catch(() => undefined);
       router.refresh();
     },
     [router]

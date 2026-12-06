@@ -33,6 +33,8 @@ create table public.notification_preferences (
   event_updates_enabled boolean not null default true,
   -- 22:00–08:00 arası acil olmayan e-postaları sabaha ertele
   quiet_hours_enabled boolean not null default true,
+  -- E-posta dili. Sitede Türkçe dışında bir dil seçen herkes İngilizce alır.
+  email_locale text not null default 'tr' check (email_locale in ('tr', 'en')),
   -- Resend webhook'u: kalıcı bounce veya spam şikâyeti. Doluysa hiçbir e-posta gitmez.
   suppressed_at timestamptz,
   suppressed_reason text,
@@ -58,12 +60,12 @@ create policy notification_preferences_update_own on public.notification_prefere
   using (profile_id = (select auth.uid()))
   with check (profile_id = (select auth.uid()));
 
--- Kullanıcı suppression alanlarını kendisi temizleyemesin: yalnızca 4 tercih sütunu yazılabilir.
+-- Kullanıcı suppression alanlarını kendisi temizleyemesin: yalnızca tercih sütunları yazılabilir.
 revoke insert, update on public.notification_preferences from authenticated, anon;
 grant select on public.notification_preferences to authenticated;
-grant insert (profile_id, reminders_enabled, reminder_2h_enabled, event_updates_enabled, quiet_hours_enabled)
+grant insert (profile_id, reminders_enabled, reminder_2h_enabled, event_updates_enabled, quiet_hours_enabled, email_locale)
   on public.notification_preferences to authenticated;
-grant update (reminders_enabled, reminder_2h_enabled, event_updates_enabled, quiet_hours_enabled)
+grant update (reminders_enabled, reminder_2h_enabled, event_updates_enabled, quiet_hours_enabled, email_locale)
   on public.notification_preferences to authenticated;
 revoke all on public.notification_preferences from anon;
 
@@ -648,7 +650,8 @@ returns table (
   full_name text,
   profile_id uuid,
   payload jsonb,
-  attempts integer
+  attempts integer,
+  locale text
 )
 language plpgsql
 security definer
@@ -809,6 +812,7 @@ begin
       profile_id := v_row.profile_id;
       payload := v_row.payload;
       attempts := v_row.attempts + 1;
+      locale := case when v_has_pref then v_pref.email_locale else 'tr' end;
       v_returned := v_returned + 1;
       return next;
     end if;

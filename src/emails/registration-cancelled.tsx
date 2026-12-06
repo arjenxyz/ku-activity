@@ -13,42 +13,50 @@ export type RegistrationCancelledProps = CommonProps & {
 };
 
 export default function RegistrationCancelled(props: RegistrationCancelledProps) {
-  const { event } = props;
+  const { event, locale } = props;
+  const amount = formatMoney(props.amountPaid, locale);
+  const c =
+    locale === 'tr'
+      ? {
+          preview: `${event.title} kaydın iptal edildi.${props.refundPending ? ' İaden başlatıldı.' : ''}`,
+          eyebrow: 'Kayıt iptali',
+          reason: `Bu e-postayı ${event.title} kaydında bir değişiklik olduğu için aldın.`,
+          title: 'Kaydın iptal edildi',
+          intro: props.byAdmin
+            ? <><strong>{event.title}</strong> kaydın etkinlik ekibi tarafından iptal edildi. Giriş QR kodun artık geçerli değil.</>
+            : <><strong>{event.title}</strong> kaydını iptal ettin. Giriş QR kodun artık geçerli değil.</>,
+          refundTitle: 'İaden başlatıldı',
+          refund: `Ödediğin ${amount} iade edilecek. İade yapıldığında sana ayrıca e-posta göndereceğiz. İade için ekibimiz seninle iletişime geçebilir.`,
+          outro: props.byAdmin
+            ? 'Bunun bir hata olduğunu düşünüyorsan bu e-postayı yanıtlaman yeterli, hemen bakarız.'
+            : 'Fikrin değişirse, kontenjan oldukça yeniden kayıt olabilirsin.',
+          button: 'Diğer etkinliklere göz at',
+        }
+      : {
+          preview: `Your registration for ${event.title} has been cancelled.${props.refundPending ? ' Your refund has started.' : ''}`,
+          eyebrow: 'Registration cancelled',
+          reason: `You received this e-mail because your registration for ${event.title} changed.`,
+          title: 'Your registration was cancelled',
+          intro: props.byAdmin
+            ? <>Your registration for <strong>{event.title}</strong> was cancelled by the event team. Your entry QR code is no longer valid.</>
+            : <>You cancelled your registration for <strong>{event.title}</strong>. Your entry QR code is no longer valid.</>,
+          refundTitle: 'Your refund has started',
+          refund: `The ${amount} you paid will be refunded. We'll e-mail you again once it's done. Our team may contact you for the refund details.`,
+          outro: props.byAdmin
+            ? "If you think this is a mistake, just reply to this e-mail and we'll look into it right away."
+            : 'If you change your mind, you can register again while spots are available.',
+          button: 'Browse other events',
+        };
   return (
-    <Layout
-      preview={`${event.title} kaydın iptal edildi.${props.refundPending ? ' İaden başlatıldı.' : ''}`}
-      eyebrow="Kayıt iptali"
-      tone="blush"
-      baseUrl={props.baseUrl}
-      preferencesUrl={props.preferencesUrl}
-      reason={`Bu e-postayı ${event.title} kaydında bir değişiklik olduğu için aldın.`}
-    >
-      <Title>Kaydın iptal edildi</Title>
-      <Greeting name={props.name} />
-      <P>
-        {props.byAdmin ? (
-          <>
-            <strong>{event.title}</strong> kaydın etkinlik ekibi tarafından iptal edildi. Giriş QR kodun artık geçerli değil.
-          </>
-        ) : (
-          <>
-            <strong>{event.title}</strong> kaydını iptal ettin. Giriş QR kodun artık geçerli değil.
-          </>
-        )}
-      </P>
-      <EventDetails event={event} registrationNo={props.registrationNo} tone="blush" />
-      {props.refundPending ? (
-        <Callout tone="grape" title="İaden başlatıldı">
-          Ödediğin {formatMoney(props.amountPaid)} iade edilecek. İade yapıldığında sana ayrıca e-posta göndereceğiz. İade için ekibimiz seninle iletişime geçebilir.
-        </Callout>
-      ) : null}
-      <P muted>
-        {props.byAdmin
-          ? 'Bunun bir hata olduğunu düşünüyorsan bu e-postayı yanıtlaman yeterli, hemen bakarız.'
-          : 'Fikrin değişirse, kontenjan oldukça yeniden kayıt olabilirsin.'}
-      </P>
-      <Button href={props.eventsUrl} variant="soft">Diğer etkinliklere göz at</Button>
-      <SignOff />
+    <Layout locale={locale} preview={c.preview} eyebrow={c.eyebrow} tone="blush" baseUrl={props.baseUrl} preferencesUrl={props.preferencesUrl} reason={c.reason}>
+      <Title>{c.title}</Title>
+      <Greeting name={props.name} locale={locale} />
+      <P>{c.intro}</P>
+      <EventDetails locale={locale} event={event} registrationNo={props.registrationNo} tone="blush" />
+      {props.refundPending ? <Callout tone="grape" title={c.refundTitle}>{c.refund}</Callout> : null}
+      <P muted>{c.outro}</P>
+      <Button href={props.eventsUrl} variant="soft">{c.button}</Button>
+      <SignOff locale={locale} />
     </Layout>
   );
 }

@@ -1,0 +1,1 @@
+{{ if and .Data .Data.locale (eq .Data.locale "en") }}Confirm your new e-mail address{{ else }}Yeni e-posta adresini doğrula{{ end }}

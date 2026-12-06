@@ -224,4 +224,5 @@ Rules worth knowing: every row has a unique `dedupe_key`, so a trigger or cron f
 e-mail. A student cancelling their own unpaid registration gets no e-mail. Receipt uploads send nothing (the
 student just saw the result). Event time/place edits within 15 minutes are merged into one e-mail and dropped
 if reverted. `archived` before the start and deleting a future event both count as a cancellation.
-Rollback: `rollback/011_down.sql`. Tests: `tests/011_notifications.sql`.
+`notification_preferences.email_locale` (`tr` | `en`, default `tr`) picks the e-mail language; `claim_notifications`
+returns it as `locale`. Rollback: `rollback/011_down.sql`. Tests: `tests/011_notifications.sql`.

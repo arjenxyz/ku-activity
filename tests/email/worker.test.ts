@@ -76,6 +76,17 @@ describe('prepareEmail', () => {
     expect(changed.idempotencyKey).not.toBe(a.idempotencyKey);
   });
 
+  it("renders in the recipient's language and falls back to Turkish", async () => {
+    const en = await prepareEmail(row('payment_confirmed', { locale: 'en' }), config, SAMPLE_NOW);
+    expect(en.subject).toMatch(/^Cash payment received/);
+    expect(en.html).toContain('lang="en"');
+    expect(en.html).toContain('Email preferences');
+    const fallback = await prepareEmail(row('payment_confirmed', { locale: 'de' }), config, SAMPLE_NOW);
+    expect(fallback.subject).toMatch(/^Elden ödemen/);
+    const missing = await prepareEmail(row('payment_confirmed', { locale: null }), config, SAMPLE_NOW);
+    expect(missing.html).toContain('lang="tr"');
+  });
+
   it('works without a link secret (no preference links at all)', async () => {
     const email = await prepareEmail(row('event_reminder_24h'), { ...config, linkSecret: null }, SAMPLE_NOW);
     expect(email.headers['List-Unsubscribe']).toBeUndefined();
