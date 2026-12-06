@@ -124,22 +124,22 @@ export function JoinApplyButton({
               >
                 <section
                   data-scroll-lock-allow=""
-                  className="relative w-full max-w-md rounded-3xl bg-white p-6 text-slate-900 shadow-2xl ring-1 ring-slate-200 sm:p-8"
+                  className="relative w-full max-w-md rounded-3xl bg-white p-6 text-ink shadow-2xl ring-1 ring-slate-200 sm:p-8"
                   onClick={(event) => event.stopPropagation()}
                 >
                   <button
                     type="button"
                     aria-label="Kapat"
                     onClick={() => setAuthModalOpen(false)}
-                    className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-[#0E1548] transition hover:bg-slate-100"
+                    className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-ink transition hover:bg-slate-100"
                   >
                     <FiX className="h-5 w-5" aria-hidden />
                   </button>
                   <div className="pr-8">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2D6AF6]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E56F8]">
                       Başvuru
                     </p>
-                    <h2 id="auth-required-title" className="mt-2 text-xl font-bold text-[#0E1548]">
+                    <h2 id="auth-required-title" className="mt-2 text-xl font-bold text-ink">
                       Önce hesabına giriş yapmalısın
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -150,7 +150,7 @@ export function JoinApplyButton({
                     <Link
                       href="/login"
                       onClick={() => setAuthModalOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-xl bg-[#0E1548] px-4 text-sm font-semibold text-white shadow-md shadow-[#0E1548]/15 transition hover:bg-[#152060]"
+                      className="inline-flex h-11 items-center justify-center rounded-xl bg-[#221C46] px-4 text-sm font-semibold text-white shadow-md shadow-[#221C46]/15 transition hover:bg-[#342B66]"
                     >
                       Giriş yap
                     </Link>
@@ -182,11 +182,11 @@ export function JoinApplyButton({
   if (done) {
     return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-4">
-        <p className="text-sm font-semibold text-[#0E1548]">Başvurunuz alındı</p>
+        <p className="text-sm font-semibold text-ink">Başvurunuz alındı</p>
         {hasFee ? (
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Etkinlik ücreti {formatFeeTry(fee)}. Ödeme için{' '}
-            <Link href="/kayitlarim" className="font-semibold text-[#2D6AF6] hover:underline">
+            <Link href="/kayitlarim" className="font-semibold text-[#6E56F8] hover:underline">
               Etkinliklerim
             </Link>
             ’e gidin, bu etkinliği bulun ve <span className="font-semibold">Ücreti öde</span>{' '}
@@ -195,7 +195,7 @@ export function JoinApplyButton({
         ) : (
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Bu etkinlik ücretsiz. Kayıtlarınızı{' '}
-            <Link href="/kayitlarim" className="font-semibold text-[#2D6AF6] hover:underline">
+            <Link href="/kayitlarim" className="font-semibold text-[#6E56F8] hover:underline">
               Etkinliklerim
             </Link>
             ’den takip edebilirsiniz.
@@ -257,21 +257,21 @@ export function JoinApplyButton({
             >
               <section
                 data-scroll-lock-allow=""
-                className="relative w-full max-w-lg rounded-3xl bg-white p-6 text-slate-900 shadow-2xl ring-1 ring-slate-200 sm:p-8"
+                className="relative w-full max-w-lg rounded-3xl bg-white p-6 text-ink shadow-2xl ring-1 ring-slate-200 sm:p-8"
                 onClick={(event) => event.stopPropagation()}
               >
                 <button
                   type="button"
                   aria-label="Kapat"
                   onClick={() => setRulesModalOpen(false)}
-                  className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-[#0E1548] transition hover:bg-slate-100"
+                  className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-ink transition hover:bg-slate-100"
                 >
                   <FiX className="h-5 w-5" aria-hidden />
                 </button>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-600">
                   Başvuru öncesi bilgilendirme
                 </p>
-                <h2 id="application-rules-title" className="mt-2 pr-8 text-xl font-bold text-[#0E1548]">
+                <h2 id="application-rules-title" className="mt-2 pr-8 text-xl font-bold text-ink">
                   Etkinlik bilgilerini onayla
                 </h2>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">

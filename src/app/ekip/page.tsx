@@ -21,12 +21,25 @@ type Profile = {
   phone: string | null;
 };
 
+const PASTELS = [
+  'from-grape-200 to-grape-300',
+  'from-blush-100 to-blush-300',
+  'from-sun-100 to-sun-300',
+  'from-mint-100 to-mint-400/60',
+];
+
+function pastelIndex(name: string) {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h % PASTELS.length;
+}
+
 function Portrait({ member, className }: { member: RosterMember; className: string }) {
   if (member.image) {
     return <img src={member.image} alt="" className={`${className} object-cover`} />;
   }
   return (
-    <span className={`${className} flex items-center justify-center bg-[#0E1548] text-2xl font-semibold text-white`}>
+    <span className={`${className} flex items-center justify-center bg-gradient-to-br ${PASTELS[pastelIndex(member.name)]} font-display text-2xl font-extrabold text-ink`}>
       {memberInitials(member.name)}
     </span>
   );
@@ -156,17 +169,17 @@ export default function TeamPage() {
   }
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-gradient-to-b from-[#e7f3fb] via-[#f5fbff] to-[#e7f3fb] px-4 pt-[calc(var(--home-chrome-h,4.5rem)+1.5rem)] text-slate-900 sm:px-8">
+    <div className="flex min-h-[100dvh] flex-col bz-canvas px-4 pt-[calc(var(--home-chrome-h,4.5rem)+1.5rem)] text-ink sm:px-8">
       <HomeHeader />
       <div className="mx-auto w-full max-w-6xl flex-1 pb-12">
           <div className="px-1 py-5 sm:px-2 sm:py-8">
             <div>
               <div className="max-w-2xl">
-                <div className="inline-flex items-center gap-2 rounded-full bg-[#e8f0ff] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2D6AF6]">
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#EFEBFF] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6E56F8]">
                   <FiUsers className="h-3.5 w-3.5" aria-hidden />
                   Destek ekibi
                 </div>
-                <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#0E1548] sm:text-4xl">
+                <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
                   Ekip üyeleriyle tanış
                 </h1>
                 <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
@@ -180,7 +193,7 @@ export default function TeamPage() {
           <div className="mt-8 px-1 py-2 sm:mt-10 sm:px-2">
             <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-lg font-bold text-[#0E1548]">Sana yardımcı olmak için buradayız</h2>
+                <h2 className="text-lg font-bold text-ink">Sana yardımcı olmak için buradayız</h2>
                 <p className="mt-1 text-xs text-slate-500">Detayları görmek için bir ekip kartı seç.</p>
               </div>
               <span className="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
@@ -199,24 +212,24 @@ export default function TeamPage() {
                 type="button"
                 onClick={() => setSelected(member)}
                 aria-label={`${member.name} profilini görüntüle`}
-                className="group flex min-h-[190px] w-full flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white px-3 py-6 text-center shadow-sm shadow-slate-900/[0.03] transition hover:-translate-y-1 hover:border-[#2D6AF6]/30 hover:shadow-lg hover:shadow-blue-900/[0.08] sm:min-h-[230px] sm:px-4"
+                className="group flex min-h-[190px] w-full flex-col items-center justify-center rounded-[1.75rem] border border-grape-100/70 bg-white px-3 py-6 text-center shadow-soft transition hover:-translate-y-1 hover:shadow-card sm:min-h-[230px] sm:px-4"
               >
                 <Portrait member={member} className="h-24 w-24 rounded-full ring-0 transition group-hover:scale-105 sm:h-28 sm:w-28" />
-                <span className="mt-4 text-sm font-medium text-[#0E1548] sm:text-base">{member.name}</span>
+                <span className="mt-4 text-sm font-medium text-ink sm:text-base">{member.name}</span>
               </button>
             </li>
           ))}
         </ul>
         <Link
             href="/ekip/ilanlar"
-            className="group mt-6 flex w-full items-center justify-between gap-5 overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-r from-[#e8f0ff] via-white to-[#effcf7] px-5 py-4 text-left shadow-sm shadow-blue-900/[0.04] transition hover:border-[#2D6AF6]/40 hover:shadow-md hover:shadow-blue-900/[0.08] sm:px-6 sm:py-5"
+            className="group mt-6 flex w-full items-center justify-between gap-5 overflow-hidden rounded-[1.75rem] border border-grape-100 bg-gradient-to-r from-grape-100 via-white to-mint-100 px-5 py-4 text-left shadow-sm shadow-grape-900/[0.04] transition hover:border-[#6E56F8]/40 hover:shadow-md hover:shadow-grape-900/[0.08] sm:px-6 sm:py-5"
           >
             <span className="flex min-w-0 items-center gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#2D6AF6] shadow-sm ring-1 ring-blue-100 transition group-hover:bg-[#2D6AF6] group-hover:text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#6E56F8] shadow-sm ring-1 ring-grape-100 transition group-hover:bg-[#6E56F8] group-hover:text-white">
                 <FiPlus className="h-5 w-5" aria-hidden />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-bold text-[#0E1548] sm:text-base">
+                <span className="block text-sm font-bold text-ink sm:text-base">
                   Ekibimize katılmak ister misin?
                 </span>
                 <span className="mt-1 block truncate text-xs text-slate-500 sm:text-sm">
@@ -226,7 +239,7 @@ export default function TeamPage() {
                 </span>
               </span>
             </span>
-            <FiArrowUpRight className="h-5 w-5 shrink-0 text-[#2D6AF6] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+            <FiArrowUpRight className="h-5 w-5 shrink-0 text-[#6E56F8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
         </Link>
           </div>
       </div>
@@ -241,7 +254,7 @@ export default function TeamPage() {
               onClick={() => setSelected(null)}
             >
               <section
-                className="relative w-full max-w-sm overflow-hidden rounded-3xl bg-white text-slate-900 shadow-2xl ring-1 ring-slate-200"
+                className="relative w-full max-w-sm overflow-hidden rounded-3xl text-ink shadow-2xl ring-1 ring-slate-200"
                 data-scroll-lock-allow=""
                 onClick={(event) => event.stopPropagation()}
               >
@@ -253,14 +266,14 @@ export default function TeamPage() {
                   </div>
                   <div className="flex items-start justify-between gap-3 text-left">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2D6AF6]">Ekip profili</p>
-                      <h2 id="team-member-title" className="mt-1 text-xl font-bold text-[#0E1548]">{selected.name}</h2>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6E56F8]">Ekip profili</p>
+                      <h2 id="team-member-title" className="mt-1 text-xl font-bold text-ink">{selected.name}</h2>
                     </div>
                   <button
                     type="button"
                     aria-label="Kapat"
                     onClick={() => setSelected(null)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-[#0E1548] hover:bg-slate-50"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink hover:bg-slate-50"
                   >
                     <FiX className="h-5 w-5" aria-hidden />
                   </button>
@@ -268,8 +281,8 @@ export default function TeamPage() {
                 </div>
                 <div className="px-6 pb-8 pt-6 text-center">
                   <p className="text-left text-xs text-slate-400">{selected.handle}</p>
-                  <Portrait member={selected} className="mx-auto mt-5 h-32 w-32 rounded-[2rem] ring-4 ring-[#e8f0ff]" />
-                  {selected.role ? <p className="mt-5 inline-flex rounded-full bg-[#e8f0ff] px-3 py-1 text-xs font-semibold text-[#2D6AF6]">{selected.role}</p> : null}
+                  <Portrait member={selected} className="mx-auto mt-5 h-32 w-32 rounded-[2rem] ring-4 ring-[#EFEBFF]" />
+                  {selected.role ? <p className="mt-5 inline-flex rounded-full bg-[#EFEBFF] px-3 py-1 text-xs font-semibold text-[#6E56F8]">{selected.role}</p> : null}
                   <p className="mt-4 text-sm leading-relaxed text-slate-600">{selected.about}</p>
                 </div>
               </section>
@@ -287,7 +300,7 @@ export default function TeamPage() {
               onClick={() => setApplyOpen(false)}
             >
               <section
-                className="w-full max-w-sm overflow-hidden rounded-3xl bg-white text-slate-900 shadow-2xl ring-1 ring-slate-200"
+                className="w-full max-w-sm overflow-hidden rounded-3xl text-ink shadow-2xl ring-1 ring-slate-200"
                 data-scroll-lock-allow=""
                 onClick={(event) => event.stopPropagation()}
               >
@@ -299,14 +312,14 @@ export default function TeamPage() {
                   </div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2D6AF6]">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6E56F8]">
                         {selectedOpening ? 'Ekip başvurusu' : 'Açık ekip ilanları'}
                       </p>
-                      <h2 id="team-apply-title" className="mt-1 text-lg font-bold text-[#0E1548]">
+                      <h2 id="team-apply-title" className="mt-1 text-lg font-bold text-ink">
                         {selectedOpening ? selectedOpening.title : 'Sana uygun ilanı seç'}
                       </h2>
                     </div>
-                    <button type="button" aria-label="Kapat" onClick={() => setApplyOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full text-[#0E1548] hover:bg-white">
+                    <button type="button" aria-label="Kapat" onClick={() => setApplyOpen(false)} className="flex h-8 w-8 items-center justify-center rounded-full text-ink hover:bg-white">
                       <FiX className="h-5 w-5" aria-hidden />
                     </button>
                   </div>
@@ -315,13 +328,13 @@ export default function TeamPage() {
                   {selectedOpening ? (
                     <>
                       {selectedOpening.description ? <p className="text-sm leading-relaxed text-slate-600">{selectedOpening.description}</p> : null}
-                      <div className="mt-5 rounded-2xl border border-blue-100 bg-[#f5f9ff] p-4">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-[#2D6AF6]">Bilgilerin</p>
+                      <div className="mt-5 rounded-2xl border border-grape-100 bg-[#FAF8FF] p-4">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-[#6E56F8]">Bilgilerin</p>
                         <div className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
-                          <p><span className="font-semibold text-[#0E1548]">Ad soyad:</span> {profile?.fullName ?? 'Profil bilgisi yok'}</p>
-                          <p><span className="font-semibold text-[#0E1548]">E-posta:</span> {profile?.email ?? '—'}</p>
-                          <p><span className="font-semibold text-[#0E1548]">Öğrenci no:</span> {profile?.studentNo ?? '—'}</p>
-                          <p><span className="font-semibold text-[#0E1548]">Bölüm:</span> {profile?.department ?? '—'}</p>
+                          <p><span className="font-semibold text-ink">Ad soyad:</span> {profile?.fullName ?? 'Profil bilgisi yok'}</p>
+                          <p><span className="font-semibold text-ink">E-posta:</span> {profile?.email ?? '—'}</p>
+                          <p><span className="font-semibold text-ink">Öğrenci no:</span> {profile?.studentNo ?? '—'}</p>
+                          <p><span className="font-semibold text-ink">Bölüm:</span> {profile?.department ?? '—'}</p>
                         </div>
                         <p className="mt-3 text-xs text-slate-500">Bu bilgiler hesabından otomatik alınır.</p>
                       </div>
@@ -332,10 +345,10 @@ export default function TeamPage() {
                         value={note}
                         onChange={(event) => setNote(event.target.value)}
                         placeholder="Bu ilana neden başvurduğunu, hangi deneyimlerin olduğunu ve ekibe nasıl katkı sunabileceğini anlat."
-                        className="mt-2 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-[#2D6AF6] focus:bg-white focus:ring-4 focus:ring-blue-100"
+                        className="mt-2 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none transition focus:border-[#6E56F8] focus:bg-white focus:ring-4 focus:ring-grape-100"
                       />
                       {applyError ? <p className="mt-2 text-sm text-red-700">{applyError}</p> : null}
-                      <button type="button" onClick={() => void submitApplication()} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0E1548] px-3 text-sm font-semibold text-white shadow-md shadow-[#0E1548]/15 transition hover:bg-[#152060]">
+                      <button type="button" onClick={() => void submitApplication()} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#221C46] px-3 text-sm font-semibold text-white shadow-md shadow-[#221C46]/15 transition hover:bg-[#342B66]">
                         Başvur <FiArrowUpRight className="h-4 w-4" aria-hidden />
                       </button>
                     </>
@@ -349,19 +362,19 @@ export default function TeamPage() {
                           key={item.id}
                           type="button"
                           onClick={() => setSelectedOpening(item)}
-                          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition hover:border-[#2D6AF6]/40 hover:bg-[#e8f0ff]"
+                          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition hover:border-[#6E56F8]/40 hover:bg-[#EFEBFF]"
                         >
                           <span className="min-w-0">
-                            <span className="block truncate text-sm font-semibold text-[#0E1548]">{item.title}</span>
+                            <span className="block truncate text-sm font-semibold text-ink">{item.title}</span>
                             <span className="mt-1 block truncate text-xs text-slate-500">{item.description}</span>
                           </span>
-                          <FiChevronRight className="h-5 w-5 shrink-0 text-[#2D6AF6]" aria-hidden />
+                          <FiChevronRight className="h-5 w-5 shrink-0 text-[#6E56F8]" aria-hidden />
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-blue-100 bg-[#f5f9ff] px-4 py-4">
-                      <p className="text-sm font-semibold text-[#0E1548]">Şu anda açık bir ekip ilanı yok.</p>
+                    <div className="rounded-2xl border border-grape-100 bg-[#FAF8FF] px-4 py-4">
+                      <p className="text-sm font-semibold text-ink">Şu anda açık bir ekip ilanı yok.</p>
                       <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
                         Yeni ekip fırsatları yayınlandığında bu alandan başvurabilirsin.
                       </p>

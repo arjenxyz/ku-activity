@@ -40,7 +40,7 @@ export function SignupApproval() {
 
   return (
     <div className={`${cardClass} p-6`}>
-      <h2 className="text-lg font-bold text-[#0E1548]">Kayıt onayı</h2>
+      <h2 className="text-lg font-bold text-[#221C46]">Kayıt onayı</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">
         Öğrenci kimlik kartıyla gelmeden onaylama. QR kodu okut veya ekrandaki kodu gir.
       </p>
@@ -70,7 +70,7 @@ export function SignupApproval() {
             <li key={item.email} className="rounded-xl bg-slate-50 px-3 py-2">
               <span className="font-medium">{item.fullName}</span>
               <span className="text-slate-500"> · {item.studentNo}</span>
-              <span className="block text-xs text-[#0E1548]">{item.approvalCode}</span>
+              <span className="block text-xs text-[#221C46]">{item.approvalCode}</span>
             </li>
           ))}
         </ul>

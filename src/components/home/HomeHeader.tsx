@@ -9,7 +9,7 @@ import { LanguageSwitch } from '@/components/i18n/LanguageSwitch';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import type { AppRole } from '@/lib/auth/roles';
 import { homePathForRole } from '@/lib/auth/roles';
-import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
+import { APP_NAME } from '@/lib/brand';
 import { createClient } from '@/utils/supabase/client';
 
 const PUBLIC_LINKS = [
@@ -116,21 +116,16 @@ export function HomeHeader() {
     <>
       <header
         ref={headerRef}
-        className="fixed inset-x-0 top-0 z-50 bg-transparent px-3 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6 lg:px-8"
+        className="fixed inset-x-0 top-0 z-50 bg-transparent px-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 lg:px-8"
       >
         <div
-          className={`mx-auto flex max-w-6xl items-center justify-between gap-3 rounded-2xl border px-3 py-2 shadow-sm transition-all duration-300 sm:px-4 ${
-            open || scrolled
-              ? 'border-slate-200 bg-white shadow-md shadow-slate-900/[0.06]'
-              : 'border-slate-200/80 bg-white/95 backdrop-blur-lg'
+          className={`mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-full py-1.5 pl-1.5 pr-1.5 transition-all duration-300 sm:pr-2 ${
+            open || scrolled ? 'bg-white/95 shadow-soft backdrop-blur-lg' : 'bg-white/60 backdrop-blur-md'
           }`}
         >
-          <Link href="/" className="flex min-w-0 items-center gap-2.5">
-            <BrandMark size="sm" className="!h-9 !w-9" />
-            <span className="min-w-0">
-              <span className="block truncate text-sm font-bold text-[#0E1548]">{APP_NAME}</span>
-              <span className="hidden truncate text-[10px] text-slate-500 sm:block">{APP_TAGLINE}</span>
-            </span>
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-full pr-2">
+            <BrandMark size="sm" className="!h-10 !w-10 !rounded-full" />
+            <span className="truncate font-display text-lg font-extrabold tracking-tight text-ink">{APP_NAME}</span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Sayfa">
@@ -139,8 +134,8 @@ export function HomeHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={pathname?.startsWith(item.href) ? 'page' : undefined}
-                className={`rounded-xl px-3 py-2 text-sm font-medium transition hover:bg-slate-50 hover:text-[#0E1548] ${
-                  pathname?.startsWith(item.href) ? 'bg-[#e8f0ff] text-[#0E1548]' : 'text-slate-700'
+                className={`rounded-full px-3.5 py-2 text-sm font-semibold transition hover:text-grape-700 ${
+                  pathname?.startsWith(item.href) ? 'bg-grape-100 text-grape-700' : 'text-ink-soft'
                 }`}
               >
                 {item.label}
@@ -151,7 +146,7 @@ export function HomeHeader() {
               isStaffPanel ? (
                 <Link
                   href={homePathForRole(session.role)}
-                  className="ml-2 rounded-2xl bg-[#0E1548] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#152060]"
+                  className="bz-btn ml-1 !min-h-[2.5rem] !px-4 !text-sm"
                 >
                   Panele git
                 </Link>
@@ -159,7 +154,7 @@ export function HomeHeader() {
                 <button
                   type="button"
                   onClick={() => void logout()}
-                  className="ml-2 rounded-2xl bg-[#0E1548] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#152060]"
+                  className="bz-btn ml-1 !min-h-[2.5rem] !px-4 !text-sm"
                 >
                   Çıkış
                 </button>
@@ -167,7 +162,7 @@ export function HomeHeader() {
             ) : (
               <Link
                 href="/login"
-                className="ml-2 rounded-2xl bg-[#0E1548] px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-[#152060]"
+                className="bz-btn ml-1 !min-h-[2.5rem] !px-4 !text-sm"
               >
                 Giriş yap
               </Link>
@@ -176,14 +171,14 @@ export function HomeHeader() {
 
           <button
             type="button"
-            className="flex h-10 w-10 flex-col items-center justify-center rounded-xl hover:bg-slate-100 md:hidden"
+            className="flex h-10 w-10 flex-col items-center justify-center rounded-full bg-white shadow-soft md:hidden"
             aria-label={open ? 'Menüyü kapat' : 'Menüyü aç'}
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            <span className={`block h-0.5 w-5 rounded-sm bg-[#0E1548] transition ${open ? 'translate-y-1 rotate-45' : ''}`} />
-            <span className={`my-1 block h-0.5 w-5 rounded-sm bg-[#0E1548] transition ${open ? 'opacity-0' : ''}`} />
-            <span className={`block h-0.5 w-5 rounded-sm bg-[#0E1548] transition ${open ? '-translate-y-1 -rotate-45' : ''}`} />
+            <span className={`block h-0.5 w-4 rounded-sm bg-ink transition ${open ? 'translate-y-1 rotate-45' : ''}`} />
+            <span className={`my-1 block h-0.5 w-4 rounded-sm bg-ink transition ${open ? 'opacity-0' : ''}`} />
+            <span className={`block h-0.5 w-4 rounded-sm bg-ink transition ${open ? '-translate-y-1 -rotate-45' : ''}`} />
           </button>
         </div>
       </header>
@@ -196,7 +191,7 @@ export function HomeHeader() {
       >
         <button
           type="button"
-          className="absolute inset-0 bg-[#0E1548]/60 backdrop-blur-2xl"
+          className="absolute inset-0 bg-ink/40 backdrop-blur-xl"
           aria-label="Menüyü kapat"
           onClick={() => setOpen(false)}
         />
@@ -213,7 +208,7 @@ export function HomeHeader() {
         </nav>
       </div>
       <nav
-        className={`fixed right-3 z-50 w-[min(78vw,280px)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10 transition-transform duration-300 ${
+        className={`fixed right-3 z-50 w-[min(78vw,280px)] overflow-hidden rounded-[1.75rem] bg-white shadow-card transition-transform duration-300 ${
           open ? 'translate-x-0' : 'pointer-events-none translate-x-[120%]'
         }`}
         style={{ top: 'calc(var(--home-chrome-h, 4rem) + 0.5rem)' }}
@@ -236,10 +231,10 @@ export function HomeHeader() {
               <Link
                 key={`${item.href}-${item.label}`}
                 href={item.href}
-                className="flex items-center gap-3 rounded-xl px-2 py-2 text-[#0E1548] hover:bg-slate-50"
+                className="flex items-center gap-3 rounded-2xl px-2 py-2 text-ink hover:bg-grape-50"
                 onClick={() => setOpen(false)}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e8f0ff]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-grape-100 text-grape-700">
                   <Icon className="h-4 w-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span>
@@ -251,7 +246,7 @@ export function HomeHeader() {
             isStaffPanel ? (
               <Link
                 href={homePathForRole(session.role)}
-                className="mx-1 mb-1 mt-1 flex items-center justify-center rounded-2xl bg-[#0E1548] px-4 py-2.5 text-sm font-medium text-white"
+                className="bz-btn mx-1 mb-1 mt-1 !min-h-[2.75rem] !text-sm"
                 onClick={() => setOpen(false)}
               >
                 Panele git
@@ -260,7 +255,7 @@ export function HomeHeader() {
               <button
                 type="button"
                 onClick={() => void logout()}
-                className="mx-1 mb-1 mt-1 flex items-center justify-center gap-2 rounded-2xl bg-[#0E1548] px-4 py-2.5 text-sm font-medium text-white"
+                className="bz-btn mx-1 mb-1 mt-1 !min-h-[2.75rem] !text-sm"
               >
                 <FiLogOut className="h-4 w-4" aria-hidden />
                 Çıkış yap
@@ -269,7 +264,7 @@ export function HomeHeader() {
           ) : (
             <Link
               href="/login"
-              className="mx-1 mb-1 mt-1 flex items-center justify-center rounded-2xl bg-[#0E1548] px-4 py-2.5 text-sm font-medium text-white"
+              className="bz-btn mx-1 mb-1 mt-1 !min-h-[2.75rem] !text-sm"
               onClick={() => setOpen(false)}
             >
               Giriş yap

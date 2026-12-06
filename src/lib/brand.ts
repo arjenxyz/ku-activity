@@ -1,26 +1,33 @@
-export const APP_NAME = 'EVENT MANAGEMENT SYSTEM';
-export const APP_SHORT_NAME = 'EMS';
-export const APP_TAGLINE = 'Öğrenci etkinlik hizmeti';
+/**
+ * Ürün adı tek yerden yönetilir. Değiştirmek için yalnızca bu değerleri güncelle.
+ * Bu bağımsız, kişisel bir projedir; herhangi bir üniversite veya kurumla resmî bağı yoktur.
+ */
+export const APP_NAME = 'Buluşuruz';
+export const APP_SHORT_NAME = 'Buluşuruz';
+export const APP_TAGLINE = 'Topluluk etkinliklerinin tatlı hali';
 export const APP_TAGLINE_TR =
-  'Gezi, tanışma, etkinlik… Hangisi seni çekiyorsa, kaydını buradan tamamla.';
+  'Gezi, tanışma, atölye… Hangisi seni çekiyorsa, kaydını iki dokunuşta tamamla.';
+/** Yasal sayfalarda ve footer'da gösterilen bağımsızlık notu */
+export const APP_DISCLAIMER =
+  'Buluşuruz bağımsız, kişisel bir projedir. Herhangi bir üniversite, fakülte veya resmî kurumla bağlantısı yoktur.';
 export const DEFAULT_APP_URL = '';
 export const DEFAULT_SUPPORT_EMAIL = '';
 export const DEFAULT_DEVELOPER_NAME = '';
 
-/** Ana site / genel marka — mevcut CrewLedger görsel asset (geçici) */
-export const APP_ICON = '/crewledger.png';
+/** Ana site / genel marka ikonu (public/brand/ altındaki SVG'den üretilir) */
+export const APP_ICON = '/brand/app-icon.png';
 
 /** @deprecated use APP_ICON */
 export const CREWLEDGER_APP_ICON = APP_ICON;
 
 /** Student app icon (reuses existing design asset) */
-export const STUDENT_APP_ICON = '/personel-icon.png';
+export const STUDENT_APP_ICON = APP_ICON;
 
 /** @deprecated use STUDENT_APP_ICON */
 export const PERSONNEL_APP_ICON = STUDENT_APP_ICON;
 
 /** Admin / staff app icon */
-export const ADMIN_APP_ICON = '/yönetici.png';
+export const ADMIN_APP_ICON = APP_ICON;
 
 export type AppIconVariant = 'student' | 'staff' | 'admin' | 'personnel';
 

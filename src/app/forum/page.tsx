@@ -28,7 +28,7 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className={`mb-2 block text-sm font-medium ${locked ? 'text-slate-400' : 'text-[#0E1548]'}`}>
+      <label htmlFor={id} className={`mb-2 block text-sm font-medium ${locked ? 'text-slate-400' : 'text-ink'}`}>
         {label}
         <span className="ml-0.5 text-red-500" aria-hidden>
           *
@@ -157,15 +157,15 @@ export default function ForumPage() {
   const locked = (step: number) => filled.slice(0, step).some((done) => !done);
 
   return (
-    <div className="min-h-[100dvh] bg-[#f5f6f7] px-4 py-8 sm:py-12">
+    <div className="min-h-[100dvh] bz-canvas px-4 py-8 sm:py-12">
       <div className="mx-auto w-full max-w-xl rounded-2xl bg-white px-5 py-8 shadow-sm ring-1 ring-black/[0.04] sm:px-8">
         {sent ? (
           <div className="py-6">
-            <p className="text-xl font-semibold text-[#0E1548]">Kaydın alındı</p>
+            <p className="text-xl font-semibold text-ink">Kaydın alındı</p>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Gönüllü ekip üyeleriyle iletişime geç. Öğrenci kimlik kartınla kaydını onaylat. Onay gelmeden giriş yapamazsın.
             </p>
-            <Link href="/ekip" className="mt-4 inline-block text-sm font-medium text-blue-600 hover:text-blue-800">
+            <Link href="/ekip" className="mt-4 inline-block text-sm font-medium text-grape-600 hover:text-grape-800">
               Ekip sayfasına git
             </Link>
             <button
@@ -178,7 +178,7 @@ export default function ForumPage() {
           </div>
         ) : (
           <>
-            <h1 className="text-2xl font-semibold text-[#0E1548]">Kayıt ol</h1>
+            <h1 className="text-2xl font-semibold text-ink">Kayıt ol</h1>
             <p className="mt-2 text-sm leading-relaxed text-slate-500">
               Kaydın ekip onayından sonra açılır. Onay gelmeden giriş yapamazsın.
             </p>
@@ -258,7 +258,7 @@ export default function ForumPage() {
                     locked(4)
                       ? 'border-slate-200 bg-slate-50 text-slate-400'
                       : contactDecision === 'accepted'
-                      ? 'border-[#0E1548] bg-[#0E1548] text-white'
+                      ? 'border-[#221C46] bg-[#221C46] text-white'
                       : contactDecision === 'rejected'
                         ? 'border-red-600 bg-red-600 text-white'
                         : 'border-slate-300 bg-white'
@@ -362,14 +362,14 @@ export default function ForumPage() {
               className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/70 px-4 py-6 backdrop-blur-md"
             >
               <section className={`${cardClass} w-full max-w-lg p-6`} data-scroll-lock-allow="">
-                <h2 id="forum-contact-title" className="text-lg font-semibold text-[#0E1548]">Bilgilendirme</h2>
+                <h2 id="forum-contact-title" className="text-lg font-semibold text-ink">Bilgilendirme</h2>
                 <p className="mt-4 text-sm leading-relaxed text-slate-600">
                   Etkinlik günlerinde size ulaşamazsak, güvenlik veya etkinlik bilgilendirmesi için gerekirse WhatsApp veya alternatif uygulamalarla ekibimiz sizlere ulaşır.
                 </p>
                 <div className="mt-6 grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    className="rounded-xl px-3 py-2.5 text-sm font-medium text-[#0E1548] ring-1 ring-slate-200 hover:bg-slate-50"
+                    className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink ring-1 ring-slate-200 hover:bg-slate-50"
                     onClick={() => {
                       setContactDecision('rejected');
                       setContactOpen(false);
@@ -379,7 +379,7 @@ export default function ForumPage() {
                   </button>
                   <button
                     type="button"
-                    className="rounded-xl bg-[#0E1548] px-3 py-2.5 text-sm font-medium text-white"
+                    className="rounded-xl bg-[#221C46] px-3 py-2.5 text-sm font-medium text-white"
                     onClick={() => {
                       setContactDecision('accepted');
                       setContactOpen(false);
@@ -403,14 +403,14 @@ export default function ForumPage() {
             >
               <section className={`${cardClass} flex max-h-[min(32rem,calc(100dvh-3rem))] w-full max-w-lg flex-col p-6`} data-scroll-lock-allow="">
                 <div className="flex items-start justify-between gap-4">
-                  <h2 id="forum-legal-title" className="text-lg font-semibold text-[#0E1548]">
+                  <h2 id="forum-legal-title" className="text-lg font-semibold text-ink">
                     {legal === 'gizlilik' ? 'Gizlilik' : 'KVKK'}
                   </h2>
                   <button
                     type="button"
                     aria-label="Kapat"
                     onClick={() => setLegal(null)}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-[#0E1548] hover:bg-slate-50"
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-ink hover:bg-slate-50"
                   >
                     <FiX className="h-5 w-5" aria-hidden />
                   </button>
@@ -418,7 +418,7 @@ export default function ForumPage() {
                 <div className="mt-4 overflow-y-auto text-sm leading-relaxed text-slate-600">
                   {legal === 'gizlilik' ? (
                     <p>
-                      Bu form ad, soyad, öğrenci numarası, telefon, bölüm, sınıf ve e-posta bilgini yalnızca etkinlik kaydın için tutar. Bilgiler gönüllü ekibin kaydı öğrenci kimliğinle doğrulaması içindir. Üniversite adına toplanmaz ve başka bir hizmete aktarılmaz.
+                      Bu form ad, soyad, öğrenci numarası, telefon, bölüm, sınıf ve e-posta bilgini yalnızca etkinlik kaydın için tutar. Bilgiler gönüllü ekibin kaydı öğrenci kimliğinle doğrulaması içindir. Herhangi bir kurum adına toplanmaz ve başka bir hizmete aktarılmaz.
                     </p>
                   ) : (
                     <p>

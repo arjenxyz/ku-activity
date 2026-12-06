@@ -28,8 +28,7 @@ export default async function EventsPage() {
   }));
 
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-[#e7f3fb] px-4 pt-[calc(var(--home-chrome-h,4.5rem)+2rem)] text-slate-900 sm:px-8">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(45,106,246,0.12),_transparent_60%)]" />
+    <div className="bz-canvas relative flex min-h-[100dvh] flex-col overflow-hidden px-4 pt-[calc(var(--home-chrome-h,4.5rem)+2.5rem)] text-ink sm:px-8">
       <HomeHeader />
       <div className="relative mx-auto w-full max-w-5xl flex-1 pb-12">
         <EventsDiscover initialEvents={initialEvents} initialMine={initialMine} />

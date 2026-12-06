@@ -32,7 +32,7 @@ const ICON_BY_VARIANT: Record<string, string> = {
 export function BrandMark({ size = 'md', className = '', variant = 'default' }: Props) {
   return (
     <div
-      className={`relative overflow-hidden flex-shrink-0 shadow-lg shadow-slate-900/20 ${sizeClass[size]} ${className}`}
+      className={`relative overflow-hidden flex-shrink-0 shadow-soft ${sizeClass[size]} ${className}`}
     >
       <Image
         src={ICON_BY_VARIANT[variant] ?? APP_ICON}

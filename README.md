@@ -1,6 +1,10 @@
-# Etkinlik Yönetim Sistemi
+# Buluşuruz
 
-Kastamonu Üniversitesi Turizm Fakültesi öğrenci etkinlikleri için yönetim uygulaması: etkinlik yayınlama, öğrenci kaydı, ücret/dekont takibi, QR ile giriş (check-in), sponsorlar ve etkinlik ekibi.
+Topluluk ve öğrenci etkinlikleri için kişisel bir yönetim uygulaması: etkinlik yayınlama, katılımcı kaydı, ücret/dekont takibi, QR ile giriş (check-in), sponsorlar ve etkinlik ekibi.
+
+> **Bağımsızlık notu:** Buluşuruz bağımsız, kişisel bir projedir. Herhangi bir üniversite, fakülte veya resmî kurumla bağlantısı, ortaklığı ya da onayı yoktur.
+
+Ürün adı tek yerden yönetilir: `src/lib/brand.ts` içindeki `APP_NAME`. Tasarım tokenları (renkler, yazı tipleri, gölgeler) `tailwind.config.ts` ve `src/app/globals.css` (`bz-*` sınıfları) içindedir.
 
 ## Kimler kullanır
 

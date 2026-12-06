@@ -424,7 +424,7 @@ export function RegisteredEventExtras({
         type="button"
         aria-expanded={detailsOpen}
         onClick={() => setDetailsOpen((value) => !value)}
-        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-[#0E1548] hover:bg-slate-50"
+        className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-ink hover:bg-slate-50"
       >
         {detailsOpen ? 'Daha az göster' : 'Daha fazla göster'}
         <FiChevronDown

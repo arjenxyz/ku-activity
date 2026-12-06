@@ -10,9 +10,9 @@ export type Choice = {
 export const DEPARTMENT_CHOICES: Choice[] = [
   { value: 'Turizm İşletmeciliği', label: 'Turizm İşletmeciliği', hint: 'Türkçe lisans' },
   { value: ENGLISH_TOURISM, label: 'Turizm İşletmeciliği (İngilizce)', hint: 'Zorunlu hazırlık bu bölümdedir' },
-  { value: 'Turizm Rehberliği', label: 'Turizm Rehberliği', hint: 'Turizm Fakültesi' },
-  { value: 'Gastronomi ve Mutfak Sanatları', label: 'Gastronomi ve Mutfak Sanatları', hint: 'Turizm Fakültesi' },
-  { value: OTHER_DEPARTMENT, label: 'Diğer', hint: 'Başka bir fakülte veya bölüm' },
+  { value: 'Turizm Rehberliği', label: 'Turizm Rehberliği', hint: 'Lisans programı' },
+  { value: 'Gastronomi ve Mutfak Sanatları', label: 'Gastronomi ve Mutfak Sanatları', hint: 'Lisans programı' },
+  { value: OTHER_DEPARTMENT, label: 'Diğer', hint: 'Başka bir bölüm veya program' },
 ];
 
 const YEAR_OPTIONS: Choice[] = [

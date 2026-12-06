@@ -111,7 +111,7 @@ export function AdminCustodyPanel() {
           <FiArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-lg font-semibold text-[#0E1548]">Kasa / yetkili devir</h1>
+          <h1 className="text-lg font-semibold text-[#221C46]">Kasa / yetkili devir</h1>
           <p className="text-xs text-slate-500">Elden veya IBAN — QR ile sorumluluk zinciri.</p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export function AdminCustodyPanel() {
           <ul className="mt-2 space-y-2">
             {holders.map((holder) => (
               <li key={holder.staffId} className="flex justify-between text-sm">
-                <span className="font-medium text-[#0E1548]">{holder.staffName}</span>
+                <span className="font-medium text-[#221C46]">{holder.staffName}</span>
                 <span className="text-slate-600">
                   {moneyTry(holder.amount)} · {holder.count} kayıt
                 </span>
@@ -135,7 +135,7 @@ export function AdminCustodyPanel() {
       </section>
 
       <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4">
-        <p className="text-sm font-semibold text-[#0E1548]">Yeni devir başlat</p>
+        <p className="text-sm font-semibold text-[#221C46]">Yeni devir başlat</p>
         <input
           type="number"
           min={1}
@@ -162,7 +162,7 @@ export function AdminCustodyPanel() {
           type="button"
           disabled={busy || !amount}
           onClick={() => void createTransfer()}
-          className="w-full rounded-xl bg-[#0E1548] px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="w-full rounded-xl bg-[#221C46] px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
         >
           Devir QR oluştur
         </button>
@@ -181,7 +181,7 @@ export function AdminCustodyPanel() {
       ) : null}
 
       <section className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4">
-        <p className="text-sm font-semibold text-[#0E1548]">Devir kabul et</p>
+        <p className="text-sm font-semibold text-[#221C46]">Devir kabul et</p>
         <input
           className="w-full rounded-xl border border-slate-200 px-3 py-2.5 font-mono text-sm"
           placeholder="ems_custody_…"
@@ -206,7 +206,7 @@ export function AdminCustodyPanel() {
           ) : (
             transfers.slice(0, 8).map((row) => (
               <li key={row.id} className="py-2.5 text-xs text-slate-600">
-                <span className="font-medium text-[#0E1548]">
+                <span className="font-medium text-[#221C46]">
                   {row.fromStaffName} → {row.toStaffName ?? '…'}
                 </span>
                 <span className="mt-0.5 block">

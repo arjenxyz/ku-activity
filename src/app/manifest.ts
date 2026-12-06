@@ -9,8 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: APP_TAGLINE,
     start_url: '/',
     display: 'standalone',
-    background_color: '#0E1548',
-    theme_color: '#0E1548',
+    background_color: '#221C46',
+    theme_color: '#221C46',
     icons: [
       {
         src: `${APP_ICON}?v=${PWA_ASSET_VERSION}`,

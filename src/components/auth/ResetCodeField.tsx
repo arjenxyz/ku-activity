@@ -95,7 +95,7 @@ export function ResetCodeField({
         />
         <button
           type="button"
-          className="absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded-lg text-[#0E1548] hover:bg-slate-50"
+          className="absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded-lg text-ink hover:bg-slate-50"
           aria-label="QR okut"
           onClick={() => {
             setScanError(null);
@@ -116,13 +116,13 @@ export function ResetCodeField({
       {open && desktopBlocked ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/70 px-6 backdrop-blur-md">
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
-            <p className="text-base font-semibold text-[#0E1548]">Masaüstünde desteklenmemektir</p>
+            <p className="text-base font-semibold text-ink">Masaüstünde desteklenmemektir</p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
               QR okutmak için telefon veya tablet kullan.
             </p>
             <button
               type="button"
-              className="mt-5 w-full rounded-2xl bg-[#0E1548] px-4 py-3 text-sm font-medium text-white"
+              className="mt-5 w-full rounded-2xl bg-[#221C46] px-4 py-3 text-sm font-medium text-white"
               onClick={() => setOpen(false)}
             >
               Kapat

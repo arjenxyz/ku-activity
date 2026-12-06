@@ -68,7 +68,7 @@ export function AdminEventWorkspace({ eventId }: { eventId: string }) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-slate-600">Etkinlik bulunamadı.</p>
-        <Link href="/admin/events" className="text-sm font-medium text-[#2D6AF6] hover:underline">
+        <Link href="/admin/events" className="text-sm font-medium text-[#6E56F8] hover:underline">
           Etkinliklere dön
         </Link>
       </div>
@@ -84,23 +84,23 @@ export function AdminEventWorkspace({ eventId }: { eventId: string }) {
         <button
           type="button"
           onClick={() => router.push('/admin/events')}
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0E1548] hover:bg-slate-50"
+          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#221C46] hover:bg-slate-50"
           aria-label="Etkinlik listesine dön"
         >
           <FiArrowLeft className="h-4 w-4" />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-semibold tracking-tight text-[#0E1548]">
+          <h1 className="truncate text-lg font-semibold tracking-tight text-[#221C46]">
             {event?.title ?? '…'}
           </h1>
           {event ? (
             <p className="mt-1 space-y-0.5 text-sm text-slate-500">
               <span className="flex items-center gap-1.5 truncate">
-                <FiMapPin className="h-3.5 w-3.5 shrink-0 text-[#2D6AF6]" />
+                <FiMapPin className="h-3.5 w-3.5 shrink-0 text-[#6E56F8]" />
                 {event.location}
               </span>
               <span className="flex items-center gap-1.5 truncate">
-                <FiCalendar className="h-3.5 w-3.5 shrink-0 text-[#2D6AF6]" />
+                <FiCalendar className="h-3.5 w-3.5 shrink-0 text-[#6E56F8]" />
                 {dateLabel}
               </span>
             </p>
@@ -119,13 +119,13 @@ export function AdminEventWorkspace({ eventId }: { eventId: string }) {
             <li key={tool.label}>
               <Link
                 href={tool.href(eventId)}
-                className="flex h-full items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#2D6AF6]/30 hover:shadow-md"
+                className="flex h-full items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:border-[#6E56F8]/30 hover:shadow-md"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e8f0ff] text-[#2D6AF6]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEBFF] text-[#6E56F8]">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-[#0E1548]">{tool.label}</span>
+                  <span className="block text-sm font-semibold text-[#221C46]">{tool.label}</span>
                   <span className="mt-0.5 block text-xs text-slate-500">{tool.hint}</span>
                 </span>
               </Link>

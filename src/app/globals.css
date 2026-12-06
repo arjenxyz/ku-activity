@@ -32,9 +32,9 @@ html {
 }
 
 body {
-  color: #171717;
-  background: #ffffff;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  color: #221C46;
+  background: #F7F5FC;
+  font-family: var(--font-body), system-ui, sans-serif;
   padding-left: var(--safe-left);
   padding-right: var(--safe-right);
   overscroll-behavior-y: none;
@@ -50,7 +50,7 @@ html:lang(bn),
 html:lang(ar),
 html:lang(ur),
 html:lang(ru) {
-  font-family: var(--font-geist-sans), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 .personnel-dock,
@@ -132,7 +132,7 @@ html.dark body {
   }
 
   .personnel-notify-scrim {
-    background-color: rgba(14, 21, 72, 0.55);
+    background-color: rgba(34,28,70, 0.55);
     -webkit-backdrop-filter: blur(24px) saturate(1.15);
     backdrop-filter: blur(24px) saturate(1.15);
   }
@@ -149,7 +149,7 @@ html.dark body {
   /* İnce, şeffaf kaydırma çubuğu — bildirim paneli vb. */
   .scrollbar-thin-glass {
     scrollbar-width: thin;
-    scrollbar-color: rgba(14, 21, 72, 0.28) transparent;
+    scrollbar-color: rgba(34,28,70, 0.28) transparent;
   }
 
   .scrollbar-thin-glass::-webkit-scrollbar {
@@ -163,14 +163,14 @@ html.dark body {
   }
 
   .scrollbar-thin-glass::-webkit-scrollbar-thumb {
-    background-color: rgba(14, 21, 72, 0.28);
+    background-color: rgba(34,28,70, 0.28);
     border-radius: 9999px;
     border: 1px solid transparent;
     background-clip: padding-box;
   }
 
   .scrollbar-thin-glass::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(14, 21, 72, 0.45);
+    background-color: rgba(34,28,70, 0.45);
   }
 
   .dark .scrollbar-thin-glass {
@@ -301,7 +301,7 @@ html.dark body {
 
 .sky-twinkle-star--glow-blue {
   box-shadow:
-    0 0 4px 1px rgba(45, 106, 246, 0.45),
+    0 0 4px 1px rgba(110,86,248, 0.45),
     0 0 10px 2px rgba(127, 174, 255, 0.35);
 }
 
@@ -912,4 +912,109 @@ a {
   75% {
     transform: scale(1.03) translateX(2px);
   }
+}
+
+/* ───────────── Buluşuruz tasarım dili ───────────── */
+h1, h2, h3, .font-display {
+  font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+}
+
+.bz-canvas {
+  background-color: #F7F5FC;
+  background-image:
+    radial-gradient(circle at 8% 10%, rgba(255, 143, 177, 0.22), transparent 30%),
+    radial-gradient(circle at 88% 6%, rgba(134, 112, 255, 0.22), transparent 32%),
+    radial-gradient(circle at 70% 70%, rgba(255, 201, 77, 0.16), transparent 34%),
+    radial-gradient(circle at 15% 85%, rgba(63, 211, 160, 0.12), transparent 30%);
+}
+
+.bz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3.25rem;
+  padding: 0 1.6rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+  color: #fff;
+  background-image: linear-gradient(165deg, #9C8BFF 0%, #7A61FA 50%, #5A41E0 100%);
+  box-shadow:
+    0 10px 22px -6px rgba(110, 86, 248, 0.55),
+    0 1px 3px rgba(34, 28, 70, 0.12),
+    inset 0 2px 1px rgba(255, 255, 255, 0.35),
+    inset 0 -3px 8px rgba(40, 20, 120, 0.25);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+.bz-btn:hover { transform: translateY(-2px); filter: brightness(1.05); box-shadow: 0 16px 30px -8px rgba(110, 86, 248, 0.6), 0 1px 3px rgba(34,28,70,.12), inset 0 2px 1px rgba(255,255,255,.35), inset 0 -3px 8px rgba(40,20,120,.25); }
+.bz-btn:active { transform: translateY(0) scale(0.98); }
+
+.bz-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #221C46;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(34, 28, 70, 0.08), 0 1px 2px rgba(34, 28, 70, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.bz-btn-ghost:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(34, 28, 70, 0.1), 0 1px 2px rgba(34, 28, 70, 0.05); }
+
+.bz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #4A4470;
+  box-shadow: 0 4px 14px rgba(34, 28, 70, 0.08), 0 1px 2px rgba(34, 28, 70, 0.05);
+}
+
+.bz-card {
+  background: #fff;
+  border-radius: 1.75rem;
+  box-shadow: 0 18px 40px -18px rgba(34, 28, 70, 0.22), 0 2px 6px rgba(34, 28, 70, 0.05);
+}
+
+.bz-heading {
+  font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: #221C46;
+}
+
+.bz-squiggle {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M2 8c12-6 22-6 34 0s22 6 34 0 22-6 34 0 10 4 14 2' fill='none' stroke='%23FF8FB1' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.45em;
+  padding-bottom: 0.18em;
+}
+
+.bz-reveal { animation: rise-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes bz-float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--r, 0deg)); }
+}
+.bz-float { animation: bz-float 6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bz-reveal, .bz-float { animation: none; }
+  .bz-btn, .bz-btn-ghost { transition: none; }
 }

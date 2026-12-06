@@ -66,7 +66,7 @@ export function AdminLiveGuide() {
   if (phase === 'done') {
     return (
       <div className="flex min-h-[min(60dvh,480px)] flex-col items-center justify-center px-2 text-center">
-        <h2 className="text-xl font-semibold text-[#0E1548]">Hazırsın</h2>
+        <h2 className="text-xl font-semibold text-[#221C46]">Hazırsın</h2>
         <p className="mt-2 max-w-md text-sm text-slate-600">
           Gerçek menüden Etkinlikler’e giderek paneli kullanmaya başlayabilirsin. İstersen rehberi
           yeniden aç.
@@ -75,7 +75,7 @@ export function AdminLiveGuide() {
           <Link
             href="/admin/events"
             onClick={markDone}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0E1548] px-5 py-3 text-sm font-semibold text-white hover:bg-[#152060]"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#221C46] px-5 py-3 text-sm font-semibold text-white hover:bg-[#342B66]"
           >
             Etkinliklere git
             <FiArrowRight className="h-4 w-4" />
@@ -126,7 +126,7 @@ export function AdminLiveGuide() {
           <button
             type="button"
             onClick={next}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#0E1548] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#152060]"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#221C46] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#342B66]"
           >
             {isLast ? 'Bitir' : 'Devam'}
             <FiArrowRight className="h-4 w-4" />
@@ -155,7 +155,7 @@ export function AdminLiveGuide() {
           <button
             type="button"
             onClick={next}
-            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#0E1548] text-sm font-semibold text-white"
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#221C46] text-sm font-semibold text-white"
           >
             {isLast ? 'Bitir' : 'Devam'}
             <FiArrowRight className="h-4 w-4" />

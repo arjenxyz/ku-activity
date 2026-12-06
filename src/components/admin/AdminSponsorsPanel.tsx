@@ -153,7 +153,7 @@ export function AdminSponsorsPanel() {
   return (
     <div className="space-y-5 pb-4">
       <header>
-        <h1 className="text-base font-semibold tracking-tight text-[#0E1548]">Sponsorlar</h1>
+        <h1 className="text-base font-semibold tracking-tight text-[#221C46]">Sponsorlar</h1>
         <p className="mt-0.5 text-xs text-slate-500">
           Ana sayfa ızgarası. Tıklanınca modalda detay, web sitesi ve görsel görünür.
         </p>
@@ -175,12 +175,12 @@ export function AdminSponsorsPanel() {
                   className="h-9 w-9 shrink-0 rounded-lg bg-[#f4f8fd] object-contain p-1"
                 />
               ) : (
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0E1548] text-xs font-semibold text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#221C46] text-xs font-semibold text-white">
                   {sponsor.name.slice(0, 1).toLocaleUpperCase('tr')}
                 </span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-[#0E1548]">{sponsor.name}</p>
+                <p className="truncate text-sm font-medium text-[#221C46]">{sponsor.name}</p>
                 <p className="truncate text-[11px] text-slate-500">
                   {sponsor.blurb || 'Sponsor'}
                   {sponsor.url ? ` · ${sponsor.url}` : ''}
@@ -190,7 +190,7 @@ export function AdminSponsorsPanel() {
                 type="button"
                 disabled={busy}
                 onClick={() => startEdit(sponsor)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-[#e8f0ff] hover:text-[#2D6AF6] disabled:opacity-50"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-[#EFEBFF] hover:text-[#6E56F8] disabled:opacity-50"
                 aria-label={`${sponsor.name} düzenle`}
               >
                 <FiEdit2 className="h-3.5 w-3.5" aria-hidden />
@@ -222,7 +222,7 @@ export function AdminSponsorsPanel() {
             <button
               type="button"
               onClick={resetForm}
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#0E1548]"
+              className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-[#221C46]"
             >
               <FiX className="h-3 w-3" aria-hidden />
               İptal
@@ -234,27 +234,27 @@ export function AdminSponsorsPanel() {
           required
           value={form.name}
           onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-          placeholder="Ad (ör. Abana Seyahat)"
-          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#2D6AF6]"
+          placeholder="Ad (ör. Dalga Seyahat)"
+          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#6E56F8]"
         />
         <input
           value={form.blurb}
           onChange={(e) => setForm((prev) => ({ ...prev, blurb: e.target.value }))}
           placeholder="Kısa etiket (ör. Ulaşım sponsoru)"
-          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#2D6AF6]"
+          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#6E56F8]"
         />
         <textarea
           rows={3}
           value={form.about}
           onChange={(e) => setForm((prev) => ({ ...prev, about: e.target.value }))}
           placeholder="Detay metni (modalda görünür)"
-          className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm outline-none focus:border-[#2D6AF6]"
+          className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm outline-none focus:border-[#6E56F8]"
         />
         <input
           value={form.url}
           onChange={(e) => setForm((prev) => ({ ...prev, url: e.target.value }))}
           placeholder="Web sitesi (ör. https://...)"
-          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#2D6AF6]"
+          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#6E56F8]"
         />
 
         <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-2.5">
@@ -288,20 +288,20 @@ export function AdminSponsorsPanel() {
               e.target.value = '';
               void onImagePick(file);
             }}
-            className="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#0E1548] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+            className="mt-2 block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#221C46] file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
           />
           <input
             value={form.logoUrl.startsWith('data:') ? '' : form.logoUrl}
             onChange={(e) => setForm((prev) => ({ ...prev, logoUrl: e.target.value }))}
             placeholder="veya görsel URL / yolu"
-            className="mt-2 h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm outline-none focus:border-[#2D6AF6]"
+            className="mt-2 h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm outline-none focus:border-[#6E56F8]"
           />
         </div>
 
         <button
           type="submit"
           disabled={busy || !form.name.trim()}
-          className="h-9 w-full rounded-lg bg-[#0E1548] text-xs font-semibold text-white disabled:opacity-50"
+          className="h-9 w-full rounded-lg bg-[#221C46] text-xs font-semibold text-white disabled:opacity-50"
         >
           {editingId ? 'Kaydet' : 'Ekle'}
         </button>

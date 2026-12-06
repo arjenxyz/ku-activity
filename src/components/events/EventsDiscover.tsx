@@ -72,18 +72,16 @@ export function EventsDiscover({
   return (
     <>
       <header className="mx-auto max-w-lg text-center">
-        <p className="inline-flex rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm ring-1 ring-slate-200/80">
-          Keşfet
-        </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#0E1548]">Etkinlikler</h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          Yayındaki etkinlikler · {events.length} kayıt
+        <p className="bz-chip">🎈 Keşfet</p>
+        <h1 className="bz-heading mt-4 text-4xl sm:text-5xl">Etkinlikler</h1>
+        <p className="mt-3 text-sm font-medium leading-relaxed text-ink-muted">
+          Şu an yayında {events.length} etkinlik var. Beğendiğini seç, yerini kap.
         </p>
       </header>
-      <ul className="mt-10 grid gap-5 sm:grid-cols-2">
+      <ul className="mt-12 grid gap-6 sm:grid-cols-2">
         {events.length === 0 ? (
-          <li className="col-span-full rounded-2xl border border-dashed border-slate-200/80 bg-white/80 px-5 py-10 text-center text-sm text-slate-500 shadow-sm">
-            Şu an listelenecek etkinlik yok.
+          <li className="col-span-full rounded-[1.75rem] border-2 border-dashed border-grape-200 bg-white/70 px-5 py-12 text-center text-sm text-ink-muted">
+            Şu an yayında etkinlik yok. Yakında yenileri gelir, takipte kal! 💜
           </li>
         ) : (
           events.map((event) => {

@@ -15,7 +15,7 @@ function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-slate-100 py-3 last:border-0">
       <dt className="shrink-0 text-xs text-slate-400">{label}</dt>
-      <dd className="min-w-0 break-all text-right text-sm font-medium text-[#0E1548]">{value || '—'}</dd>
+      <dd className="min-w-0 break-all text-right text-sm font-medium text-[#221C46]">{value || '—'}</dd>
     </div>
   );
 }
@@ -120,7 +120,7 @@ export function AdminParticipantDetail({
         <p className="text-sm text-slate-600">Katılımcı bulunamadı.</p>
         <Link
           href={`/admin/participants/${eventId}`}
-          className="text-sm font-medium text-[#2D6AF6] hover:underline"
+          className="text-sm font-medium text-[#6E56F8] hover:underline"
         >
           Listeye dön
         </Link>
@@ -139,13 +139,13 @@ export function AdminParticipantDetail({
       <div className="flex items-center gap-2">
         <Link
           href={`/admin/participants/${eventId}`}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0E1548] hover:bg-slate-50"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#221C46] hover:bg-slate-50"
           aria-label="Listeye dön"
         >
           <FiArrowLeft className="h-4 w-4" />
         </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-semibold text-[#0E1548]">{row.name}</h1>
+          <h1 className="truncate text-lg font-semibold text-[#221C46]">{row.name}</h1>
           <p className="truncate text-xs text-slate-500">{row.registrationNo}</p>
         </div>
         <span
@@ -156,15 +156,15 @@ export function AdminParticipantDetail({
       </div>
 
       {row.paymentAmount > 0 ? (
-        <div className="rounded-2xl border border-[#2D6AF6]/20 bg-[#e8f0ff] px-4 py-3">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#2D6AF6]">
+        <div className="rounded-2xl border border-[#6E56F8]/20 bg-[#EFEBFF] px-4 py-3">
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6E56F8]">
             Havale açıklama kodu
           </p>
           <div className="mt-1 flex items-center justify-between gap-2">
-            <p className="font-mono text-xl font-bold tracking-wide text-[#0E1548]">{row.paymentCode}</p>
+            <p className="font-mono text-xl font-bold tracking-wide text-[#221C46]">{row.paymentCode}</p>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1.5 text-xs font-medium text-[#0E1548] ring-1 ring-slate-200"
+              className="inline-flex items-center gap-1 rounded-lg bg-white px-2 py-1.5 text-xs font-medium text-[#221C46] ring-1 ring-slate-200"
               onClick={() => void navigator.clipboard.writeText(row.paymentCode)}
             >
               <FiCopy className="h-3.5 w-3.5" />
@@ -197,7 +197,7 @@ export function AdminParticipantDetail({
 
       {canPay ? (
         <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
-          <p className="text-sm font-semibold text-[#0E1548]">Ödeme bildir</p>
+          <p className="text-sm font-semibold text-[#221C46]">Ödeme bildir</p>
           <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100">
             <FiUpload className="h-4 w-4" />
             {busy ? 'Yükleniyor…' : 'Havale dekontu yükle'}
@@ -217,7 +217,7 @@ export function AdminParticipantDetail({
             type="button"
             disabled={busy}
             onClick={() => void startCashHandoff()}
-            className="w-full rounded-xl bg-[#0E1548] px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            className="w-full rounded-xl bg-[#221C46] px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
             Elden ödeme QR oluştur
           </button>

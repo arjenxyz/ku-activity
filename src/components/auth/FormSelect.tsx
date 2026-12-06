@@ -82,7 +82,7 @@ export function FormSelect({
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className={`w-full rounded-xl px-3 text-left ${inline ? 'py-2' : 'py-2.5'} ${selected ? 'bg-[#0E1548]/[0.06]' : 'hover:bg-slate-50'}`}
+                  className={`w-full rounded-xl px-3 text-left ${inline ? 'py-2' : 'py-2.5'} ${selected ? 'bg-[#221C46]/[0.06]' : 'hover:bg-slate-50'}`}
                   onClick={() => {
                     onChange(option.value);
                     setMenu(false);
@@ -90,12 +90,12 @@ export function FormSelect({
                 >
                   {inline ? (
                     <span className="flex items-center justify-between gap-3">
-                      <span className="text-sm font-medium text-[#0E1548]">{option.label}</span>
+                      <span className="text-sm font-medium text-ink">{option.label}</span>
                       <span className="truncate text-xs text-slate-500">{option.hint}</span>
                     </span>
                   ) : (
                     <>
-                      <span className="block text-sm font-medium text-[#0E1548]">{option.label}</span>
+                      <span className="block text-sm font-medium text-ink">{option.label}</span>
                       <span className="mt-0.5 block text-xs text-slate-500">{option.hint}</span>
                     </>
                   )}

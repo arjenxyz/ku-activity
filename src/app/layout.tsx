@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist_Mono, Lexend, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { PWARegister } from '@/components/pwa/PWARegister';
 import { ContentProtection } from '@/components/ContentProtection';
@@ -7,9 +7,17 @@ import { LocaleShell } from '@/components/i18n/LocaleShell';
 import { APP_NAME, APP_ICON, APP_TAGLINE_TR } from '@/lib/brand';
 import { PWA_ASSET_VERSION } from '@/lib/pwa-manifest';
 
-const geistSans = Geist({
-  variable: '--font-geist-sans',
-  subsets: ['latin'],
+const bodyFont = Lexend({
+  variable: '--font-body',
+  subsets: ['latin', 'latin-ext'],
+  display: 'swap',
+});
+
+const displayFont = Plus_Jakarta_Sans({
+  variable: '--font-display',
+  subsets: ['latin', 'latin-ext'],
+  weight: ['500', '600', '700', '800'],
+  display: 'swap',
 });
 
 const geistMono = Geist_Mono({
@@ -38,7 +46,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#0E1548' },
+    { media: '(prefers-color-scheme: light)', color: '#221C46' },
     { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
   ],
 };
@@ -54,7 +62,7 @@ export default function RootLayout({
         <meta name="google" content="notranslate" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900`}
+        className={`${bodyFont.variable} ${displayFont.variable} ${geistMono.variable} antialiased bg-canvas text-ink`}
         suppressHydrationWarning
       >
         <PWARegister />

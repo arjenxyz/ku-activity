@@ -61,8 +61,8 @@ export function RegisterForm({ event }: { event: CatalogEvent }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-slate-200/80 bg-white/70 p-5">
-      <h2 className="text-lg font-semibold text-[#0E1548]">Kayıt ol</h2>
+    <form onSubmit={onSubmit} className="space-y-4 rounded-[1.75rem] border border-grape-100/70 bg-white/70 p-5">
+      <h2 className="text-lg font-semibold text-ink">Kayıt ol</h2>
       <div>
         <p className={labelClass}>Günler</p>
         <div className="mt-2 space-y-2">

@@ -145,7 +145,7 @@ export function StaffCheckInClient({
     <div className="space-y-4">
       <div className={`${cardClass} space-y-3 p-4`}>
         {lockedEventId ? (
-          <p className="text-sm font-medium text-[#0E1548]">
+          <p className="text-sm font-medium text-[#221C46]">
             {event?.title ?? 'Etkinlik'}
           </p>
         ) : (
@@ -198,7 +198,7 @@ export function StaffCheckInClient({
           ) : (
             <button
               type="button"
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-[#0E1548]"
+              className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-[#221C46]"
               onClick={() => void stopScan()}
             >
               Kamerayı kapat
@@ -233,7 +233,7 @@ export function StaffCheckInClient({
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       {result?.ok ? (
         <div className={`${cardClass} p-4 ${result.duplicate ? 'ring-1 ring-amber-300' : 'ring-1 ring-emerald-300'}`}>
-          <p className="font-semibold text-[#0E1548]">{result.message}</p>
+          <p className="font-semibold text-[#221C46]">{result.message}</p>
           <p className="mt-2 text-sm text-slate-700">
             {result.name} · {result.registrationNo}
           </p>
@@ -242,7 +242,7 @@ export function StaffCheckInClient({
             {result.dayLabel ? ` · ${result.dayLabel}` : ''}
           </p>
           {result.checkCardName ? (
-            <p className="mt-2 text-sm font-medium text-[#0E1548]">
+            <p className="mt-2 text-sm font-medium text-[#221C46]">
               Okutulan: {result.checkCardName}
               {result.nextCheckCardName
                 ? ` → sıradaki: ${result.nextCheckCardName}`

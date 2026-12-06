@@ -61,7 +61,7 @@ export function AdminEventParticipantsList({ eventId }: { eventId: string }) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-slate-600">Etkinlik bulunamadı.</p>
-        <Link href="/admin/events" className="text-sm font-medium text-[#2D6AF6] hover:underline">
+        <Link href="/admin/events" className="text-sm font-medium text-[#6E56F8] hover:underline">
           Etkinliklere dön
         </Link>
       </div>
@@ -74,13 +74,13 @@ export function AdminEventParticipantsList({ eventId }: { eventId: string }) {
         <button
           type="button"
           onClick={() => router.push(`/admin/events/${eventId}`)}
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0E1548] hover:bg-slate-50"
+          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#221C46] hover:bg-slate-50"
           aria-label="Çalışma alanına dön"
         >
           <FiArrowLeft className="h-4 w-4" />
         </button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-semibold tracking-tight text-[#0E1548]">
+          <h1 className="truncate text-lg font-semibold tracking-tight text-[#221C46]">
             {event?.title ?? '…'}
           </h1>
           <p className="mt-1 truncate text-sm text-slate-500">{ready ? summary : '…'}</p>
@@ -92,7 +92,7 @@ export function AdminEventParticipantsList({ eventId }: { eventId: string }) {
             if (!event) return;
             exportParticipants(event.title, filter === 'all' ? rows : filteredRows);
           }}
-          className="mt-0.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#0E1548] hover:bg-slate-50 disabled:opacity-50 sm:px-3"
+          className="mt-0.5 inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-[#221C46] hover:bg-slate-50 disabled:opacity-50 sm:px-3"
           aria-label="Excel olarak indir"
         >
           <FiDownload className="h-3.5 w-3.5" />
@@ -114,7 +114,7 @@ export function AdminEventParticipantsList({ eventId }: { eventId: string }) {
             onClick={() => setFilter(item.key)}
             className={`rounded-lg px-1 py-2 text-center text-[11px] font-semibold leading-tight transition sm:text-xs ${
               filter === item.key
-                ? 'bg-white text-[#0E1548] shadow-sm'
+                ? 'bg-white text-[#221C46] shadow-sm'
                 : 'text-slate-500 hover:text-slate-700'
             }`}
           >
@@ -136,13 +136,13 @@ export function AdminEventParticipantsList({ eventId }: { eventId: string }) {
                   href={`/admin/participants/${eventId}/${encodeURIComponent(row.registrationNo)}`}
                   className="group flex w-full items-center gap-3 px-4 py-3.5 transition hover:bg-slate-50"
                 >
-                  <span className="min-w-0 flex-1 truncate font-medium text-[#0E1548]">{row.name}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium text-[#221C46]">{row.name}</span>
                   <span
                     className={`shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${paymentTone(row.paymentStatus)}`}
                   >
                     {PAYMENT_STATUS_LABELS[row.paymentStatus]}
                   </span>
-                  <FiChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-[#2D6AF6]" />
+                  <FiChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-[#6E56F8]" />
                 </Link>
               </li>
             ))}

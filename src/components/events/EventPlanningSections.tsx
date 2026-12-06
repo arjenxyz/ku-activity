@@ -29,12 +29,12 @@ function Block({
   return (
     <section>
       <div className="flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#e8f0ff] text-[#2D6AF6]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFEBFF] text-[#6E56F8]">
           <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <h2 className="text-base font-semibold text-[#0E1548] sm:text-lg">{title}</h2>
+        <h2 className="text-base font-semibold text-ink sm:text-lg">{title}</h2>
       </div>
-      <div className="mt-3 rounded-2xl border border-slate-200 bg-white px-3.5 py-3.5 text-sm leading-relaxed text-slate-700 shadow-sm shadow-slate-900/[0.03] sm:px-4">
+      <div className="mt-3 rounded-[1.75rem] border border-grape-100/70 bg-white px-3.5 py-3.5 text-sm leading-relaxed text-slate-700 shadow-sm shadow-slate-900/[0.03] sm:px-4">
         {children}
       </div>
     </section>
@@ -75,7 +75,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
     <div className="space-y-7">
       {hasPricing ? (
         <Block title="Ücret ve dahil olanlar" icon={FiBriefcase}>
-          <p className="text-lg font-semibold text-[#0E1548]">
+          <p className="text-lg font-semibold text-ink">
             {formatFeeTry(pricing.feeAmount)}
           </p>
           {pricing.feeNotes ? <p className="mt-1.5 text-slate-600">{pricing.feeNotes}</p> : null}
@@ -83,7 +83,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
             <ul className="mt-3 space-y-1.5">
               {pricing.includes.map((item) => (
                 <li key={item} className="flex gap-2">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#2D6AF6]" aria-hidden />
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#6E56F8]" aria-hidden />
                   <span>{item}</span>
                 </li>
               ))}
@@ -94,7 +94,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
 
       {hasTransport ? (
         <Block title="Ulaşım" icon={FiTruck}>
-          <p className="font-medium text-[#0E1548]">
+          <p className="font-medium text-ink">
             {transport.provided
               ? `${transport.mode || 'Ulaşım'} organizasyon tarafından sağlanır`
               : 'Organizasyon ulaşım sağlamaz'}
@@ -104,7 +104,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
           ) : null}
           {transport.departurePlace || transport.arrivalPlace ? (
             <p className="mt-1.5 flex items-start gap-1.5 text-slate-600">
-              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D6AF6]" aria-hidden />
+              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6E56F8]" aria-hidden />
               <span>
                 {[transport.departurePlace, transport.arrivalPlace].filter(Boolean).join(' → ')}
               </span>
@@ -121,7 +121,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
 
       {hasAccommodation ? (
         <Block title="Konaklama" icon={FiHome}>
-          <p className="font-medium text-[#0E1548]">
+          <p className="font-medium text-ink">
             {accommodation.provided
               ? accommodation.placeName || 'Konaklama sağlanır'
               : 'Organizasyon konaklama sağlamaz'}
@@ -161,7 +161,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
               if (!dayMeals.length) return null;
               return (
                 <li key={day.id}>
-                  <p className="font-medium text-[#0E1548]">
+                  <p className="font-medium text-ink">
                     {day.label}
                     <span className="ml-1.5 font-normal text-slate-500">{day.date}</span>
                   </p>
@@ -192,7 +192,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
         <Block title="Ekip" icon={FiUsers}>
           {team.projectAdvisor.name ? (
             <p>
-              <span className="font-medium text-[#0E1548]">Danışman:</span>{' '}
+              <span className="font-medium text-ink">Danışman:</span>{' '}
               {team.projectAdvisor.name}
               {team.projectAdvisor.title ? ` · ${team.projectAdvisor.title}` : ''}
               {team.projectAdvisor.contact ? ` · ${team.projectAdvisor.contact}` : ''}
@@ -224,14 +224,14 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
                 {sponsor.url ? (
                   <a
                     href={sponsor.url}
-                    className="font-medium text-[#2D6AF6] hover:underline"
+                    className="font-medium text-[#6E56F8] hover:underline"
                     target="_blank"
                     rel="noreferrer"
                   >
                     {sponsor.name}
                   </a>
                 ) : (
-                  <span className="font-medium text-[#0E1548]">{sponsor.name}</span>
+                  <span className="font-medium text-ink">{sponsor.name}</span>
                 )}
                 {sponsor.contribution ? (
                   <span className="text-slate-600"> · {sponsor.contribution}</span>
@@ -246,9 +246,9 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
         <Block title="Katılım bilgileri" icon={FiFileText}>
           {meetingPoint ? (
             <p className="flex items-start gap-1.5">
-              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D6AF6]" aria-hidden />
+              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6E56F8]" aria-hidden />
               <span>
-                <span className="font-medium text-[#0E1548]">Buluşma:</span> {meetingPoint}
+                <span className="font-medium text-ink">Buluşma:</span> {meetingPoint}
               </span>
             </p>
           ) : null}
@@ -256,7 +256,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
             <ul className="mt-2 space-y-1">
               {requirements.documents.map((doc) => (
                 <li key={doc} className="flex gap-2">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#2D6AF6]" aria-hidden />
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#6E56F8]" aria-hidden />
                   <span>{doc}</span>
                 </li>
               ))}
@@ -264,12 +264,12 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
           ) : null}
           {requirements.equipment ? (
             <p className="mt-2">
-              <span className="font-medium text-[#0E1548]">Ekipman:</span> {requirements.equipment}
+              <span className="font-medium text-ink">Ekipman:</span> {requirements.equipment}
             </p>
           ) : null}
           {requirements.dressCode ? (
             <p className="mt-1">
-              <span className="font-medium text-[#0E1548]">Kıyafet:</span> {requirements.dressCode}
+              <span className="font-medium text-ink">Kıyafet:</span> {requirements.dressCode}
             </p>
           ) : null}
           {requirements.otherNotes ? (

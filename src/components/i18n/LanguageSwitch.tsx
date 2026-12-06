@@ -75,7 +75,7 @@ export function LanguageSwitch({
               data-scroll-lock-allow=""
               onClick={(event) => event.stopPropagation()}
             >
-              <p className="px-1 pb-3 text-sm font-semibold text-[#0E1548]">Dil</p>
+              <p className="px-1 pb-3 text-sm font-semibold text-ink">Dil</p>
               <div className="grid gap-2">
               {MENU_LOCALES.map((option) => {
                 const active = option.id === locale;
@@ -86,7 +86,7 @@ export function LanguageSwitch({
                     onClick={() => select(option.id)}
                     className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-left ${
                       active
-                        ? 'bg-[#0E1548]/[0.06] text-[#0E1548] ring-1 ring-[#0E1548]/15'
+                        ? 'bg-[#221C46]/[0.06] text-ink ring-1 ring-[#221C46]/15'
                         : 'text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
                     }`}
                   >
@@ -99,7 +99,7 @@ export function LanguageSwitch({
                         {option.id === 'en' ? 'İngilizce' : option.englishName}
                       </span>
                     </span>
-                    {active ? <FiCheck className="h-4 w-4 shrink-0 text-[#0E1548]" /> : null}
+                    {active ? <FiCheck className="h-4 w-4 shrink-0 text-ink" /> : null}
                   </button>
                 );
               })}

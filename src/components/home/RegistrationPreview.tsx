@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { FiCalendar, FiCheckCircle, FiCreditCard, FiMapPin, FiUploadCloud } from 'react-icons/fi';
 import { btnPrimary } from '@/components/ui/styles';
 
-const EVENT_NAME = 'Kampüs tanışma buluşması';
+const EVENT_NAME = 'Tanışma pikniği';
 
 type DemoStep = 'event' | 'join' | 'payment' | 'success';
 
@@ -16,12 +16,12 @@ function RegisterPreview({
   step: DemoStep;
 }) {
   return (
-    <div className={`relative ${compact ? 'bg-slate-50 p-4' : 'bg-gradient-to-b from-white to-slate-50 p-6'}`}>
+    <div className={`relative ${compact ? 'p-5' : 'p-6'}`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2D6AF6]">Etkinlik kaydı</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E56F8]">Etkinlik kaydı</p>
         <span className="text-[10px] font-medium text-slate-400">Demo akışı</span>
       </div>
-      <h3 className={`mt-1 font-bold text-[#0E1548] ${compact ? 'text-base' : 'text-xl'}`}>
+      <h3 className={`mt-1 font-bold text-[#221C46] ${compact ? 'text-base' : 'text-xl'}`}>
         {step === 'event'
           ? 'Etkinlik detaylarını keşfet'
           : step === 'join'
@@ -45,7 +45,7 @@ function RegisterPreview({
             </span>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-700">Katılım ücreti</p>
-              <p className="mt-0.5 text-lg font-bold text-[#0E1548]">₺150,00</p>
+              <p className="mt-0.5 text-lg font-bold text-[#221C46]">₺150,00</p>
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between rounded-xl border border-dashed border-amber-200 bg-white px-3 py-2 text-xs text-slate-500">
@@ -62,31 +62,31 @@ function RegisterPreview({
           </div>
         </div>
       ) : step === 'event' ? (
-        <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="h-16 bg-gradient-to-br from-[#dbeafe] via-[#eef4ff] to-white" />
+        <div className="mt-4 overflow-hidden rounded-2xl border border-grape-100 bg-white shadow-soft">
+          <div className="h-16 bg-gradient-to-br from-blush-100 via-grape-100 to-sun-100" />
           <div className="p-3.5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2D6AF6]">Etkinlik detayları</p>
-                <p className="mt-1 truncate text-sm font-bold text-[#0E1548]">{EVENT_NAME}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6E56F8]">Etkinlik detayları</p>
+                <p className="mt-1 truncate text-sm font-bold text-[#221C46]">{EVENT_NAME}</p>
               </div>
-              <span className="shrink-0 rounded-full bg-blue-50 px-2 py-1 text-[10px] font-semibold text-[#2D6AF6]">Gezi</span>
+              <span className="shrink-0 rounded-full bg-grape-50 px-2 py-1 text-[10px] font-semibold text-[#6E56F8]">Gezi</span>
             </div>
             <p className="mt-2 text-xs leading-5 text-slate-500">
-              Kampüste yeni insanlarla tanış, birlikte keyifli bir gün geçir ve öğrenci topluluğuna katıl.
+              Yeni insanlarla tanış, birlikte keyifli bir gün geçir ve topluluğa katıl.
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5"><FiCalendar className="h-3.5 w-3.5 text-[#2D6AF6]" aria-hidden /> 18 Mayıs, 14:00</span>
-              <span className="inline-flex items-center gap-1.5"><FiMapPin className="h-3.5 w-3.5 text-[#2D6AF6]" aria-hidden /> Merkez kampüs</span>
+              <span className="inline-flex items-center gap-1.5"><FiCalendar className="h-3.5 w-3.5 text-[#6E56F8]" aria-hidden /> 18 Mayıs, 14:00</span>
+              <span className="inline-flex items-center gap-1.5"><FiMapPin className="h-3.5 w-3.5 text-[#6E56F8]" aria-hidden /> Şehir parkı</span>
             </div>
           </div>
         </div>
       ) : step === 'join' ? (
-        <div className="mt-4 rounded-2xl border border-blue-100 bg-white p-3.5 shadow-sm">
+        <div className="mt-4 rounded-2xl border border-grape-100 bg-white p-3.5 shadow-soft">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#2D6AF6]">Katılım özeti</p>
-              <p className="mt-1 truncate text-sm font-bold text-[#0E1548]">{EVENT_NAME}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6E56F8]">Katılım özeti</p>
+              <p className="mt-1 truncate text-sm font-bold text-[#221C46]">{EVENT_NAME}</p>
             </div>
             <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">Uygun</span>
           </div>
@@ -97,7 +97,7 @@ function RegisterPreview({
           </div>
         </div>
       ) : null}
-      <div className={`${btnPrimary} pointer-events-none mt-4 !w-full gap-2 ${step === 'payment' ? 'bg-amber-500' : ''} ${step === 'success' ? 'bg-emerald-600' : ''}`}>
+      <div className={`${btnPrimary} pointer-events-none mt-4 !w-full gap-2 ${step === 'payment' ? '!from-sun-400 !to-sun-500' : ''} ${step === 'success' ? '!from-mint-400 !to-mint-600' : ''}`}>
         <span>
           {step === 'event' ? 'Etkinlik detayını gör' : step === 'join' ? 'Etkinliğe katıl' : step === 'payment' ? 'Ödemeyi tamamla' : 'Etkinlik biletini görüntüle'}
         </span>
@@ -138,33 +138,15 @@ export function RegistrationPreview() {
   }, []);
 
   return (
-    <>
-      <div className="mx-auto hidden w-full max-w-sm md:hidden" aria-hidden>
-        <div className="rounded-[2rem] border-[10px] border-[#0E1548] bg-[#0E1548] shadow-xl shadow-slate-900/15">
-          <div className="overflow-hidden rounded-[1.25rem] bg-white">
-            <div className="flex justify-center bg-white py-2">
-              <span className="h-1.5 w-16 rounded-full bg-slate-200" />
-            </div>
-            <RegisterPreview compact step={step} />
+    <div className="relative mx-auto w-full max-w-[22rem]" aria-hidden>
+      <div className="rounded-[2.6rem] bg-white p-2.5 shadow-card ring-1 ring-grape-100/70">
+        <div className="overflow-hidden rounded-[2.1rem] bg-gradient-to-b from-grape-50 to-white">
+          <div className="flex justify-center pt-3">
+            <span className="h-1.5 w-16 rounded-full bg-grape-100" />
           </div>
+          <RegisterPreview compact step={step} />
         </div>
       </div>
-
-      <div className="hidden md:block" aria-hidden>
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-slate-900/10">
-          <div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-            <span className="flex gap-1.5" aria-hidden>
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-              <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-            </span>
-            <span className="min-w-0 flex-1 truncate rounded-lg bg-white px-3 py-1 text-xs text-slate-500 ring-1 ring-slate-200">
-              /kayit
-            </span>
-          </div>
-          <RegisterPreview step={step} />
-        </div>
-      </div>
-    </>
+    </div>
   );
 }

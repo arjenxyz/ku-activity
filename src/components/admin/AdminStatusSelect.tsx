@@ -15,8 +15,8 @@ const STATUS_OPTIONS: Array<{
   {
     value: 'published',
     hint: 'Listede görünür, kayıt henüz kapalı',
-    tone: 'bg-[#e8f0ff] text-[#2D6AF6] ring-[#d6e4ff]',
-    dot: 'bg-[#2D6AF6]',
+    tone: 'bg-[#EFEBFF] text-[#6E56F8] ring-[#d6e4ff]',
+    dot: 'bg-[#6E56F8]',
   },
   {
     value: 'registration_open',
@@ -143,8 +143,8 @@ export function AdminStatusSelect({
                     <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${option.dot}`} aria-hidden />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#0E1548]">{STATUS_LABELS[option.value]}</span>
-                        {selected ? <FiCheck className="h-3.5 w-3.5 shrink-0 text-[#2D6AF6]" aria-hidden /> : null}
+                        <span className="text-xs font-semibold text-[#221C46]">{STATUS_LABELS[option.value]}</span>
+                        {selected ? <FiCheck className="h-3.5 w-3.5 shrink-0 text-[#6E56F8]" aria-hidden /> : null}
                       </span>
                       <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{option.hint}</span>
                     </span>

@@ -8,14 +8,14 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Sponsorlar',
-  description: 'Öğrenci etkinliklerimize destek veren çözüm ortaklarımız.',
+  description: 'Etkinliklerimize destek veren çözüm ortaklarımız.',
 };
 
 export default function SponsorsPage() {
   const sponsors = listPublicSponsors();
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-white text-slate-900">
+    <div className="bz-canvas flex min-h-[100dvh] flex-col text-ink">
       <HomeHeader />
       <main className="flex flex-1 flex-col">
         <SponsorsShowcase sponsors={sponsors} />

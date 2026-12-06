@@ -15,37 +15,37 @@ type Store = {
 
 const SEED: Array<Omit<StoredSponsor, 'id' | 'sortOrder' | 'active'>> = [
   {
-    name: 'Abana Seyahat',
-    url: 'https://example.com/abana-seyahat',
-    logoUrl: '/sponsors/abana-seyahat.svg',
+    name: 'Dalga Seyahat',
+    url: 'https://example.com/dalga-seyahat',
+    logoUrl: '/sponsors/dalga-seyahat.svg',
     blurb: 'Ulaşım sponsoru',
     about:
       'Etkinlik günü otobüs ve transfer organizasyonunu destekler. Rota ve saat bilgisini ekiple paylaşır.',
   },
   {
-    name: 'Abana Belediyesi',
-    url: 'https://example.com/abana-belediyesi',
-    logoUrl: '/sponsors/abana-belediyesi.svg',
+    name: 'Yerel Gönüllüler Derneği',
+    url: 'https://example.com/yerel-gonulluler',
+    logoUrl: '/sponsors/yerel-gonulluler.svg',
     blurb: 'Yerel destek',
     about:
-      'Yerel izinler, alan kullanımı ve tanıtım konularında öğrenci etkinliklerine destek verir.',
+      'Gönüllü desteği, alan düzenlemesi ve tanıtım konularında topluluk etkinliklerine destek verir.',
   },
   {
-    name: 'Kastamonu Turizm',
-    url: 'https://example.com/kastamonu-turizm',
-    logoUrl: '/sponsors/kastamonu-turizm.svg',
+    name: 'Kıyı Turizm',
+    url: 'https://example.com/kiyi-turizm',
+    logoUrl: '/sponsors/kiyi-turizm.svg',
     blurb: 'Konaklama desteği',
     about: 'Konaklama ve turizm bilgilendirmesiyle gezi planlamasına katkı sağlar.',
   },
   {
-    name: 'Karadeniz Lojistik',
-    url: 'https://example.com/karadeniz-lojistik',
-    logoUrl: '/sponsors/karadeniz-lojistik.svg',
+    name: 'Mavi Lojistik',
+    url: 'https://example.com/mavi-lojistik',
+    logoUrl: '/sponsors/mavi-lojistik.svg',
     blurb: 'Lojistik',
     about: 'Malzeme taşıma ve saha lojistiği için operasyonel destek sunar.',
   },
   {
-    name: 'Sahil Cafe',
+    name: 'Sahil Kafe',
     url: 'https://example.com/sahil-cafe',
     logoUrl: '/sponsors/sahil-cafe.svg',
     blurb: 'İkram',

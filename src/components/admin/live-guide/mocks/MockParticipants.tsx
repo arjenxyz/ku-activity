@@ -12,7 +12,7 @@ const ROWS = [
 export function MockParticipants({ highlight, pulse }: Props) {
   return (
     <div className="space-y-2" aria-hidden>
-      <p className="text-sm font-semibold text-[#0E1548]">Katılımcılar</p>
+      <p className="text-sm font-semibold text-[#221C46]">Katılımcılar</p>
       <ul className="space-y-1.5">
         {ROWS.map((row, i) => (
           <li
@@ -22,7 +22,7 @@ export function MockParticipants({ highlight, pulse }: Props) {
             }`}
           >
             <span className="min-w-0">
-              <span className="block text-xs font-semibold text-[#0E1548]">{row.name}</span>
+              <span className="block text-xs font-semibold text-[#221C46]">{row.name}</span>
               <span className="block text-[10px] text-slate-500">{row.no}</span>
             </span>
             <span

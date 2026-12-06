@@ -6,9 +6,9 @@ type Props = { highlight?: GuideHighlight; pulse?: boolean };
 export function MockPaymentReviews({ highlight, pulse }: Props) {
   return (
     <div className="space-y-2" aria-hidden>
-      <p className="text-sm font-semibold text-[#0E1548]">Havale incelemeleri</p>
+      <p className="text-sm font-semibold text-[#221C46]">Havale incelemeleri</p>
       <div className="rounded-2xl border border-slate-200 bg-white p-3">
-        <p className="text-xs font-semibold text-[#0E1548]">Mehmet Kaya · ABN-0143</p>
+        <p className="text-xs font-semibold text-[#221C46]">Mehmet Kaya · ABN-0143</p>
         <p className="mt-1 text-[10px] text-slate-500">Dekont · TR12 · 1.250 ₺ · Bekliyor</p>
         <div className="mt-3 flex gap-2">
           <span

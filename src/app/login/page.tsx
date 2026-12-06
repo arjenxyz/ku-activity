@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { FormEvent, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
@@ -323,7 +325,7 @@ export default function LoginPage() {
       title: 'Ekip sayfasına gir',
       body: (
         <>
-          <a href="/ekip" className="font-medium text-[#0E1548] underline">Ekip</a> sayfasından şifre sıfırlama iste.
+          <a href="/ekip" className="font-medium text-ink underline">Ekip</a> sayfasından şifre sıfırlama iste.
         </>
       ),
     },
@@ -363,7 +365,7 @@ export default function LoginPage() {
                     aria-haspopup="dialog"
                     aria-expanded={stepsOpen}
                     onClick={() => setStepsOpen(true)}
-                    className="absolute left-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-[#0E1548] hover:bg-slate-50"
+                    className="absolute left-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-ink hover:bg-slate-50"
                   >
                     <FiInfo className="h-6 w-6" aria-hidden />
                   </button>
@@ -371,13 +373,13 @@ export default function LoginPage() {
                     type="button"
                     aria-label="Kapat"
                     onClick={closeForgot}
-                    className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-[#0E1548] hover:bg-slate-50"
+                    className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-ink hover:bg-slate-50"
                   >
                     <FiX className="h-5 w-5" aria-hidden />
                   </button>
                   <div className="mb-5 flex flex-col items-center text-center">
-                    <BrandMark size="lg" className="mb-3 ring-2 ring-[#0E1548]/10" />
-                    <h2 id="forgot-title" className="text-lg font-bold text-[#0E1548]">{APP_NAME}</h2>
+                    <BrandMark size="lg" className="mb-3 ring-2 ring-[#221C46]/10" />
+                    <h2 id="forgot-title" className="font-display text-xl font-extrabold tracking-tight text-ink">{APP_NAME}</h2>
                     <p className="mt-1 text-xs text-slate-500">{APP_TAGLINE}</p>
                     <p className="mt-3 text-sm font-semibold text-slate-800">Şifremi unuttum</p>
                   </div>
@@ -429,11 +431,11 @@ export default function LoginPage() {
                     <ol className="mt-6 flex flex-col gap-5">
                       {resetSteps.map((step, index) => (
                         <li key={step.title} className="flex gap-3">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#0E1548] text-xs font-semibold text-white">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221C46] text-xs font-semibold text-white">
                             {index + 1}
                           </span>
                           <span>
-                            <p className="text-sm font-semibold text-[#0E1548]">{step.title}</p>
+                            <p className="text-sm font-semibold text-ink">{step.title}</p>
                             <p className="mt-0.5 text-sm leading-relaxed text-slate-600">{step.body}</p>
                           </span>
                         </li>
@@ -452,13 +454,15 @@ export default function LoginPage() {
       : null;
 
   return (
-    <div className={`flex min-h-[100dvh] flex-col items-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 px-4 lg:px-10 ${panel === 'login' ? 'justify-center gap-8 py-6 lg:h-[100dvh] lg:overflow-hidden' : 'overflow-y-auto py-6'}`}>
+    <div className={`flex min-h-[100dvh] flex-col items-center bz-canvas px-4 lg:px-10 ${panel === 'login' ? 'justify-center gap-8 py-6 lg:h-[100dvh] lg:overflow-hidden' : 'overflow-y-auto py-6'}`}>
       <div className={`${cardClass} flex w-full max-w-md flex-col p-6 sm:p-8 ${panel === 'login' ? '' : 'my-auto lg:max-w-3xl'}`}>
           <div className="mb-5 flex flex-col items-center text-center lg:mb-4">
-            <BrandMark size="lg" className="mb-3 ring-2 ring-[#0E1548]/10" />
-            <h1 className="text-lg font-bold text-[#0E1548]">{APP_NAME}</h1>
-            <p className="mt-1 text-xs text-slate-500">{APP_TAGLINE}</p>
-            <p className="mt-3 text-sm font-semibold text-slate-800">{title}</p>
+            <Link href="/" className="mb-3" aria-label="Ana sayfa">
+              <BrandMark size="lg" className="!h-14 !w-14" />
+            </Link>
+            <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">{APP_NAME}</h1>
+            <p className="mt-1 text-xs font-medium text-ink-muted">{APP_TAGLINE}</p>
+            <p className="mt-4 rounded-full bg-grape-50 px-3.5 py-1 text-sm font-semibold text-grape-700">{title}</p>
           </div>
 
           {notice ? (
@@ -583,7 +587,7 @@ export default function LoginPage() {
                 alt=""
                 className="mx-auto h-44 w-44 rounded-2xl bg-white p-2 ring-1 ring-slate-200"
               />
-              <p className="text-sm font-semibold tracking-wide text-[#0E1548]">{pending.approvalCode}</p>
+              <p className="text-sm font-semibold tracking-wide text-ink">{pending.approvalCode}</p>
               <p className="text-xs text-slate-500">QR yalnızca bu onay kodunu taşır. Adın ve öğrenci numaran kodun içinde yoktur.</p>
               <p className="text-sm text-slate-600">Onay bekleniyor…</p>
               <button type="button" className={linkButtonClass} onClick={() => openPanel('login')}>

@@ -37,7 +37,7 @@ function initialsOf(firstName: string, lastName: string) {
 
 function Skeleton() {
   return (
-    <div className="animate-pulse space-y-4 rounded-2xl border border-slate-200/80 bg-white/80 p-5 shadow-sm">
+    <div className="animate-pulse space-y-4 rounded-[1.75rem] border border-grape-100/70 bg-white/80 p-5 shadow-sm">
       <div className="flex items-center gap-3">
         <div className="h-14 w-14 rounded-2xl bg-slate-200" />
         <div className="flex-1 space-y-2">
@@ -237,12 +237,12 @@ export function StudentProfileForm() {
         <span className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-red-50 text-red-600">
           <FiAlertCircle className="h-5 w-5" aria-hidden />
         </span>
-        <p className="mt-3 text-sm font-semibold text-[#0E1548]">Profil açılamadı</p>
+        <p className="mt-3 text-sm font-semibold text-ink">Profil açılamadı</p>
         <p className="mt-1 text-sm text-slate-500">{loadError ?? 'Bilinmeyen hata'}</p>
         <button
           type="button"
           onClick={() => void loadProfile()}
-          className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#2D6AF6] px-4 text-sm font-semibold text-white hover:bg-[#2558d4]"
+          className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#6E56F8] px-4 text-sm font-semibold text-white hover:bg-[#2558d4]"
         >
           <FiRefreshCw className="h-4 w-4" aria-hidden />
           Tekrar dene
@@ -253,7 +253,7 @@ export function StudentProfileForm() {
 
   const yearOptions = classOptions(department);
   const inputBase =
-    'w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-[#0E1548] outline-none transition focus:ring-2 focus:ring-[#2D6AF6]/35';
+    'w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-ink outline-none transition focus:ring-2 focus:ring-[#6E56F8]/35';
   const inputOk = `${inputBase} border-slate-200 focus:border-transparent`;
   const inputBad = `${inputBase} border-red-300 focus:ring-red-200`;
 
@@ -261,9 +261,9 @@ export function StudentProfileForm() {
     <form
       onSubmit={onSubmit}
       noValidate
-      className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm shadow-slate-900/5"
+      className="overflow-hidden rounded-[1.75rem] border border-grape-100/70 bg-white/90 shadow-sm shadow-slate-900/5"
     >
-      <div className="border-b border-slate-100 bg-gradient-to-br from-[#0E1548] to-[#1a3a7a] px-5 py-5 text-white">
+      <div className="border-b border-slate-100 bg-gradient-to-br from-[#221C46] to-[#3A2E7A] px-5 py-5 text-white">
         <div className="flex items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-lg font-bold tracking-wide ring-1 ring-white/20">
             {initialsOf(firstName, lastName)}
@@ -406,7 +406,7 @@ export function StudentProfileForm() {
                 setOtherDepartment(e.target.value);
                 clearFieldError('otherDepartment');
               }}
-              placeholder="Fakülte / bölüm adını yazın"
+              placeholder="Bölüm / program adını yazın"
               maxLength={80}
             />
             {fieldError.otherDepartment ? (
@@ -464,7 +464,7 @@ export function StudentProfileForm() {
         <button
           type="submit"
           disabled={saving || !dirty}
-          className="flex h-12 w-full items-center justify-center rounded-xl bg-[#2D6AF6] text-sm font-semibold text-white shadow-sm shadow-[#2D6AF6]/25 transition hover:bg-[#2558d4] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center rounded-xl bg-[#6E56F8] text-sm font-semibold text-white shadow-sm shadow-[#6E56F8]/25 transition hover:bg-[#2558d4] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? 'Kaydediliyor…' : dirty ? 'Kaydet' : 'Güncel'}
         </button>

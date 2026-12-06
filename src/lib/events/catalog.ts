@@ -114,12 +114,12 @@ const ABANA_PLANNING: EventPlanning = {
     paymentIban: 'TR33 0006 1005 1978 6457 8413 26',
     cashPaymentEnabled: true,
     cashContactName: 'Zeynep Yılmaz',
-    cashContactNote: 'Lojistik sorumlusu — kampüs buluşmasında elden teslim',
+    cashContactNote: 'Lojistik sorumlusu — ilk buluşmada elden teslim',
   },
   transport: {
     provided: true,
     mode: 'Otobüs',
-    departurePlace: 'Kastamonu Üniversitesi Kuzey Kampüs',
+    departurePlace: 'Şehir merkezi buluşma noktası',
     arrivalPlace: 'Abana Merkez',
     durationText: 'Yaklaşık 3 saat 30 dk',
     feeAmount: 0,
@@ -149,7 +149,7 @@ const ABANA_PLANNING: EventPlanning = {
     projectAdvisor: {
       name: 'Dr. Ayşe Demir',
       title: 'Proje danışmanı',
-      contact: 'ornek.danisman@kastamonu.edu.tr',
+      contact: 'danisman@example.com',
     },
     organizers: [
       { name: 'Mehmet Kaya', role: 'Öğrenci koordinatörü' },
@@ -158,7 +158,7 @@ const ABANA_PLANNING: EventPlanning = {
     emergencyContact: '0XXX XXX XX XX (görevli hattı)',
   },
   sponsors: [
-    { name: 'Turizm Fakültesi Öğrenci Kulübü', contribution: 'Organizasyon desteği', url: '' },
+    { name: 'Gezi ve Kültür Topluluğu', contribution: 'Organizasyon desteği', url: '' },
     { name: 'Yerel işletme sponsoru', contribution: 'Ara öğün ikramı', url: '' },
   ],
   requirements: {
@@ -167,7 +167,7 @@ const ABANA_PLANNING: EventPlanning = {
     dressCode: 'Gündüz gezileri için rahat kıyafet',
     otherNotes: 'Alkol taşınması yasaktır. Check-in QR kodunu yanınızda bulundurun.',
   },
-  meetingPoint: 'Kuzey Kampüs otobüs durağının önü, 07:45',
+  meetingPoint: 'Şehir merkezi otobüs durağının önü, 07:45',
 };
 
 const TANISMA_PLANNING: EventPlanning = {
@@ -175,7 +175,7 @@ const TANISMA_PLANNING: EventPlanning = {
   pricing: {
     feeAmount: null,
     currency: 'TRY',
-    feeNotes: 'Ücretsiz kampüs etkinliği',
+    feeNotes: 'Ücretsiz tanışma etkinliği',
     includes: ['İkram', 'Atölye malzemeleri'],
     paymentIban: '',
     cashPaymentEnabled: false,
@@ -192,11 +192,11 @@ const TANISMA_PLANNING: EventPlanning = {
     },
   ],
   team: {
-    projectAdvisor: { name: 'Fakülte Dekanlığı', title: 'Destek', contact: '' },
+    projectAdvisor: { name: 'Topluluk danışmanı', title: 'Destek', contact: '' },
     organizers: [{ name: 'Öğrenci Konseyi', role: 'Organizasyon' }],
     emergencyContact: '',
   },
-  meetingPoint: 'Fakülte konferans salonu girişi',
+  meetingPoint: 'Etkinlik salonu girişi',
 };
 
 /** Seed catalog — runtime mutations live in catalog-store. */
@@ -205,8 +205,8 @@ export const EVENT_CATALOG_SEED: CatalogEvent[] = [
     id: 'abana-2027',
     title: 'Abana 2027',
     description:
-      'Turizm Fakültesi öğrenci gezisi. Kayıt sonrası check-in QR kodun oluşur; etkinlik günü görevliye gösterirsin.',
-    location: 'Abana, Kastamonu',
+      'Üç günlük sahil gezisi. Kayıt sonrası check-in QR kodun oluşur; etkinlik günü görevliye gösterirsin.',
+    location: 'Abana, Karadeniz sahili',
     startsAt: '12 Mayıs 2027',
     endsAt: '14 Mayıs 2027',
     startsAtIso: '2027-05-12T09:00:00+03:00',
@@ -237,9 +237,9 @@ export const EVENT_CATALOG_SEED: CatalogEvent[] = [
   },
   {
     id: 'tanisma-2026',
-    title: 'Turizm Fakültesi Tanışma',
+    title: 'Yeni Dönem Tanışma',
     description: 'Yeni dönem tanışma etkinliği. Tek günlük program; kayıt sonrası QR ile yoklama alınır.',
-    location: 'Kastamonu Üniversitesi',
+    location: 'Şehir merkezi etkinlik salonu',
     startsAt: '18 Ekim 2026',
     endsAt: '18 Ekim 2026',
     startsAtIso: '2026-10-18T13:00:00+03:00',

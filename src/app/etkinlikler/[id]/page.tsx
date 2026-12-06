@@ -32,7 +32,7 @@ export default async function EventDetailPage({ params }: Props) {
     session?.role === 'student' ? getDemoProfile('student')?.studentNo ?? null : null;
 
   return (
-    <div className="min-h-[100dvh] bg-[#e7f3fb] px-4 pb-12 pt-[calc(var(--home-chrome-h,4.5rem)+2rem)] text-slate-900 sm:px-8">
+    <div className="min-h-[100dvh] bz-canvas px-4 pb-12 pt-[calc(var(--home-chrome-h,4.5rem)+2rem)] text-ink sm:px-8">
       <HomeHeader />
       <StudentEventDetail
         event={event}

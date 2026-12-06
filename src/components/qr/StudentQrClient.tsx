@@ -104,7 +104,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
 
   if (selectable.length === 0) {
     return (
-      <div className="mt-8 rounded-2xl border border-slate-200/80 bg-white/70 px-6 py-8 text-center">
+      <div className="mt-8 rounded-[1.75rem] border border-grape-100/70 bg-white/70 px-6 py-8 text-center">
         <p className="text-sm text-slate-600">
           {lockedEventId
             ? 'Bu etkinlik için onaylı kayıt / QR bulunamadı.'
@@ -112,7 +112,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
         </p>
         <Link
           href={lockedEventId ? `/etkinlikler/${lockedEventId}` : '/etkinlikler'}
-          className="mt-4 inline-flex text-sm font-medium text-[#2D6AF6] hover:underline"
+          className="mt-4 inline-flex text-sm font-medium text-[#6E56F8] hover:underline"
         >
           Etkinliğe dön
         </Link>
@@ -126,12 +126,12 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
   return (
     <div className="mt-6 space-y-4">
       {demoHint ? (
-        <p className="rounded-2xl bg-white/70 px-3 py-2 text-center text-xs font-medium text-[#0E1548]">
+        <p className="rounded-2xl bg-white/70 px-3 py-2 text-center text-xs font-medium text-ink">
           Gerçek QR — içerik yalnızca check-in token; ad veya öğrenci no yok.
         </p>
       ) : null}
       {locked ? (
-        <p className="rounded-2xl border border-[#2D6AF6]/20 bg-[#e8f0ff]/60 px-3 py-2 text-center text-xs font-medium text-[#0E1548]">
+        <p className="rounded-2xl border border-[#6E56F8]/20 bg-[#EFEBFF]/60 px-3 py-2 text-center text-xs font-medium text-ink">
           Bu QR yalnızca <span className="font-semibold">{meta?.eventTitle || 'seçili etkinlik'}</span>{' '}
           check-in’inde geçerlidir.
         </p>
@@ -140,7 +140,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
         <label className="block text-sm text-slate-600">
           Kayıt seç
           <select
-            className="mt-1 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-[#0E1548]"
+            className="mt-1 w-full rounded-[1.75rem] border border-grape-100/70 bg-white px-3 py-2.5 text-ink"
             value={selectedId ?? ''}
             onChange={(e) => setSelectedId(e.target.value)}
           >
@@ -153,7 +153,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
         </label>
       ) : null}
       {error ? <p className="text-center text-sm text-red-700">{error}</p> : null}
-      <div className="rounded-2xl border border-slate-200/80 bg-white/70 px-6 py-8 text-center">
+      <div className="rounded-[1.75rem] border border-grape-100/70 bg-white/70 px-6 py-8 text-center">
         {qrSrc ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -166,14 +166,14 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
         ) : (
           <div className="mx-auto h-44 w-44 animate-pulse rounded-2xl bg-slate-100" />
         )}
-        <p className="mt-4 text-sm font-semibold text-[#0E1548]">{meta?.registrationNo}</p>
+        <p className="mt-4 text-sm font-semibold text-ink">{meta?.registrationNo}</p>
         <p className="mt-1 text-xs text-slate-500">{meta?.eventTitle}</p>
         {manualCode ? (
           <div className="mt-4 border-t border-slate-100 pt-4">
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
               Manuel kod
             </p>
-            <p className="mt-1 font-mono text-lg font-semibold tracking-[0.18em] text-[#0E1548]">
+            <p className="mt-1 font-mono text-lg font-semibold tracking-[0.18em] text-ink">
               {manualCode}
             </p>
             <p className="mt-1 text-[11px] text-slate-500">
