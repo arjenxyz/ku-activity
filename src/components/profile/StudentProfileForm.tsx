@@ -251,7 +251,7 @@ export function StudentProfileForm() {
         <button
           type="button"
           onClick={() => void loadProfile()}
-          className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0A59F7] px-4 text-sm font-semibold text-white hover:bg-[#2558d4]"
+          className="mt-4 inline-flex h-10 items-center gap-2 rounded-xl bg-[#0B7F61] px-4 text-sm font-semibold text-white hover:bg-[#2558d4]"
         >
           <FiRefreshCw className="h-4 w-4" aria-hidden />
           Tekrar dene
@@ -262,7 +262,7 @@ export function StudentProfileForm() {
 
   const yearOptions = classOptions(department);
   const inputBase =
-    'w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-ink outline-none transition focus:ring-2 focus:ring-[#0A59F7]/35';
+    'w-full rounded-xl border bg-white px-4 py-2.5 text-sm text-ink outline-none transition focus:ring-2 focus:ring-[#0B7F61]/35';
   const inputOk = `${inputBase} border-slate-200 focus:border-transparent`;
   const inputBad = `${inputBase} border-red-300 focus:ring-red-200`;
 
@@ -272,7 +272,7 @@ export function StudentProfileForm() {
       noValidate
       className="overflow-hidden rounded-[1.75rem] border border-grape-100/70 bg-white/90 shadow-sm shadow-slate-900/5"
     >
-      <div className="border-b border-slate-100 bg-gradient-to-br from-[#16181D] to-[#3A2E7A] px-5 py-5 text-white">
+      <div className="border-b border-slate-100 bg-gradient-to-br from-[#0D1412] to-[#3A2E7A] px-5 py-5 text-white">
         <div className="flex items-center gap-3">
           <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-lg font-bold tracking-wide ring-1 ring-white/20">
             {initialsOf(firstName, lastName)}
@@ -459,7 +459,7 @@ export function StudentProfileForm() {
         <button
           type="submit"
           disabled={saving || !dirty}
-          className="flex h-12 w-full items-center justify-center rounded-xl bg-[#0A59F7] text-sm font-semibold text-white shadow-sm shadow-[#0A59F7]/25 transition hover:bg-[#2558d4] disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-12 w-full items-center justify-center rounded-xl bg-[#0B7F61] text-sm font-semibold text-white shadow-sm shadow-[#0B7F61]/25 transition hover:bg-[#2558d4] disabled:cursor-not-allowed disabled:opacity-50"
         >
           {saving ? 'Kaydediliyor…' : dirty ? 'Kaydet' : 'Güncel'}
         </button>

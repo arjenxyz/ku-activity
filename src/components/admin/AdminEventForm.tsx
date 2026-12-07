@@ -277,9 +277,9 @@ export function AdminEventForm({
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-sm text-slate-600 transition hover:bg-[#E7EEFE] hover:text-[#16181D]"
+                    className="flex items-center gap-2.5 rounded-xl px-2 py-2 text-sm text-slate-600 transition hover:bg-[#D5F3E7] hover:text-[#0D1412]"
                   >
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-semibold text-[#16181D]">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-semibold text-[#0D1412]">
                       {index + 1}
                     </span>
                     <span className="min-w-0 truncate font-medium">{item.label}</span>
@@ -294,7 +294,7 @@ export function AdminEventForm({
           onSubmit={onSubmit}
           className="rounded-[1.35rem] border border-slate-200/80 bg-white shadow-sm"
         >
-          <div className="overflow-hidden rounded-t-[1.35rem] bg-gradient-to-br from-[#16181D] to-[#0A59F7] px-4 py-3.5 text-white sm:px-5 sm:py-4">
+          <div className="overflow-hidden rounded-t-[1.35rem] bg-gradient-to-br from-[#0D1412] to-[#0B7F61] px-4 py-3.5 text-white sm:px-5 sm:py-4">
             <h1 className="text-lg font-semibold tracking-tight sm:text-xl">
               {mode === 'edit' ? 'Etkinliği düzenle' : 'Etkinlik oluştur'}
             </h1>
@@ -305,7 +305,7 @@ export function AdminEventForm({
 
           <div className="space-y-4 p-3 sm:space-y-6 sm:p-6 lg:p-7">
           <section id="sec-1" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">1 · Temel bilgiler</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">1 · Temel bilgiler</h2>
             <div>
               <label htmlFor="title" className={labelClass}>Başlık</label>
               <input id="title" required className={inputClass} value={form.title} onChange={(e) => patch('title', e.target.value)} placeholder="Abana 2028" />
@@ -327,7 +327,7 @@ export function AdminEventForm({
           </section>
 
           <section id="sec-2" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">2 · Tarih ve kontenjan</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">2 · Tarih ve kontenjan</h2>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <div className="min-w-0">
                 <label htmlFor="starts" className={labelClass}>Başlangıç</label>
@@ -364,10 +364,10 @@ export function AdminEventForm({
 
           <section id="sec-3" className={sectionClass}>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#16181D]">3 · Program günleri</h2>
+              <h2 className="text-sm font-semibold text-[#0D1412]">3 · Program günleri</h2>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 text-sm font-medium text-[#0A59F7]"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#0B7F61]"
                 onClick={() => patch('days', [...form.days, { label: `Gün ${form.days.length + 1}`, dateIso: form.startsAtIso }])}
               >
                 <FiPlus className="h-4 w-4" /> Gün ekle
@@ -396,10 +396,10 @@ export function AdminEventForm({
 
           <section id="sec-4" className={sectionClass}>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#16181D]">4 · Aktiviteler</h2>
+              <h2 className="text-sm font-semibold text-[#0D1412]">4 · Aktiviteler</h2>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 text-sm font-medium text-[#0A59F7]"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#0B7F61]"
                 onClick={() => patch('activities', [...form.activities, { dayIndex: 0, title: '', startsAt: '' }])}
               >
                 <FiPlus className="h-4 w-4" /> Aktivite ekle
@@ -426,7 +426,7 @@ export function AdminEventForm({
           </section>
 
           <section id="sec-5" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">5 · Ücret ve dahil olanlar</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">5 · Ücret ve dahil olanlar</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="feeAmount" className={labelClass}>Katılım ücreti (TRY)</label>
@@ -536,7 +536,7 @@ export function AdminEventForm({
                 <p className={labelClass}>Ücrete dahil</p>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-[#0A59F7]"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-[#0B7F61]"
                   onClick={() =>
                     patchPlanning((p) => ({
                       ...p,
@@ -581,7 +581,7 @@ export function AdminEventForm({
           </section>
 
           <section id="sec-6" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">6 · Ulaşım</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">6 · Ulaşım</h2>
             <label className="flex items-center gap-2 text-sm text-slate-700">
               <input
                 type="checkbox"
@@ -705,7 +705,7 @@ export function AdminEventForm({
           </section>
 
           <section id="sec-7" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">7 · Konaklama</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">7 · Konaklama</h2>
             <label className="flex items-center gap-2 text-sm text-slate-700">
               <input
                 type="checkbox"
@@ -829,10 +829,10 @@ export function AdminEventForm({
 
           <section id="sec-8" className={sectionClass}>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#16181D]">8 · Yemek planı</h2>
+              <h2 className="text-sm font-semibold text-[#0D1412]">8 · Yemek planı</h2>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 text-sm font-medium text-[#0A59F7]"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#0B7F61]"
                 onClick={() =>
                   patchPlanning((p) => ({
                     ...p,
@@ -922,7 +922,7 @@ export function AdminEventForm({
           </section>
 
           <section id="sec-9" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">9 · Ekip ve danışman</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">9 · Ekip ve danışman</h2>
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
                 <label htmlFor="advisorName" className={labelClass}>Proje danışmanı</label>
@@ -995,7 +995,7 @@ export function AdminEventForm({
                 <p className={labelClass}>Organizatörler</p>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-[#0A59F7]"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-[#0B7F61]"
                   onClick={() =>
                     patchPlanning((p) => ({
                       ...p,
@@ -1056,10 +1056,10 @@ export function AdminEventForm({
 
           <section id="sec-10" className={sectionClass}>
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#16181D]">10 · Sponsorlar</h2>
+              <h2 className="text-sm font-semibold text-[#0D1412]">10 · Sponsorlar</h2>
               <button
                 type="button"
-                className="inline-flex items-center gap-1 text-sm font-medium text-[#0A59F7]"
+                className="inline-flex items-center gap-1 text-sm font-medium text-[#0B7F61]"
                 onClick={() =>
                   patchPlanning((p) => ({
                     ...p,
@@ -1122,7 +1122,7 @@ export function AdminEventForm({
           </section>
 
           <section id="sec-11" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">11 · Katılım şartları</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">11 · Katılım şartları</h2>
             <div>
               <label htmlFor="meetingPoint" className={labelClass}>Buluşma noktası</label>
               <input
@@ -1139,7 +1139,7 @@ export function AdminEventForm({
                 <p className={labelClass}>Gerekli belgeler</p>
                 <button
                   type="button"
-                  className="inline-flex items-center gap-1 text-sm font-medium text-[#0A59F7]"
+                  className="inline-flex items-center gap-1 text-sm font-medium text-[#0B7F61]"
                   onClick={() =>
                     patchPlanning((p) => ({
                       ...p,
@@ -1238,7 +1238,7 @@ export function AdminEventForm({
           <section id="sec-12" className={sectionClass}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-[#16181D]">12 · Geçiş kartları</h2>
+                <h2 className="text-sm font-semibold text-[#0D1412]">12 · Geçiş kartları</h2>
                 <p className="mt-1 text-xs text-slate-500">
                   Öğrenci sırayla bu kartları görür. Görevli okutunca bir sonraki karta geçer
                   (ör. otobüs, konaklama, alan girişi).
@@ -1246,7 +1246,7 @@ export function AdminEventForm({
               </div>
               <button
                 type="button"
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-[#16181D] hover:bg-slate-50"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-[#0D1412] hover:bg-slate-50"
                 onClick={() =>
                   patch('checkCards', [
                     ...form.checkCards,
@@ -1261,7 +1261,7 @@ export function AdminEventForm({
             <div className="space-y-2">
               {form.checkCards.map((card, index) => (
                 <div key={`cc-${index}`} className="flex items-center gap-2">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-xs font-bold text-[#16181D] ring-1 ring-slate-200">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-xs font-bold text-[#0D1412] ring-1 ring-slate-200">
                     {index + 1}
                   </span>
                   <input
@@ -1294,7 +1294,7 @@ export function AdminEventForm({
           </section>
 
           <section id="sec-13" className={sectionClass}>
-            <h2 className="text-sm font-semibold text-[#16181D]">13 · Yayın durumu</h2>
+            <h2 className="text-sm font-semibold text-[#0D1412]">13 · Yayın durumu</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="status" className={labelClass}>Durum</label>

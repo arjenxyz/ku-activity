@@ -156,7 +156,7 @@ export function StaffCheckInClient({
     return (
       <div className="space-y-4">
         <div className={`${cardClass} p-4`} role="status">
-          <p className="text-sm font-medium text-[#16181D]">{attendanceMessages.noAssignedEvents}</p>
+          <p className="text-sm font-medium text-[#0D1412]">{attendanceMessages.noAssignedEvents}</p>
           <p className="mt-1 text-xs text-slate-500">
             Bir yönetici seni etkinliğe atadığında burada görünecek.
           </p>
@@ -170,7 +170,7 @@ export function StaffCheckInClient({
     <div className="space-y-4">
       <div className={`${cardClass} space-y-3 p-4`}>
         {lockedEventId ? (
-          <p className="text-sm font-medium text-[#16181D]">
+          <p className="text-sm font-medium text-[#0D1412]">
             {event?.title ?? 'Etkinlik'}
           </p>
         ) : (
@@ -223,7 +223,7 @@ export function StaffCheckInClient({
           ) : (
             <button
               type="button"
-              className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-[#16181D]"
+              className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-[#0D1412]"
               onClick={() => void stopScan()}
             >
               Kamerayı kapat
@@ -259,7 +259,7 @@ export function StaffCheckInClient({
         {error ? <p className="text-sm text-red-700">{error}</p> : null}
         {result?.ok ? (
           <div className={`${cardClass} p-4 ${result.duplicate ? 'ring-1 ring-amber-300' : 'ring-1 ring-emerald-300'}`}>
-            <p className="font-semibold text-[#16181D]">{result.message}</p>
+            <p className="font-semibold text-[#0D1412]">{result.message}</p>
             <p className="mt-2 text-sm text-slate-700">
               {result.name} · {result.registrationNo}
             </p>
@@ -268,7 +268,7 @@ export function StaffCheckInClient({
               {result.dayLabel ? ` · ${result.dayLabel}` : ''}
             </p>
             {result.checkCardName ? (
-              <p className="mt-2 text-sm font-medium text-[#16181D]">
+              <p className="mt-2 text-sm font-medium text-[#0D1412]">
                 Okutulan: {result.checkCardName}
                 {result.nextCheckCardName
                   ? ` → sıradaki: ${result.nextCheckCardName}`

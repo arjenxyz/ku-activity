@@ -16,12 +16,12 @@ import type { PresentedRegistration } from '@/lib/registrations/present';
 
 const THEMES: Record<string, { band: string; glow: string; mark: string }> = {
   'abana-2027': {
-    band: 'from-[#16181D] via-[#3A2E7A] to-[#0A59F7]',
+    band: 'from-[#0D1412] via-[#3A2E7A] to-[#0B7F61]',
     glow: 'bg-sky-300/35',
     mark: 'Sahil',
   },
   'tanisma-2026': {
-    band: 'from-[#16181D] via-[#342B66] to-[#5B4BA6]',
+    band: 'from-[#0D1412] via-[#342B66] to-[#5B4BA6]',
     glow: 'bg-sky-200/30',
     mark: 'Tanışma',
   },
@@ -30,7 +30,7 @@ const THEMES: Record<string, { band: string; glow: string; mark: string }> = {
 function themeFor(id: string) {
   return (
     THEMES[id] ?? {
-      band: 'from-[#16181D] to-[#0A59F7]',
+      band: 'from-[#0D1412] to-[#0B7F61]',
       glow: 'bg-sky-200/30',
       mark: 'Etkinlik',
     }
@@ -70,7 +70,7 @@ export function StudentEventDetail({
     <div className={`mx-auto w-full max-w-6xl ${mine ? '' : 'pb-16 sm:pb-20'}`}>
       <Link
         href="/etkinlikler"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0A59F7] hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0B7F61] hover:underline"
       >
         <FiArrowLeft className="h-4 w-4" aria-hidden />
         Etkinlikler
@@ -90,7 +90,7 @@ export function StudentEventDetail({
         <div className="border-b border-slate-100 bg-white px-5 py-5 sm:px-6">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-[#E7EEFE] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0A59F7]">
+              <span className="rounded-full bg-[#D5F3E7] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0B7F61]">
                 {theme.mark}
               </span>
               <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-medium text-slate-600">
@@ -128,11 +128,11 @@ export function StudentEventDetail({
 
             <ul className="mt-4 grid gap-2 sm:grid-cols-3">
               <li className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-sm text-slate-600">
-                <FiMapPin className="h-4 w-4 shrink-0 text-[#0A59F7]" aria-hidden />
+                <FiMapPin className="h-4 w-4 shrink-0 text-[#0B7F61]" aria-hidden />
                 <span className="min-w-0 truncate">{event.location}</span>
               </li>
               <li className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-slate-200 bg-slate-50/80 px-3 py-2.5 text-sm text-slate-600">
-                <FiCalendar className="h-4 w-4 shrink-0 text-[#0A59F7]" aria-hidden />
+                <FiCalendar className="h-4 w-4 shrink-0 text-[#0B7F61]" aria-hidden />
                 <span className="min-w-0 truncate">{dateLabel}</span>
               </li>
               <li className="flex min-w-0 items-center gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50/70 px-3 py-2.5 text-sm text-emerald-800">
@@ -207,7 +207,7 @@ function EventDetailBody({ event }: { event: CatalogEvent }) {
   return (
     <>
       <section className="rounded-3xl border border-grape-100 bg-gradient-to-br from-grape-50/80 to-white p-5 sm:p-6">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A59F7]">Hakkında</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B7F61]">Hakkında</p>
         <p className="mt-3 text-[15px] leading-relaxed text-slate-700">{event.description}</p>
       </section>
 
@@ -223,7 +223,7 @@ function EventDetailBody({ event }: { event: CatalogEvent }) {
             );
             return (
               <li key={day.id} className="relative pl-10">
-                <span className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#0A59F7]/25 bg-[#E7EEFE] text-xs font-semibold text-[#0A59F7]">
+                <span className="absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full border border-[#0B7F61]/25 bg-[#D5F3E7] text-xs font-semibold text-[#0B7F61]">
                   {index + 1}
                 </span>
                 <div className="rounded-[1.75rem] border border-grape-100/70 bg-white px-3.5 py-3 shadow-sm shadow-slate-900/[0.03] sm:px-4">
@@ -241,7 +241,7 @@ function EventDetailBody({ event }: { event: CatalogEvent }) {
                           className="flex items-start gap-2.5 text-sm text-slate-700"
                         >
                           <span className="mt-0.5 inline-flex min-w-[3.25rem] items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-ink ring-1 ring-slate-200">
-                            <FiClock className="h-3 w-3 text-[#0A59F7]" aria-hidden />
+                            <FiClock className="h-3 w-3 text-[#0B7F61]" aria-hidden />
                             {activity.startsAt || '—'}
                           </span>
                           <span className="min-w-0 leading-snug">{activity.title}</span>

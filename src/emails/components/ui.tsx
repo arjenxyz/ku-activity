@@ -22,26 +22,26 @@ import { formatRange, type EmailLocale } from '@/lib/email/format';
  * istemcileri CSS değişkeni ve çoğu medya sorgusunu desteklemediği için stiller satır içi.
  */
 export const colors = {
-  ink: '#16181D',
-  inkSoft: '#3F444C',
+  ink: '#0D1412',
+  inkSoft: '#36403D',
   inkMuted: '#5C6066', // beyaz üstünde 4.5:1'in üstünde
-  grape50: '#F2F6FE',
-  grape100: '#E7EEFE',
-  grape200: '#C9DAFD',
-  grape600: '#0A59F7',
-  grape700: '#0848C7',
+  grape50: '#EEFAF5',
+  grape100: '#D5F3E7',
+  grape200: '#A9E6D0',
+  grape600: '#0B7F61',
+  grape700: '#0A654E',
   sun100: '#FDF3E1',
   sun500: '#C98A16',
   mint100: '#E3F5EA',
   mint600: '#178A45',
   blush100: '#FDECEE',
   blush400: '#E5484D',
-  page: '#F1F3F5',
+  page: '#F4F1EA',
   white: '#FFFFFF',
 } as const;
 
 const fontStack = "'Inter', 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
-const displayStack = "'Plus Jakarta Sans', 'Lexend', 'Segoe UI', Helvetica, Arial, sans-serif";
+const displayStack = "'Bricolage Grotesque', 'Lexend', 'Segoe UI', Helvetica, Arial, sans-serif";
 
 export type Tone = 'grape' | 'sun' | 'mint' | 'blush';
 

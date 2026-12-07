@@ -133,7 +133,7 @@ export function AdminTeamRoster() {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-sm font-semibold text-[#16181D]">Ekip üyeleri</h2>
+        <h2 className="text-sm font-semibold text-[#0D1412]">Ekip üyeleri</h2>
         <p className="mt-0.5 text-xs text-slate-500">
           /ekip sayfasındaki yüzler. Manuel ekle veya kayıtlı kişiyi ata.
         </p>
@@ -145,11 +145,11 @@ export function AdminTeamRoster() {
         ) : (
           members.map((member) => (
             <li key={member.id} className="flex items-center gap-2.5 px-3 py-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#16181D] text-xs font-semibold text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#0D1412] text-xs font-semibold text-white">
                 {member.name.slice(0, 1).toLocaleUpperCase('tr')}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-[#16181D]">{member.name}</p>
+                <p className="truncate text-sm font-medium text-[#0D1412]">{member.name}</p>
                 <p className="truncate text-[11px] text-slate-500">
                   {member.role} · {member.handle}
                   {member.profileKey ? ' · kayıtlı' : ' · manuel'}
@@ -182,25 +182,25 @@ export function AdminTeamRoster() {
           value={manualName}
           onChange={(e) => setManualName(e.target.value)}
           placeholder="Ad"
-          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#0A59F7]"
+          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#0B7F61]"
         />
         <input
           value={manualRole}
           onChange={(e) => setManualRole(e.target.value)}
           placeholder="Rol (ör. Kayıt onayı)"
-          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#0A59F7]"
+          className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#0B7F61]"
         />
         <textarea
           rows={2}
           value={manualAbout}
           onChange={(e) => setManualAbout(e.target.value)}
           placeholder="Kısa açıklama"
-          className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm outline-none focus:border-[#0A59F7]"
+          className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm outline-none focus:border-[#0B7F61]"
         />
         <button
           type="submit"
           disabled={busy || !manualName.trim()}
-          className="h-9 w-full rounded-lg bg-[#16181D] text-xs font-semibold text-white disabled:opacity-50"
+          className="h-9 w-full rounded-lg bg-[#0D1412] text-xs font-semibold text-white disabled:opacity-50"
         >
           Üye ekle
         </button>
@@ -224,7 +224,7 @@ export function AdminTeamRoster() {
               required
               value={personId}
               onChange={(e) => setPersonId(e.target.value)}
-              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm outline-none focus:border-[#0A59F7]"
+              className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-sm outline-none focus:border-[#0B7F61]"
             >
               <option value="">Kişi seç…</option>
               {assignable.map((person) => (
@@ -238,12 +238,12 @@ export function AdminTeamRoster() {
               value={assignRole}
               onChange={(e) => setAssignRole(e.target.value)}
               placeholder="Rol (isteğe bağlı)"
-              className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#0A59F7]"
+              className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#0B7F61]"
             />
             <button
               type="submit"
               disabled={busy || !personId}
-              className="h-9 w-full rounded-lg border border-slate-200 text-xs font-semibold text-[#16181D] hover:bg-slate-50 disabled:opacity-50"
+              className="h-9 w-full rounded-lg border border-slate-200 text-xs font-semibold text-[#0D1412] hover:bg-slate-50 disabled:opacity-50"
             >
               Ekibe ata
             </button>

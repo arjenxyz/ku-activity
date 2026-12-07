@@ -60,7 +60,7 @@ export function MockSideNav({ mode, highlight, pulse, compact }: Props) {
           const Icon = item.icon;
           return (
             <li key={item.id} className={hlClass(item.id, highlight, pulse)}>
-              <span className="flex items-center gap-2 px-2 py-1.5 text-[#16181D]">
+              <span className="flex items-center gap-2 px-2 py-1.5 text-[#0D1412]">
                 <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 <span className="truncate text-xs font-medium">{item.label}</span>
               </span>

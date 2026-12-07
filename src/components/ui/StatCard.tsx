@@ -12,7 +12,7 @@ export const StatCard = ({
   title,
   value,
   icon,
-  color = 'bg-slate-100 text-[#16181D]',
+  color = 'bg-slate-100 text-[#0D1412]',
 }: StatCardProps) => {
   return (
     <div className="rounded-xl bg-white p-4 shadow dark:bg-gray-800 dark:shadow-md">

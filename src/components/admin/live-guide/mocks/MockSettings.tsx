@@ -6,11 +6,11 @@ type Props = { highlight?: GuideHighlight; pulse?: boolean };
 export function MockSettings({ highlight, pulse }: Props) {
   return (
     <div className="space-y-3" aria-hidden>
-      <p className="text-sm font-semibold text-[#16181D]">Ayarlar</p>
+      <p className="text-sm font-semibold text-[#0D1412]">Ayarlar</p>
       <div
         className={`rounded-xl border border-slate-200 bg-white px-3 py-3 ${hlClass('settings-pref', highlight, pulse)}`}
       >
-        <p className="text-xs font-medium text-[#16181D]">Bildirim tercihleri</p>
+        <p className="text-xs font-medium text-[#0D1412]">Bildirim tercihleri</p>
         <p className="mt-1 text-[10px] text-slate-500">Demo hesap — gerçek kullanıcı oluşturmaz</p>
       </div>
       <p className="text-[10px] text-slate-500">

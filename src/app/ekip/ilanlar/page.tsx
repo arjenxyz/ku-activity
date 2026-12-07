@@ -52,11 +52,11 @@ export default function TeamOpeningsPage() {
     <div className="min-h-[100dvh] bz-canvas px-4 pb-12 pt-[calc(var(--home-chrome-h,4.5rem)+1.5rem)] text-ink sm:px-8">
       <HomeHeader />
       <main className="mx-auto w-full max-w-5xl">
-        <Link href="/ekip" className="inline-flex items-center gap-2 text-sm font-medium text-[#0A59F7] hover:underline">
+        <Link href="/ekip" className="inline-flex items-center gap-2 text-sm font-medium text-[#0B7F61] hover:underline">
           <FiArrowLeft className="h-4 w-4" aria-hidden /> Ekip sayfasına dön
         </Link>
         <div className="mt-8 max-w-2xl">
-          <span className="inline-flex items-center gap-2 rounded-full bg-[#E7EEFE] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0A59F7]">
+          <span className="inline-flex items-center gap-2 rounded-full bg-[#D5F3E7] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B7F61]">
             <FiBriefcase className="h-3.5 w-3.5" aria-hidden /> Gönüllü fırsatları
           </span>
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
@@ -73,9 +73,9 @@ export default function TeamOpeningsPage() {
           <ul className="mt-10 grid gap-4 md:grid-cols-2">
             {openings.map((opening) => (
               <li key={opening.id}>
-                <article className="group h-full rounded-[1.75rem] border border-grape-100/70 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#0A59F7]/35 hover:shadow-lg hover:shadow-grape-900/[0.08] sm:p-6">
+                <article className="group h-full rounded-[1.75rem] border border-grape-100/70 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:border-[#0B7F61]/35 hover:shadow-lg hover:shadow-grape-900/[0.08] sm:p-6">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E7EEFE] text-[#0A59F7]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#D5F3E7] text-[#0B7F61]">
                       <FiUsers className="h-5 w-5" aria-hidden />
                     </span>
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
@@ -87,12 +87,12 @@ export default function TeamOpeningsPage() {
                     {opening.description || 'Gönüllü ekibimizin bir parçası olmak için başvurunu ilet.'}
                   </p>
                   <div className="mt-5 flex items-center gap-2 text-xs text-slate-500">
-                    <FiCalendar className="h-4 w-4 text-[#0A59F7]" aria-hidden />
+                    <FiCalendar className="h-4 w-4 text-[#0B7F61]" aria-hidden />
                     Başvurular değerlendiriliyor
                   </div>
                   <Link
                     href={`/ekip/ilanlar/${opening.id}`}
-                    className="mt-6 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#16181D] text-sm font-semibold text-white transition hover:bg-[#342B66]"
+                    className="mt-6 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#0D1412] text-sm font-semibold text-white transition hover:bg-[#342B66]"
                   >
                     İlanı incele ve başvur <FiArrowUpRight className="h-4 w-4" aria-hidden />
                   </Link>

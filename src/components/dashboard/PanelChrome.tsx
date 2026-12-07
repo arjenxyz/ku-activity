@@ -67,12 +67,12 @@ function PanelSessionCard({ compact }: { compact?: boolean }) {
     <div
       className={`flex items-center gap-2.5 ${compact ? 'px-1 py-1' : 'px-1 py-0.5'}`}
     >
-      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#16181D] text-white">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#0D1412] text-white">
         <FiUser className="h-3.5 w-3.5" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate font-semibold text-[#16181D] ${
+          className={`block truncate font-semibold text-[#0D1412] ${
             session ? 'text-sm' : 'text-sm text-slate-400'
           }`}
         >
@@ -118,13 +118,13 @@ function NavLinkRow({
   return (
     <Link
       href={item.href}
-      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[#16181D] transition ${
-        active ? 'bg-[#E7EEFE] font-semibold' : 'font-medium hover:bg-slate-50'
+      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[#0D1412] transition ${
+        active ? 'bg-[#D5F3E7] font-semibold' : 'font-medium hover:bg-slate-50'
       }`}
       onClick={onNavigate}
     >
       <Icon
-        className={`h-4 w-4 shrink-0 ${active ? 'text-[#0A59F7]' : 'text-slate-500'}`}
+        className={`h-4 w-4 shrink-0 ${active ? 'text-[#0B7F61]' : 'text-slate-500'}`}
         aria-hidden
       />
       <span className="min-w-0 flex-1 truncate text-sm">{item.label}</span>
@@ -233,7 +233,7 @@ function NavLinksBody({
           <button
             type="button"
             onClick={() => setForceRoot(true)}
-            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[#16181D] hover:bg-slate-50"
+            className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-left text-[#0D1412] hover:bg-slate-50"
           >
             <FiArrowLeft className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
             <span className="min-w-0 flex-1">
@@ -314,7 +314,7 @@ function MobileDrawer({
       >
         <button
           type="button"
-          className="absolute inset-0 bg-[#16181D]/60 backdrop-blur-2xl"
+          className="absolute inset-0 bg-[#0D1412]/60 backdrop-blur-2xl"
           aria-label="Menüyü kapat"
           onClick={() => setMenuOpen(false)}
         />
@@ -360,7 +360,7 @@ function DesktopSidebar({
       <div className="flex h-14 shrink-0 items-center gap-2.5 border-b border-slate-100 px-4">
         <Link href={homeHref} className="flex min-w-0 items-center gap-2.5" aria-label={APP_SHORT_NAME}>
           <BrandMark size="sm" className="!h-8 !w-8" />
-          <span className="truncate text-sm font-bold tracking-tight text-[#16181D]">
+          <span className="truncate text-sm font-bold tracking-tight text-[#0D1412]">
             {APP_SHORT_NAME}
           </span>
         </Link>

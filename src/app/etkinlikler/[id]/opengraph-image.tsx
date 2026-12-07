@@ -43,13 +43,13 @@ async function appIconDataUrl(): Promise<string | null> {
 }
 
 // Buluşuruz tokens (tailwind.config.ts): ink, grape, sun, mint, canvas.
-const INK = '#16181D';
-const INK_SOFT = '#3F444C';
-const GRAPE_600 = '#0A59F7';
-const GRAPE_100 = '#E7EEFE';
+const INK = '#0D1412';
+const INK_SOFT = '#36403D';
+const GRAPE_600 = '#0B7F61';
+const GRAPE_100 = '#D5F3E7';
 const SUN_300 = '#FFD979';
 const MINT_100 = '#DDF8EE';
-const CANVAS = '#F1F3F5';
+const CANVAS = '#F4F1EA';
 
 function clamp(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;

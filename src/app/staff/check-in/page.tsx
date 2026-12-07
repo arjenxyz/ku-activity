@@ -15,13 +15,13 @@ export default async function StaffCheckInPage({ searchParams }: Props) {
       <div className="flex items-center gap-2">
         <Link
           href={`/staff/events/${eventId}`}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#16181D]"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#0D1412]"
           aria-label="Çalışma alanına dön"
         >
           <FiArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-lg font-semibold text-[#16181D]">Check-in</h1>
+          <h1 className="text-lg font-semibold text-[#0D1412]">Check-in</h1>
           <p className="text-xs text-slate-500">Bu etkinlik için QR yoklama.</p>
         </div>
       </div>

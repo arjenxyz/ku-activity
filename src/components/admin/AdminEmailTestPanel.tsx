@@ -93,9 +93,9 @@ export function AdminEmailTestPanel() {
             const row = rows[`${t.group}:${t.kind}:${locale}`] ?? { state: 'idle' };
             const isSelected = selected?.group === t.group && selected.kind === t.kind;
             return (
-              <li key={`${t.group}:${t.kind}`} className={`flex flex-wrap items-center gap-2 px-3 py-2.5 ${isSelected ? 'bg-[#F2F6FE]' : ''}`}>
+              <li key={`${t.group}:${t.kind}`} className={`flex flex-wrap items-center gap-2 px-3 py-2.5 ${isSelected ? 'bg-[#EEFAF5]' : ''}`}>
                 <button type="button" onClick={() => setSelected(t)} className="min-w-0 flex-1 text-left">
-                  <span className="block truncate text-sm font-medium text-[#16181D]">{t.label}</span>
+                  <span className="block truncate text-sm font-medium text-[#0D1412]">{t.label}</span>
                   <span className="block truncate font-mono text-[11px] text-slate-500">{t.kind}</span>
                   {row.message ? (
                     <span className={`block text-xs ${row.state === 'error' ? 'text-red-600' : 'text-emerald-700'}`}>{row.message}</span>
@@ -104,7 +104,7 @@ export function AdminEmailTestPanel() {
                 <button
                   type="button"
                   onClick={() => setSelected(t)}
-                  className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-[#16181D] hover:bg-slate-50"
+                  className="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-[#0D1412] hover:bg-slate-50"
                 >
                   Önizle
                 </button>
@@ -112,7 +112,7 @@ export function AdminEmailTestPanel() {
                   type="button"
                   disabled={!canSend || row.state === 'sending'}
                   onClick={() => void send(t)}
-                  className="rounded-lg bg-[#0A59F7] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
+                  className="rounded-lg bg-[#0B7F61] px-2.5 py-1.5 text-xs font-semibold text-white disabled:opacity-40"
                 >
                   {row.state === 'sending' ? 'Gönderiliyor…' : 'Kendime gönder'}
                 </button>
@@ -126,7 +126,7 @@ export function AdminEmailTestPanel() {
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="text-base font-semibold tracking-tight text-[#16181D]">E-posta testi</h1>
+        <h1 className="text-base font-semibold tracking-tight text-[#0D1412]">E-posta testi</h1>
         <p className="mt-0.5 text-xs text-slate-500">
           Her şablonu örnek veriyle önizle ve yalnızca kendi onaylı adresine gönder. Test e-postalarının konusu
           [TEST] ile başlar; gerçek bildirim kuyruğuna yazılmaz.
@@ -139,7 +139,7 @@ export function AdminEmailTestPanel() {
         <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-600">
           <p>
             Alıcı:{' '}
-            <strong className="text-[#16181D]">
+            <strong className="text-[#0D1412]">
               {status.recipient ?? (status.demo ? 'demo oturumunda gönderim yok' : 'onaylı e-posta bulunamadı')}
             </strong>
           </p>
@@ -166,7 +166,7 @@ export function AdminEmailTestPanel() {
             key={l}
             type="button"
             onClick={() => setLocale(l)}
-            className={`rounded-full px-3 py-1 font-semibold ${locale === l ? 'bg-[#16181D] text-white' : 'border border-slate-200 text-[#16181D]'}`}
+            className={`rounded-full px-3 py-1 font-semibold ${locale === l ? 'bg-[#0D1412] text-white' : 'border border-slate-200 text-[#0D1412]'}`}
           >
             {l === 'tr' ? 'Türkçe' : 'English'}
           </button>
@@ -180,14 +180,14 @@ export function AdminEmailTestPanel() {
         </div>
         <div className="lg:sticky lg:top-4 lg:self-start">
           <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <div className="border-b border-slate-100 px-3 py-2 text-xs font-semibold text-[#16181D]">
+            <div className="border-b border-slate-100 px-3 py-2 text-xs font-semibold text-[#0D1412]">
               Önizleme{selected ? ` · ${selected.label} · ${locale.toUpperCase()}` : ''}
             </div>
             <iframe
               title="E-posta önizlemesi"
               sandbox=""
               srcDoc={previewHtml}
-              className="h-[70vh] w-full bg-[#F1F3F5]"
+              className="h-[70vh] w-full bg-[#F4F1EA]"
             />
           </div>
         </div>

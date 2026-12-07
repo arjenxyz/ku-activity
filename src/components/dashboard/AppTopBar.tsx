@@ -57,9 +57,9 @@ export function AppTopBar({ homeHref, menuOpen, onToggleMenu }: Props) {
         <Link href={brandHref} className="flex min-w-0 items-center gap-2.5" aria-label={brandLabel}>
           <BrandMark size="sm" className="!h-9 !w-9" />
           <span className="min-w-0">
-            <span className="block truncate text-sm font-bold text-[#16181D]">{title}</span>
+            <span className="block truncate text-sm font-bold text-[#0D1412]">{title}</span>
             {subtitle ? (
-              <span className="block truncate text-[10px] text-slate-500 hover:text-[#0A59F7]">
+              <span className="block truncate text-[10px] text-slate-500 hover:text-[#0B7F61]">
                 {subtitle}
               </span>
             ) : null}
@@ -77,17 +77,17 @@ export function AppTopBar({ homeHref, menuOpen, onToggleMenu }: Props) {
               onClick={onToggleMenu}
             >
               <span
-                className={`block h-0.5 w-5 rounded-sm bg-[#16181D] transition ${
+                className={`block h-0.5 w-5 rounded-sm bg-[#0D1412] transition ${
                   menuOpen ? 'translate-y-1 rotate-45' : ''
                 }`}
               />
               <span
-                className={`my-1 block h-0.5 w-5 rounded-sm bg-[#16181D] transition ${
+                className={`my-1 block h-0.5 w-5 rounded-sm bg-[#0D1412] transition ${
                   menuOpen ? 'opacity-0' : ''
                 }`}
               />
               <span
-                className={`block h-0.5 w-5 rounded-sm bg-[#16181D] transition ${
+                className={`block h-0.5 w-5 rounded-sm bg-[#0D1412] transition ${
                   menuOpen ? '-translate-y-1 -rotate-45' : ''
                 }`}
               />

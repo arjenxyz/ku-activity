@@ -1,2 +1,2 @@
 /** PWA ikon/manifest önbelleğini kırmak için — değişince artır */
-export const PWA_ASSET_VERSION = '2';
+export const PWA_ASSET_VERSION = '3';

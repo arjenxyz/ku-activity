@@ -13,7 +13,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="relative min-h-[100dvh] overflow-hidden bz-canvas px-4 pb-12 pt-[calc(var(--home-chrome-h,4.5rem)+2rem)] text-ink sm:px-8">
-      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(10,89,247,0.12),_transparent_60%)]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-72 bg-[radial-gradient(ellipse_at_top,_rgba(11,127,97,0.12),_transparent_60%)]" />
       <HomeHeader />
       <div className="relative mx-auto w-full max-w-lg">
         {isStaff ? (
@@ -21,7 +21,7 @@ export default async function ProfilePage() {
         ) : (
           <>
             <header className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0A59F7]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#0B7F61]">
                 Hesabım
               </p>
               <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">Profil</h1>

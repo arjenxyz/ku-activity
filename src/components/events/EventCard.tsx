@@ -62,7 +62,7 @@ export function EventCard({
 
         <div className="-mt-6 rounded-t-[1.5rem] bg-white px-5 pb-2 pt-5 sm:px-6">
           <div className="relative flex items-center justify-between gap-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A59F7]">Kayıt</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0B7F61]">Kayıt</p>
             <span
               className={`inline-flex shrink-0 items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold shadow-sm ring-1 ${
                 awaitingFee
@@ -92,11 +92,11 @@ export function EventCard({
 
           <div className="mt-4 space-y-2 text-sm text-ink-soft">
             <p className="flex items-center gap-2.5">
-              <FiMapPin className="h-4 w-4 shrink-0 text-[#0A59F7]" aria-hidden />
+              <FiMapPin className="h-4 w-4 shrink-0 text-[#0B7F61]" aria-hidden />
               <span className="truncate">{event.location}</span>
             </p>
             <p className="flex items-center gap-2.5">
-              <FiCalendar className="h-4 w-4 shrink-0 text-[#0A59F7]" aria-hidden />
+              <FiCalendar className="h-4 w-4 shrink-0 text-[#0B7F61]" aria-hidden />
               <span className="truncate">{dateLabel}</span>
             </p>
           </div>
@@ -116,7 +116,7 @@ export function EventCard({
                 className={`h-full rounded-full transition-all ${
                   alreadyIn && !awaitingFee
                     ? 'bg-gradient-to-r from-emerald-400 to-emerald-500'
-                    : 'bg-gradient-to-r from-[#0A59F7] to-[#5E92F9]'
+                    : 'bg-gradient-to-r from-[#0B7F61] to-[#5E92F9]'
                 }`}
                 style={{ width: `${Math.max(fill, taken > 0 ? 6 : 0)}%` }}
               />

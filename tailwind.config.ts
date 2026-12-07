@@ -1,9 +1,9 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Buluşuruz tasarım dili: sade, sakin, profesyonel (ArjenHub ile aynı aile).
- * Nötr gri zemin, beyaz kartlar, tek mavi vurgu. Sınıf adları geriye dönük uyum için korunur:
- * ink (metin), grape (ana vurgu = mavi), sun (uyarı), mint (başarı), blush (nötr gri, pembe yok).
+ * Buluşuruz tasarım dili (cesur): koyu mürekkep, kâğıt zemin, derin yeşil vurgu ve limon vurgusu.
+ * Sınıf adları geriye dönük uyum için korunur: ink (metin), grape (ana vurgu = derin yeşil),
+ * sun (uyarı), mint (başarı), blush (sıcak nötr), lime (vurgu işareti).
  */
 export default {
   darkMode: 'class',
@@ -20,27 +20,28 @@ export default {
       },
       colors: {
         ink: {
-          DEFAULT: '#16181D',
-          soft: '#3F444C',
-          muted: '#6B7079',
+          DEFAULT: '#0D1412',
+          soft: '#36403D',
+          muted: '#5F6A66',
         },
         grape: {
-          50: '#F2F6FE',
-          100: '#E7EEFE',
-          200: '#C9DAFD',
-          300: '#9DBCFB',
-          400: '#5E92F9',
-          500: '#2B6FF8',
-          600: '#0A59F7',
-          700: '#0848C7',
-          800: '#073A9E',
-          900: '#062C78',
-          950: '#041B4A',
+          50: '#EEFAF5',
+          100: '#D5F3E7',
+          200: '#A9E6D0',
+          300: '#6FD2B2',
+          400: '#34B892',
+          500: '#139C78',
+          600: '#0B7F61',
+          700: '#0A654E',
+          800: '#0B5141',
+          900: '#0A4336',
+          950: '#04251E',
         },
-        sun: { 100: '#FDF3E1', 300: '#F5C97A', 400: '#E9AE47', 500: '#C98A16' },
-        mint: { 100: '#E3F5EA', 400: '#2FB463', 600: '#178A45' },
-        blush: { 100: '#EEF0F3', 300: '#CDD1D6', 400: '#8A9099' },
-        canvas: '#F1F3F5',
+        sun: { 100: '#FBF1DC', 300: '#F2C873', 400: '#E7AC3E', 500: '#B97D10' },
+        mint: { 100: '#E2F4E8', 400: '#2DAE5F', 600: '#1A7F43' },
+        blush: { 100: '#ECE8DF', 300: '#D3CDBF', 400: '#8C8577' },
+        lime: { 200: '#E6FBB0', 300: '#D4F580', 400: '#C3EE4E' },
+        canvas: '#F4F1EA',
       },
       boxShadow: {
         soft: '0 4px 14px rgba(17,18,20,0.08), 0 1px 2px rgba(17,18,20,0.05)',

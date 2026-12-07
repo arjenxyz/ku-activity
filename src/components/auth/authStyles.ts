@@ -1,5 +1,5 @@
 export const inputClass =
-  'w-full px-4 py-3 border border-[#CDD1D6] dark:border-slate-600 bg-white dark:bg-slate-900 placeholder-ink-muted/60 text-ink dark:text-white rounded-xl focus:outline-none focus:ring-4 focus:ring-grape-200/60 focus:border-grape-400 transition';
+  'w-full px-4 py-3 border border-[#D3CDBF] dark:border-slate-600 bg-white dark:bg-slate-900 placeholder-ink-muted/60 text-ink dark:text-white rounded-xl focus:outline-none focus:ring-4 focus:ring-grape-200/60 focus:border-grape-400 transition';
 
 export const labelClass = 'block text-sm font-semibold text-ink-soft dark:text-gray-300 mb-1.5';
 

@@ -333,7 +333,7 @@ export function FeePaymentModal({
                 </button>
               ) : (
                 <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-                  <HeaderIcon className="h-5 w-5 text-[#0A59F7]" aria-hidden />
+                  <HeaderIcon className="h-5 w-5 text-[#0B7F61]" aria-hidden />
                 </span>
               )}
               <div className="min-w-0">
@@ -378,7 +378,7 @@ export function FeePaymentModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-11 w-full items-center justify-center rounded-xl bg-[#16181D] text-sm font-semibold text-white hover:bg-[#16206a]"
+                className="flex h-11 w-full items-center justify-center rounded-xl bg-[#0D1412] text-sm font-semibold text-white hover:bg-[#16206a]"
               >
                 Tamam
               </button>
@@ -418,7 +418,7 @@ export function FeePaymentModal({
                 <button
                   type="button"
                   onClick={() => setMethod('transfer')}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3.5 text-left transition hover:border-[#0A59F7]/35 hover:bg-[#E7EEFE]/50"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/60 px-4 py-3.5 text-left transition hover:border-[#0B7F61]/35 hover:bg-[#D5F3E7]/50"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-ink shadow-sm ring-1 ring-slate-200/80">
                     <FiCreditCard className="h-5 w-5" aria-hidden />
@@ -576,7 +576,7 @@ export function FeePaymentModal({
                       <button
                         type="button"
                         onClick={() => void createCashQr()}
-                        className="text-sm font-medium text-[#0A59F7]"
+                        className="text-sm font-medium text-[#0B7F61]"
                       >
                         Tekrar dene
                       </button>
@@ -608,7 +608,7 @@ export function FeePaymentModal({
               <div className="relative flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-start gap-3">
                   <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/15">
-                    <FiFileText className="h-5 w-5 text-[#0A59F7]" aria-hidden />
+                    <FiFileText className="h-5 w-5 text-[#0B7F61]" aria-hidden />
                   </span>
                   <div className="min-w-0">
                     <p id="receipt-upload-title" className="text-base font-semibold tracking-tight">
@@ -631,7 +631,7 @@ export function FeePaymentModal({
             <div className="space-y-4 px-5 py-5">
               <ol className="space-y-2.5">
                 <li className="flex gap-3 text-xs leading-relaxed text-slate-600">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E7EEFE] text-[10px] font-bold text-[#0A59F7]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D5F3E7] text-[10px] font-bold text-[#0B7F61]">
                     1
                   </span>
                   <span>
@@ -639,7 +639,7 @@ export function FeePaymentModal({
                   </span>
                 </li>
                 <li className="flex gap-3 text-xs leading-relaxed text-slate-600">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E7EEFE] text-[10px] font-bold text-[#0A59F7]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D5F3E7] text-[10px] font-bold text-[#0B7F61]">
                     2
                   </span>
                   <span>
@@ -647,7 +647,7 @@ export function FeePaymentModal({
                   </span>
                 </li>
                 <li className="flex gap-3 text-xs leading-relaxed text-slate-600">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#E7EEFE] text-[10px] font-bold text-[#0A59F7]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D5F3E7] text-[10px] font-bold text-[#0B7F61]">
                     3
                   </span>
                   <span>
@@ -681,11 +681,11 @@ export function FeePaymentModal({
                     </p>
                   ) : null}
                   <label
-                    className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/80 px-4 py-6 text-center transition hover:border-[#0A59F7]/45 hover:bg-[#E7EEFE]/40 ${
+                    className={`group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/80 px-4 py-6 text-center transition hover:border-[#0B7F61]/45 hover:bg-[#D5F3E7]/40 ${
                       receiptBusy ? 'pointer-events-none opacity-60' : ''
                     }`}
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-sm ring-1 ring-slate-200/80 group-hover:text-[#0A59F7]">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-ink shadow-sm ring-1 ring-slate-200/80 group-hover:text-[#0B7F61]">
                       <FiUpload className="h-5 w-5" aria-hidden />
                     </span>
                     <span className="mt-3 text-sm font-semibold text-ink">
@@ -743,7 +743,7 @@ function CopyCard({
       <button
         type="button"
         onClick={onCopy}
-        className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0A59F7] hover:text-[#1d4ed8]"
+        className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B7F61] hover:text-[#1d4ed8]"
       >
         <FiCopy className="h-3.5 w-3.5" aria-hidden />
         {copied ? 'Kopyalandı' : 'Kopyala'}

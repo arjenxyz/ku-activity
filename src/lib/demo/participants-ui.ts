@@ -34,9 +34,9 @@ export function paymentTone(status: PaymentStatus) {
 }
 
 export function bandFor(id: string) {
-  if (id.includes('abana')) return 'from-[#16181D] via-[#3A2E7A] to-[#0A59F7]';
-  if (id.includes('tanisma')) return 'from-[#16181D] via-[#342B66] to-[#5B4BA6]';
-  return 'from-[#16181D] to-[#0A59F7]';
+  if (id.includes('abana')) return 'from-[#0D1412] via-[#3A2E7A] to-[#0B7F61]';
+  if (id.includes('tanisma')) return 'from-[#0D1412] via-[#342B66] to-[#5B4BA6]';
+  return 'from-[#0D1412] to-[#0B7F61]';
 }
 
 export function statsFor(rows: DemoParticipant[]) {

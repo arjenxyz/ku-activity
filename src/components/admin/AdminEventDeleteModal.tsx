@@ -122,7 +122,7 @@ export function AdminEventDeleteModal({
               <FiAlertTriangle className="h-4 w-4" aria-hidden />
             </span>
             <div className="min-w-0">
-              <h2 id={titleId} className="text-base font-semibold text-[#16181D]">
+              <h2 id={titleId} className="text-base font-semibold text-[#0D1412]">
                 Etkinliği sil
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
@@ -146,7 +146,7 @@ export function AdminEventDeleteModal({
           <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
             Onay kodu
           </p>
-          <p className="mt-1 font-mono text-2xl font-semibold tracking-[0.35em] text-[#16181D]">
+          <p className="mt-1 font-mono text-2xl font-semibold tracking-[0.35em] text-[#0D1412]">
             {challenge ?? '······'}
           </p>
         </div>

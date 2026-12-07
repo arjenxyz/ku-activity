@@ -155,7 +155,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
         </p>
         <Link
           href={lockedEventId ? `/etkinlikler/${lockedEventId}` : '/etkinlikler'}
-          className="mt-4 inline-flex text-sm font-medium text-[#0A59F7] hover:underline"
+          className="mt-4 inline-flex text-sm font-medium text-[#0B7F61] hover:underline"
         >
           Etkinliğe dön
         </Link>
@@ -173,7 +173,7 @@ export function StudentQrClient({ demoHint }: { demoHint?: boolean }) {
         </p>
       ) : null}
       {locked ? (
-        <p className="rounded-2xl border border-[#0A59F7]/20 bg-[#E7EEFE]/60 px-3 py-2 text-center text-xs font-medium text-ink">
+        <p className="rounded-2xl border border-[#0B7F61]/20 bg-[#D5F3E7]/60 px-3 py-2 text-center text-xs font-medium text-ink">
           Bu QR yalnızca <span className="font-semibold">{meta?.eventTitle || 'seçili etkinlik'}</span>{' '}
           check-in’inde geçerlidir.
         </p>

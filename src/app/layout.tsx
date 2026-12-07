@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { Bricolage_Grotesque, Geist_Mono, Inter } from 'next/font/google';
 import './globals.css';
 import { PWARegister } from '@/components/pwa/PWARegister';
 import { ContentProtection } from '@/components/ContentProtection';
@@ -15,7 +15,7 @@ const bodyFont = Inter({
   display: 'swap',
 });
 
-const displayFont = Plus_Jakarta_Sans({
+const displayFont = Bricolage_Grotesque({
   variable: '--font-display',
   subsets: ['latin', 'latin-ext'],
   weight: ['500', '600', '700', '800'],
@@ -48,7 +48,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#16181D' },
+    { media: '(prefers-color-scheme: light)', color: '#0D1412' },
     { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
   ],
 };
