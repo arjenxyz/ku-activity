@@ -10,6 +10,7 @@ import { cardClass } from '@/components/ui/styles';
 import { toErrorLocale, userErrorMessage, type ErrorLocale } from '@/lib/i18n/error-messages';
 import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { homePathForRole, isAppRole, type AppRole } from '@/lib/auth/roles';
+import { captchaBlocker, useTurnstile } from '@/components/ui/Turnstile';
 import { parseConfirmStatus, statusFromAuthError, type ConfirmStatus } from '@/lib/auth/confirm-result';
 
 const RESEND_COOLDOWN_SECONDS = 60;
@@ -255,6 +256,8 @@ function ResendForm({ lang }: { lang: ErrorLocale }) {
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // BOT-01: Supabase Auth'ta CAPTCHA açıkken yeniden gönderim de Turnstile jetonu ister.
+  const captcha = useTurnstile('resend', lang);
 
   useEffect(() => {
     if (wait <= 0) return;
@@ -271,6 +274,11 @@ function ResendForm({ lang }: { lang: ErrorLocale }) {
       setError(t.badEmail);
       return;
     }
+    const blocked = captchaBlocker(captcha, lang);
+    if (blocked) {
+      setError(blocked);
+      return;
+    }
     setError(null);
     setLoading(true);
     try {
@@ -278,8 +286,9 @@ function ResendForm({ lang }: { lang: ErrorLocale }) {
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
         email: target,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken: captcha.token },
       });
+      captcha.reset();
       if (resendError) {
         setError(userErrorMessage(resendError, t.resendFail, lang));
         return;
@@ -309,6 +318,7 @@ function ResendForm({ lang }: { lang: ErrorLocale }) {
           onChange={(e) => setEmail(e.target.value)}
         />
       </div>
+      {captcha.widget}
       {error ? (
         <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
           {error}

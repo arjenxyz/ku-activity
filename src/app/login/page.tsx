@@ -25,6 +25,7 @@ import { emailProblem, nameProblem, normalizeStudentNo, STUDENT_NO_MAX, studentN
 import { signupPasswordProblem } from '@/lib/auth/signup';
 import { assuranceLevel, mfaStepFor } from '@/lib/auth/mfa';
 import { MfaStep } from '@/components/auth/MfaStep';
+import { captchaBlocker, useTurnstile } from '@/components/ui/Turnstile';
 
 type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm' | 'kvkkConsent' | 'termsAccepted';
 const FIELD_KEYS: FieldKey[] = ['firstName', 'lastName', 'studentNo', 'phone', 'email', 'password', 'confirm', 'kvkkConsent', 'termsAccepted'];
@@ -37,10 +38,7 @@ function FieldError({ id, message }: { id: string; message?: string | null }) {
 
 type Panel = 'login' | 'register' | 'check-email' | 'mfa';
 
-/** Bot koruması (BOT-01, Cloudflare Turnstile) bağlanınca dolar; şimdilik Supabase'e boş gider. */
-function currentCaptchaToken(): string | undefined {
-  return undefined;
-}
+type Captcha = ReturnType<typeof useTurnstile>;
 
 // Demo login UI is shown only when the build sets NEXT_PUBLIC_DEMO_MODE=true;
 // the server also requires DEMO_MODE=true and the DEMO_*_EMAIL/PASSWORD accounts.
@@ -78,6 +76,21 @@ export default function LoginPage() {
   const [stepsOpen, setStepsOpen] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  // BOT-01: Cloudflare Turnstile. Site anahtarı yoksa görünmez ve jeton boş gider (eski davranış).
+  // Supabase Auth'ta CAPTCHA açıkken her giriş, kayıt, sıfırlama ve yeniden gönderim jeton ister.
+  const captcha = useTurnstile('auth', lang);
+  const forgotCaptcha = useTurnstile('reset', lang);
+  const [registerStartedAt, setRegisterStartedAt] = useState<number | null>(null);
+
+  /** Jeton hazırsa döner (anahtarsızken undefined); hazır değilse uyarır ve false döner. */
+  function takeCaptcha(c: Captcha): string | undefined | false {
+    const blocked = captchaBlocker(c, lang);
+    if (blocked) {
+      setError(blocked);
+      return false;
+    }
+    return c.token;
+  }
 
   useBodyScrollLock(forgotOpen || demoOpen);
   useEffect(() => {
@@ -85,6 +98,7 @@ export default function LoginPage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get('panel') === 'register') {
       setPanel('register');
+      setRegisterStartedAt(Date.now());
     }
     const auth = params.get('auth');
     if (auth === 'confirmed') setNotice('E-postan doğrulandıysa şimdi giriş yapabilirsin.');
@@ -135,6 +149,7 @@ export default function LoginPage() {
 
   function openPanel(next: Panel) {
     setPanel(next);
+    if (next === 'register') setRegisterStartedAt(Date.now());
     setError(null);
     setNotice(null);
     setShowSignupResend(false);
@@ -199,14 +214,17 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setNotice(null);
+    const captchaToken = takeCaptcha(captcha);
+    if (captchaToken === false) return;
     setLoading(true);
     try {
       const supabase = createClient();
       const { error: signError } = await supabase.auth.signInWithPassword({
         email: email.trim().toLowerCase(),
         password,
-        options: { captchaToken: currentCaptchaToken() },
+        options: { captchaToken },
       });
+      captcha.reset();
       if (signError) {
         setError(userErrorMessage(signError));
         return;
@@ -292,6 +310,8 @@ export default function LoginPage() {
       return;
     }
     const key = email.trim().toLowerCase();
+    const captchaToken = takeCaptcha(captcha);
+    if (captchaToken === false) return;
     setLoading(true);
     try {
       const response = await fetch('/api/auth/signup', {
@@ -311,9 +331,11 @@ export default function LoginPage() {
           termsAccepted,
           locale: lang,
           website,
-          captchaToken: currentCaptchaToken(),
+          captchaToken,
+          startedAt: registerStartedAt,
         }),
       });
+      captcha.reset();
       const payload = (await response.json().catch(() => null)) as { error?: string; field?: string } | null;
       if (!response.ok) {
         const field = FIELD_KEYS.find((item) => item === payload?.field);
@@ -346,14 +368,17 @@ export default function LoginPage() {
     }
     setError(null);
     setNotice(null);
+    const captchaToken = takeCaptcha(captcha);
+    if (captchaToken === false) return;
     setLoading(true);
     try {
       const supabase = createClient();
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
         email: target,
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken: currentCaptchaToken() },
+        options: { emailRedirectTo: `${window.location.origin}/auth/callback`, captchaToken },
       });
+      captcha.reset();
       if (resendError) {
         setError(userErrorMessage(resendError));
         return;
@@ -377,15 +402,21 @@ export default function LoginPage() {
       setError(mail);
       return;
     }
+    const captchaToken = takeCaptcha(forgotCaptcha);
+    if (captchaToken === false) return;
     setLoading(true);
     try {
       const supabase = createClient();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(key, {
         redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset`,
-        captchaToken: currentCaptchaToken(),
+        captchaToken,
       });
-      // Hesap olup olmadığı söylenmez; yalnızca hız sınırı gibi hatalar gösterilir.
-      if (resetError && (resetError.status === 429 || /rate limit/i.test(resetError.message))) {
+      forgotCaptcha.reset();
+      // Hesap olup olmadığı söylenmez; yalnızca hız sınırı ve bot doğrulaması hataları gösterilir.
+      if (
+        resetError &&
+        (resetError.status === 429 || /rate limit|captcha/i.test(resetError.message) || (resetError as { code?: string }).code === 'captcha_failed')
+      ) {
         setError(userErrorMessage(resetError));
         return;
       }
@@ -478,6 +509,7 @@ export default function LoginPage() {
                         <label htmlFor="resetEmail" className={labelClass}>E-posta</label>
                         <input id="resetEmail" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} required className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
                       </div>
+                      {forgotCaptcha.widget}
                       {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
                       <button type="submit" className={primaryButtonClass} disabled={loading}>
                         {loading ? 'Gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}
@@ -560,6 +592,7 @@ export default function LoginPage() {
                   </div>
                   <PasswordField id="password" autoComplete="current-password" locale={lang} value={password} onChange={setPassword} />
                 </div>
+                {captcha.widget}
                 {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
                 <button type="submit" className={primaryButtonClass} disabled={loading}>
                   {loading ? 'Giriş yapılıyor…' : 'Giriş yap'}
@@ -704,6 +737,7 @@ export default function LoginPage() {
                 <label htmlFor="website">Web sitesi</label>
                 <input id="website" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
               </div>
+              {captcha.widget}
               {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
               {showSignupResend ? (
                 <div className="rounded-xl bg-amber-50 px-3 py-3 text-center text-sm text-amber-900">
@@ -757,6 +791,7 @@ export default function LoginPage() {
               <p className="text-xs text-slate-500">
                 E-posta gelmediyse spam klasörüne bak veya aşağıdaki düğmeyle yeni bir doğrulama bağlantısı iste.
               </p>
+              {captcha.widget}
               {error ? <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p> : null}
               <button type="button" className={`${btnSecondary} w-full justify-center`} disabled={loading || resendIn > 0} onClick={() => void onResendConfirmation()}>
                 {resendIn > 0 ? `Tekrar gönder (${resendIn})` : 'Doğrulama e-postasını tekrar gönder'}
