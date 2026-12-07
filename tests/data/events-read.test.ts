@@ -35,6 +35,9 @@ function makeRow(overrides: Partial<EventRowWithChildren> = {}): EventRowWithChi
     created_at: '2026-01-01T00:00:00+00:00',
     updated_at: '2026-01-01T00:00:00+00:00',
     created_by: null,
+    payment_deadline_hours: 72,
+    auto_complete: true,
+    status_override: null,
     // Deliberately out of order: the mapper must sort by sort_order.
     event_days: [
       { id: D2, title: 'Gün 2', day_date: '2027-05-13', sort_order: 1 },

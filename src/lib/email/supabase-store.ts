@@ -1,6 +1,7 @@
 import 'server-only';
 import { createAdminClient } from '@/utils/supabase/admin';
 import type { ClaimedNotification, OutboxStore } from './worker';
+import { parseEmailBudget } from '@/lib/automation/budget';
 
 /** Outbox, service role ile yalnızca RPC'ler üzerinden kullanılır (011_notifications.sql). */
 export function createSupabaseOutboxStore(): OutboxStore {
@@ -24,6 +25,11 @@ export function createSupabaseOutboxStore(): OutboxStore {
         p_retryable: retryable,
       });
       if (error) throw new Error(`finish_notification: ${error.message}`);
+    },
+    async budget() {
+      const { data, error } = await db.rpc('notification_send_budget');
+      if (error) throw new Error(`notification_send_budget: ${error.message}`);
+      return parseEmailBudget(data);
     },
   };
 }

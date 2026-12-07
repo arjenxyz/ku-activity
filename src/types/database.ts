@@ -5,7 +5,37 @@ export type Database = {
   
   "public": {
           Tables: {
-            "audit_logs": {
+            "app_settings": {
+                  Row: { "key": string,"updated_at": string,"value": NonNullable<Json> }
+                  ComputedFields: never
+                  Insert: { "key": string,"updated_at"?: string,"value": NonNullable<Json> }
+                  Update: { "key"?: string,"updated_at"?: string,"value"?: NonNullable<Json> }
+                  Relationships: []
+                },"automation_hooks": {
+                  Row: { "enabled": boolean,"fn": string,"last_error": string | null,"last_ok": boolean | null,"last_run_at": string | null,"name": string,"sort_order": number }
+                  ComputedFields: never
+                  Insert: { "enabled"?: boolean,"fn": string,"last_error"?: string | null,"last_ok"?: boolean | null,"last_run_at"?: string | null,"name": string,"sort_order"?: number }
+                  Update: { "enabled"?: boolean,"fn"?: string,"last_error"?: string | null,"last_ok"?: boolean | null,"last_run_at"?: string | null,"name"?: string,"sort_order"?: number }
+                  Relationships: []
+                },"automation_runs": {
+                  Row: { "finished_at": string | null,"id": number,"job": string,"ok": boolean | null,"started_at": string,"summary": NonNullable<Json> }
+                  ComputedFields: never
+                  Insert: { "finished_at"?: string | null,"id"?: never,"job": string,"ok"?: boolean | null,"started_at"?: string,"summary"?: NonNullable<Json> }
+                  Update: { "finished_at"?: string | null,"id"?: never,"job"?: string,"ok"?: boolean | null,"started_at"?: string,"summary"?: NonNullable<Json> }
+                  Relationships: []
+                },"notification_kinds": {
+                  Row: { "description": string,"kind": string,"optional": boolean,"priority": number }
+                  ComputedFields: never
+                  Insert: { "description"?: string,"kind": string,"optional"?: boolean,"priority"?: number }
+                  Update: { "description"?: string,"kind"?: string,"optional"?: boolean,"priority"?: number }
+                  Relationships: []
+                },"rate_limits": {
+                  Row: { "hits": number,"key": string,"window_start": string }
+                  ComputedFields: never
+                  Insert: { "hits"?: number,"key": string,"window_start": string }
+                  Update: { "hits"?: number,"key"?: string,"window_start"?: string }
+                  Relationships: []
+                },"audit_logs": {
                   Row: {
                     "action": string,"actor_id": string | null,"created_at": string,"id": string,"metadata": NonNullable<Json>,"target_id": string | null,"target_type": string | null
                   }
@@ -303,14 +333,14 @@ isOneToOne: false
                   ]
                 },"events": {
                   Row: {
-                    "capacity": number | null,"created_at": string,"created_by": string | null,"description": string | null,"ends_at": string,"fee_amount": number,"id": string,"location": string | null,"payment_iban": string | null,"planning": NonNullable<Json>,"registration_deadline": string | null,"registration_prefix": string,"registration_seq": number,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"updated_at": string
+                    "capacity": number | null,"created_at": string,"created_by": string | null,"auto_complete": boolean,"description": string | null,"ends_at": string,"fee_amount": number,"id": string,"location": string | null,"payment_deadline_hours": number | null,"payment_iban": string | null,"planning": NonNullable<Json>,"registration_deadline": string | null,"registration_prefix": string,"registration_seq": number,"slug": string,"starts_at": string,"status_override": string | null,"status": Database["public"]['Enums']["event_status"],"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at": string,"fee_amount"?: number,"id"?: string,"location"?: string | null,"payment_iban"?: string | null,"planning"?: NonNullable<Json>,"registration_deadline"?: string | null,"registration_prefix"?: string,"registration_seq"?: number,"slug": string,"starts_at": string,"status"?: Database["public"]['Enums']["event_status"],"title": string,"updated_at"?: string
+                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"auto_complete"?: boolean,"description"?: string | null,"ends_at": string,"fee_amount"?: number,"id"?: string,"location"?: string | null,"payment_deadline_hours"?: number | null,"payment_iban"?: string | null,"planning"?: NonNullable<Json>,"registration_deadline"?: string | null,"registration_prefix"?: string,"registration_seq"?: number,"slug": string,"starts_at": string,"status_override"?: string | null,"status"?: Database["public"]['Enums']["event_status"],"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"ends_at"?: string,"fee_amount"?: number,"id"?: string,"location"?: string | null,"payment_iban"?: string | null,"planning"?: NonNullable<Json>,"registration_deadline"?: string | null,"registration_prefix"?: string,"registration_seq"?: number,"slug"?: string,"starts_at"?: string,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"updated_at"?: string
+                    "capacity"?: number | null,"created_at"?: string,"created_by"?: string | null,"auto_complete"?: boolean,"description"?: string | null,"ends_at"?: string,"fee_amount"?: number,"id"?: string,"location"?: string | null,"payment_deadline_hours"?: number | null,"payment_iban"?: string | null,"planning"?: NonNullable<Json>,"registration_deadline"?: string | null,"registration_prefix"?: string,"registration_seq"?: number,"slug"?: string,"starts_at"?: string,"status_override"?: string | null,"status"?: Database["public"]['Enums']["event_status"],"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -561,7 +591,22 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "_audit":
+            "log_automation_run":
+{ Args: { "p_job": string,"p_ok": boolean,"p_started_at"?: string,"p_summary": Json }; Returns: undefined
+                           },
+"notification_send_budget":
+{ Args: never; Returns: Json
+                           },
+"ops_usage":
+{ Args: never; Returns: Json
+                           },
+"rate_limit_hit":
+{ Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"run_maintenance":
+{ Args: never; Returns: Json
+                           },
+"_audit":
 { Args: { "p_action": string,"p_metadata": Json,"p_target_id": string,"p_target_type": string }; Returns: undefined
                            },
 "_payment_code":

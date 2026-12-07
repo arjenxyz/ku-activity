@@ -4,6 +4,7 @@ import { isAllowedRecipient, type EmailConfig } from './config';
 import { buildEmail, isNotificationKind, OPTIONAL_KIND_CATEGORY } from './registry';
 import { toEmailLocale } from './format';
 import { createPreferencesToken, oneClickUnsubscribeUrl, preferencesUrl } from './links';
+import { sendLimitFor, type EmailBudget } from '@/lib/automation/budget';
 
 /** claim_notifications() satırı */
 export type ClaimedNotification = {
@@ -23,6 +24,8 @@ export interface OutboxStore {
   enqueueDue(): Promise<Record<string, number>>;
   claim(limit: number): Promise<ClaimedNotification[]>;
   finish(id: string, resendId: string | null, error: string | null, retryable: boolean): Promise<void>;
+  /** Günlük Resend bütçesi (014). Yoksa sınır uygulanmaz. */
+  budget?(): Promise<EmailBudget>;
 }
 
 export type OutgoingEmail = {
@@ -48,6 +51,10 @@ export type RunSummary = {
   failed: number;
   retried: number;
   skippedSending: boolean;
+  /** Bu çalıştırmadan önce bugün kalan e-posta hakkı (bütçe yoksa null) */
+  budgetRemaining: number | null;
+  /** Günlük bütçe doldu; kalan satırlar yarın önceliğe göre gönderilir */
+  budgetExhausted: boolean;
 };
 
 /**
@@ -102,7 +109,16 @@ export async function runNotificationCycle(
   config: EmailConfig,
   options: { limit?: number; concurrency?: number; now?: Date } = {}
 ): Promise<RunSummary> {
-  const summary: RunSummary = { enqueued: {}, claimed: 0, sent: 0, failed: 0, retried: 0, skippedSending: false };
+  const summary: RunSummary = {
+    enqueued: {},
+    claimed: 0,
+    sent: 0,
+    failed: 0,
+    retried: 0,
+    skippedSending: false,
+    budgetRemaining: null,
+    budgetExhausted: false,
+  };
   summary.enqueued = await store.enqueueDue();
 
   if (!sender) {
@@ -110,7 +126,17 @@ export async function runNotificationCycle(
     return summary;
   }
 
-  const rows = await store.claim(options.limit ?? 50);
+  // Resend Free: günde 100 e-posta, Supabase Auth e-postalarıyla paylaşılır. Bütçe dolunca
+  // hiçbir satır alınmaz (claim edilmeyen satır kuyrukta bekler, durum değişmez).
+  const budget = store.budget ? await store.budget() : null;
+  summary.budgetRemaining = budget ? budget.remaining : null;
+  const limit = sendLimitFor(options.limit ?? 50, budget);
+  if (limit <= 0) {
+    summary.budgetExhausted = true;
+    return summary;
+  }
+
+  const rows = await store.claim(limit);
   summary.claimed = rows.length;
   const queue = [...rows];
   const workers = Array.from({ length: Math.max(1, Math.min(options.concurrency ?? 4, queue.length)) }, async () => {
