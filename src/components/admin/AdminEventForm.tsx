@@ -83,6 +83,16 @@ function toLocalInput(iso: string) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+/** Default date for a newly added program day: the day after the last one (each day needs its own date). */
+function nextDayInput(days: DayDraft[], startsAtInput: string) {
+  const base = days[days.length - 1]?.dateIso || startsAtInput;
+  if (!base) return '';
+  const d = new Date(base);
+  if (Number.isNaN(d.getTime())) return '';
+  d.setDate(d.getDate() + 1);
+  return toLocalInput(d.toISOString());
+}
+
 function fromLocalInput(value: string) {
   if (!value) return '';
   const d = new Date(value);
@@ -368,7 +378,7 @@ export function AdminEventForm({
               <button
                 type="button"
                 className="inline-flex items-center gap-1 text-sm font-medium text-[#6E56F8]"
-                onClick={() => patch('days', [...form.days, { label: `Gün ${form.days.length + 1}`, dateIso: form.startsAtIso }])}
+                onClick={() => patch('days', [...form.days, { label: `Gün ${form.days.length + 1}`, dateIso: nextDayInput(form.days, form.startsAtIso) }])}
               >
                 <FiPlus className="h-4 w-4" /> Gün ekle
               </button>

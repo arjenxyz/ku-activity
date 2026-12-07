@@ -113,11 +113,56 @@ describe('toSavePayload', () => {
     ['prefix with symbols', { registrationPrefix: 'AB$1' }],
     ['ends before start', { endsAtIso: '2027-05-11T06:00:00.000Z' }],
     ['no days', { days: [] }],
+    [
+      'two days on the same date',
+      {
+        days: [
+          { label: 'Gün 1', dateIso: '2027-05-12T06:00:00.000Z' },
+          { label: 'Gün 2', dateIso: '2027-05-12T06:00:00.000Z' },
+        ],
+        activities: [],
+      },
+    ],
+    [
+      'two days without a date (both fall back to the start)',
+      { days: [{ label: 'Gün 1', dateIso: '' }, { label: 'Gün 2', dateIso: '' }], activities: [] },
+    ],
     ['activity on a missing day', { activities: [{ dayIndex: 5, title: 'x' }] }],
     ['unknown status', { status: 'deleted' }],
   ])('rejects %s', (_name, overrides) => {
     const result = toSavePayload(formBody(overrides));
     expect(result.ok).toBe(false);
+  });
+
+  it('names both days when two program days share a date', () => {
+    const result = toSavePayload(
+      formBody({
+        days: [
+          { label: 'Gün 1', dateIso: '2027-05-12T06:00:00.000Z' },
+          { label: 'Gün 2', dateIso: '2027-05-13T06:00:00.000Z' },
+          { label: 'Gün 3', dateIso: '2027-05-12T15:00:00.000Z' },
+        ],
+        activities: [],
+      })
+    );
+    expect(result).toEqual({
+      ok: false,
+      error: '1. gün ile 3. gün aynı tarihte. Her program gününe farklı bir tarih ver.',
+    });
+  });
+
+  it('compares day dates in Istanbul time, not UTC', () => {
+    // 21:30 UTC on the 12th is 00:30 on the 13th in Istanbul: a different day from the 12th.
+    const result = toSavePayload(
+      formBody({
+        days: [
+          { label: 'Gün 1', dateIso: '2027-05-12T06:00:00.000Z' },
+          { label: 'Gece', dateIso: '2027-05-12T21:30:00.000Z' },
+        ],
+        activities: [],
+      })
+    );
+    expect(result.ok && result.value.days.map((d) => d.day_date)).toEqual(['2027-05-12', '2027-05-13']);
   });
 
   it('accepts the limits exactly', () => {

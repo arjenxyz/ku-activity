@@ -163,10 +163,17 @@ export function toSavePayload(body: AdminEventBody | null): ValidationResult<Sav
   if (rawDays.length < 1) return fail('En az bir program günü gerekli');
   if (rawDays.length > EVENT_LIMITS.maxDays) return fail('Çok fazla program günü');
   const days: SaveEventPayload['days'] = [];
+  // event_days has UNIQUE (event_id, day_date): two days on one date would fail in the RPC as a vague INVALID_INPUT.
+  const dayIndexByDate = new Map<string, number>();
   for (const [index, raw] of rawDays.entries()) {
     const item = (raw ?? {}) as { id?: unknown; label?: unknown; dateIso?: unknown };
     const dayDate = istanbulDate(str(item.dateIso) || startsAt);
     if (!dayDate) return fail(`${index + 1}. günün tarihi geçersiz`);
+    const sameDay = dayIndexByDate.get(dayDate);
+    if (sameDay !== undefined) {
+      return fail(`${sameDay + 1}. gün ile ${index + 1}. gün aynı tarihte. Her program gününe farklı bir tarih ver.`);
+    }
+    dayIndexByDate.set(dayDate, index);
     const label = str(item.label).slice(0, EVENT_LIMITS.itemText) || `Gün ${index + 1}`;
     const id = optionalId(item.id);
     days.push({ ...(id ? { id } : {}), title: label, day_date: dayDate, sort_order: index });
