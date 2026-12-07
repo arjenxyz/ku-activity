@@ -19,7 +19,7 @@ export function iconHeadResponse() {
   return new Response(null, { status: 200, headers: ICON_HEADERS });
 }
 
-/** Serve existing Public PNG assets without CrewLedger domain logic. */
+/** Serve existing public PNG assets without domain-specific logic. */
 export async function serveAppIcon(
   variant: AppIconVariant,
   size: number,

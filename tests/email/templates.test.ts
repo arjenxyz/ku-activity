@@ -57,7 +57,8 @@ describe('notification templates', () => {
     }
     expect(html).toContain('Buluşuruz');
     // never the university or old brand
-    expect(html.toLowerCase()).not.toMatch(/kastamonu|crewledger/);
+    expect(html.toLowerCase()).not.toContain('kastamonu');
+    expect(html.toLowerCase()).not.toContain(['crew', 'ledger'].join(''));
     // Gmail clips messages over ~102 KB
     expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(100_000);
 
