@@ -26,6 +26,7 @@ import { signupPasswordProblem } from '@/lib/auth/signup';
 import { assuranceLevel, mfaStepFor } from '@/lib/auth/mfa';
 import { MfaStep } from '@/components/auth/MfaStep';
 import { captchaBlocker, useTurnstile } from '@/components/ui/Turnstile';
+import { ArjenHubSignInButton, ARJENHUB_UI_ENABLED, AuthDivider } from '@/components/auth/ArjenHubSignInButton';
 
 type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm' | 'kvkkConsent' | 'termsAccepted';
 const FIELD_KEYS: FieldKey[] = ['firstName', 'lastName', 'studentNo', 'phone', 'email', 'password', 'confirm', 'kvkkConsent', 'termsAccepted'];
@@ -104,6 +105,10 @@ export default function LoginPage() {
     if (auth === 'confirmed') setNotice('E-postan doğrulandıysa şimdi giriş yapabilirsin.');
     else if (auth === 'reset-link') setError('Şifre bağlantısı bu tarayıcıda açılamadı. Bağlantıyı istediğin tarayıcıda aç ya da yeni bağlantı iste.');
     else if (auth === 'link') setError('Bağlantının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.');
+    else if (auth === 'arjenhub-account') setError('Bu ArjenHub hesabı bu sitede bir hesaba bağlı değil. E-posta ve şifrenle giriş yap.');
+    else if (auth === 'arjenhub-state') setError('ArjenHub giriş isteğinin süresi doldu. Tekrar dene.');
+    else if (auth === 'arjenhub-failed') setError('ArjenHub ile giriş tamamlanamadı. Biraz sonra tekrar dene.');
+    if (auth?.startsWith('arjenhub-')) window.history.replaceState({}, '', '/login');
   }, []);
 
   // An admin with a password-only (AAL1) session lands here from the middleware: finish the TOTP step.
@@ -608,6 +613,12 @@ export default function LoginPage() {
                     {resendIn > 0 ? `Tekrar gönder (${resendIn})` : 'Doğrulama e-postasını tekrar gönder'}
                   </button>
                 </div>
+                {ARJENHUB_UI_ENABLED ? (
+                  <>
+                    <AuthDivider />
+                    <ArjenHubSignInButton disabled={loading} />
+                  </>
+                ) : null}
                 <p className="text-center text-sm text-slate-600">
                   Hesabın yok mu?{' '}
                   <button type="button" className={linkButtonClass} onClick={() => openPanel('register')}>
