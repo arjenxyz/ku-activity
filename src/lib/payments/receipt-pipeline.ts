@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import type { Db } from '@/lib/data/db';
-import { DATA_ERRORS, isLegacyDemo, toDataErrorCode, type DataErrorCode } from '@/lib/data/errors';
+import { DATA_ERROR_STATUS, dataErrorMessage, isLegacyDemo, toDataErrorCode, type DataErrorCode } from '@/lib/data/errors';
 import { getEventByIdOrSlug } from '@/lib/data/events-read';
 import {
   evaluateReceiptUpload,
@@ -73,8 +73,7 @@ function fail(status: number, error: string, code?: string): ReceiptUploadResult
 }
 
 function failCode(code: DataErrorCode): ReceiptUploadResult {
-  const { status, message } = DATA_ERRORS[code];
-  return fail(status, message, code);
+  return fail(DATA_ERROR_STATUS[code], dataErrorMessage(code), code);
 }
 
 /** Map an RPC / storage error to a result; unknown errors are logged and become 500. */

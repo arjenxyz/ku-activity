@@ -177,17 +177,17 @@ describe('POST /api/check-in', () => {
     const response = await scan({ token: TOKEN, eventId: EVENT_A });
     expect(response.status).toBe(409);
     expect(await readJson(response)).toEqual({
-      error: 'Ücret onayı olmadan giriş yapılamaz',
+      error: 'Ücret onayı olmadan giriş yapılamaz.',
       code: 'FEE_NOT_CLEARED',
     });
   });
 
   it.each([
     ['NOT_FOUND', 404, 'QR veya manuel kod bulunamadı'],
-    ['WRONG_EVENT', 400, 'Bu kod bu etkinliğe ait değil'],
-    ['REGISTRATION_CANCELLED', 409, 'Kayıt iptal edilmiş'],
-    ['INVALID_DAY', 400, 'Geçersiz gün seçimi'],
-    ['DAY_REQUIRED', 400, 'Gün seçmelisin'],
+    ['WRONG_EVENT', 400, 'Bu kod bu etkinliğe ait değil.'],
+    ['REGISTRATION_CANCELLED', 409, 'Kayıt iptal edilmiş.'],
+    ['INVALID_DAY', 400, 'Geçersiz gün seçimi.'],
+    ['DAY_REQUIRED', 400, 'Gün seçmelisin.'],
   ])('maps %s', async (code, status, message) => {
     mockSession(ADMIN);
     setup(ADMIN, () => rpcError(code));

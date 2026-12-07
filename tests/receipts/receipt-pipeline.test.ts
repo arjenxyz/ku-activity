@@ -161,9 +161,9 @@ describe('ownership and payment pre-checks', () => {
   });
 
   it.each([
-    ['paid', 'ALREADY_PAID', 'Ödeme zaten tamamlanmış'],
-    ['waived', 'ALREADY_PAID', 'Ödeme zaten tamamlanmış'],
-    ['claimed', 'CLAIM_OPEN', 'Zaten incelemede bir dekont var'],
+    ['paid', 'ALREADY_PAID', 'Ödeme zaten tamamlanmış.'],
+    ['waived', 'ALREADY_PAID', 'Ödeme zaten tamamlanmış.'],
+    ['claimed', 'CLAIM_OPEN', 'Zaten incelemede bir dekont var.'],
   ])('409 when payment is %s, without OCR or upload', async (status, code, message) => {
     const { db, upload } = makeDb({ payment: { status } });
     const { d } = deps();
@@ -311,7 +311,7 @@ describe('upload and claim', () => {
     const { db, upload } = makeDb({ rpc: { data: null, error: { code: 'P0001', message: 'CLAIM_OPEN' } } });
     const { d, remove } = deps();
     const res = await processReceiptUpload(input(db, file(PDF, 'd.pdf', 'application/pdf')), d);
-    expect(res).toEqual({ ok: false, status: 409, error: 'Zaten incelemede bir dekont var', code: 'CLAIM_OPEN' });
+    expect(res).toEqual({ ok: false, status: 409, error: 'Zaten incelemede bir dekont var.', code: 'CLAIM_OPEN' });
     expect(remove).toHaveBeenCalledWith([upload.mock.calls[0][0]]);
   });
 
