@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { CalendarLinksLine } from './components/calendar-links';
 import { Button, Callout, EventDetails, Greeting, Layout, P, SignOff, Title } from './components/ui';
 import { PREVIEW_COMMON, PREVIEW_EVENT, type CommonProps, type EmailEvent } from './types';
 
@@ -42,6 +43,7 @@ export default function RegistrationConfirmed(props: RegistrationConfirmedProps)
       <EventDetails locale={locale} event={event} registrationNo={props.registrationNo} tone="mint" />
       <P>{c.qr}</P>
       <Button href={props.qrUrl}>{c.button}</Button>
+      <CalendarLinksLine locale={locale} event={event} />
       <Callout tone="grape" title={c.planTitle}>{c.plan}</Callout>
       <SignOff locale={locale} />
     </Layout>

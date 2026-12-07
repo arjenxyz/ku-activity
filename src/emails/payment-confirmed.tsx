@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { CalendarLinksLine } from './components/calendar-links';
 import { Button, DETAIL_LABELS, Details, EventDetails, Greeting, Layout, P, SignOff, Title } from './components/ui';
 import { formatMoney } from '@/lib/email/format';
 import { PREVIEW_COMMON, PREVIEW_EVENT, type CommonProps, type EmailEvent } from './types';
@@ -57,6 +58,7 @@ export default function PaymentConfirmed(props: PaymentConfirmedProps) {
       />
       <EventDetails locale={locale} event={event} />
       <Button href={props.qrUrl}>{c.button}</Button>
+      <CalendarLinksLine locale={locale} event={event} />
       <P muted>{c.outro}</P>
       <SignOff locale={locale} />
     </Layout>
