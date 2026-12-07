@@ -8,7 +8,7 @@ export function MockEventsList({ highlight, pulse }: Props) {
   return (
     <div className="space-y-3" aria-hidden>
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-[#221C46]">Etkinlikler</p>
+        <p className="text-sm font-semibold text-[#16181D]">Etkinlikler</p>
         <span className="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-500">
           Filtre
         </span>
@@ -16,24 +16,24 @@ export function MockEventsList({ highlight, pulse }: Props) {
       <div className={`rounded-2xl border border-slate-200 bg-white p-3 ${hlClass('event-card', highlight, pulse)}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#221C46]">Abana 2027</p>
+            <p className="truncate text-sm font-semibold text-[#16181D]">Abana 2027</p>
             <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
-              <FiMapPin className="h-3 w-3 text-[#6E56F8]" />
+              <FiMapPin className="h-3 w-3 text-[#0A59F7]" />
               Abana · 12–14 Haz
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-[#EFEBFF] px-2 py-0.5 text-[10px] font-medium text-[#6E56F8]">
+          <span className="shrink-0 rounded-full bg-[#E7EEFE] px-2 py-0.5 text-[10px] font-medium text-[#0A59F7]">
             Kayıt açık
           </span>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           <span
-            className={`inline-flex rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-[#221C46] ${hlClass('event-edit-btn', highlight, pulse)}`}
+            className={`inline-flex rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-[#16181D] ${hlClass('event-edit-btn', highlight, pulse)}`}
           >
             Düzenle
           </span>
           <span
-            className={`inline-flex rounded-lg bg-[#221C46] px-2.5 py-1 text-[11px] font-medium text-white ${hlClass('event-details', highlight, pulse)}`}
+            className={`inline-flex rounded-lg bg-[#16181D] px-2.5 py-1 text-[11px] font-medium text-white ${hlClass('event-details', highlight, pulse)}`}
           >
             Etkinlik Detayları
           </span>

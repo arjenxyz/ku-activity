@@ -44,7 +44,7 @@ export function AdminParticipantsPanel() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-lg font-semibold tracking-tight text-[#221C46]">Katılımcılar</h1>
+        <h1 className="text-lg font-semibold tracking-tight text-[#16181D]">Katılımcılar</h1>
         <p className="mt-1 text-sm text-slate-500">Etkinlik seç, listeyi yönet.</p>
       </header>
 
@@ -73,31 +73,31 @@ export function AdminParticipantsPanel() {
               <li key={event.id}>
                 <Link
                   href={`/admin/participants/${event.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-sm transition hover:border-[#6E56F8]/35 hover:shadow-md"
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white text-left shadow-sm transition hover:border-[#0A59F7]/35 hover:shadow-md"
                 >
                   <div className={`h-1 bg-gradient-to-r ${bandFor(event.id)}`} />
                   <div className="flex flex-1 flex-col gap-3.5 p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-[15px] font-semibold leading-snug text-[#221C46]">
+                      <h2 className="text-[15px] font-semibold leading-snug text-[#16181D]">
                         {event.title}
                       </h2>
-                      <FiChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-[#6E56F8]" />
+                      <FiChevronRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-300 transition group-hover:text-[#0A59F7]" />
                     </div>
 
                     <div className="space-y-1.5 text-xs text-slate-500">
                       <p className="flex items-center gap-1.5">
-                        <FiMapPin className="h-3.5 w-3.5 shrink-0 text-[#6E56F8]/80" />
+                        <FiMapPin className="h-3.5 w-3.5 shrink-0 text-[#0A59F7]/80" />
                         <span className="truncate">{event.location}</span>
                       </p>
                       <p className="flex items-center gap-1.5">
-                        <FiCalendar className="h-3.5 w-3.5 shrink-0 text-[#6E56F8]/80" />
+                        <FiCalendar className="h-3.5 w-3.5 shrink-0 text-[#0A59F7]/80" />
                         <span className="truncate">{dateLabel}</span>
                       </p>
                     </div>
 
                     <div className="mt-auto space-y-1 border-t border-slate-100 pt-3">
-                      <p className="flex items-center gap-1.5 text-sm font-medium text-[#221C46]">
-                        <FiUsers className="h-4 w-4 shrink-0 text-[#6E56F8]" />
+                      <p className="flex items-center gap-1.5 text-sm font-medium text-[#16181D]">
+                        <FiUsers className="h-4 w-4 shrink-0 text-[#0A59F7]" />
                         <span className="truncate">{statusBits.join(' · ')}</span>
                       </p>
                       <p className="pl-5 text-xs text-slate-400">

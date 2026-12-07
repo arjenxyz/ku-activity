@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist_Mono, Lexend, Plus_Jakarta_Sans } from 'next/font/google';
+import { Geist_Mono, Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { PWARegister } from '@/components/pwa/PWARegister';
 import { ContentProtection } from '@/components/ContentProtection';
@@ -9,7 +9,7 @@ import { CookieNotice } from '@/components/legal/CookieNotice';
 import { APP_NAME, APP_ICON, APP_TAGLINE_TR } from '@/lib/brand';
 import { PWA_ASSET_VERSION } from '@/lib/pwa-manifest';
 
-const bodyFont = Lexend({
+const bodyFont = Inter({
   variable: '--font-body',
   subsets: ['latin', 'latin-ext'],
   display: 'swap',
@@ -48,7 +48,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
   viewportFit: 'cover',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#221C46' },
+    { media: '(prefers-color-scheme: light)', color: '#16181D' },
     { media: '(prefers-color-scheme: dark)', color: '#0f172a' },
   ],
 };

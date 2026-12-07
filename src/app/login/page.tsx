@@ -496,7 +496,7 @@ export default function LoginPage() {
                     <FiX className="h-5 w-5" aria-hidden />
                   </button>
                   <div className="mb-5 flex flex-col items-center text-center">
-                    <BrandMark size="lg" className="mb-3 ring-2 ring-[#221C46]/10" />
+                    <BrandMark size="lg" className="mb-3 ring-2 ring-[#16181D]/10" />
                     <h2 id="forgot-title" className="font-display text-xl font-extrabold tracking-tight text-ink">{APP_NAME}</h2>
                     <p className="mt-1 text-xs text-slate-500">{APP_TAGLINE}</p>
                     <p className="mt-3 text-sm font-semibold text-slate-800">Şifremi unuttum</p>
@@ -542,7 +542,7 @@ export default function LoginPage() {
                     <ol className="mt-6 flex flex-col gap-5">
                       {resetSteps.map((step, index) => (
                         <li key={step.title} className="flex gap-3">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#221C46] text-xs font-semibold text-white">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#16181D] text-xs font-semibold text-white">
                             {index + 1}
                           </span>
                           <span>

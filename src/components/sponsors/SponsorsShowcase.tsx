@@ -57,7 +57,7 @@ function SponsorLogo({
   return (
     <span
       aria-hidden
-      className={`flex items-center justify-center rounded-full bg-[#221C46] font-semibold text-white ${fallbackClassName}`}
+      className={`flex items-center justify-center rounded-full bg-[#16181D] font-semibold text-white ${fallbackClassName}`}
     >
       {initial(sponsor.name)}
     </span>
@@ -68,7 +68,7 @@ function SponsorTag({ children, tone = 'light' }: { children: ReactNode; tone?: 
   return (
     <span
       className={`inline-flex w-fit items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-        tone === 'dark' ? 'bg-white/10 text-grape-100 ring-1 ring-white/15' : 'bg-[#EFEBFF] text-[#6E56F8]'
+        tone === 'dark' ? 'bg-white/10 text-grape-100 ring-1 ring-white/15' : 'bg-[#E7EEFE] text-[#0A59F7]'
       }`}
     >
       {children}
@@ -98,7 +98,7 @@ function SectionHeading({
 }) {
   return (
     <div className="max-w-2xl">
-      <span className="inline-flex items-center gap-2 rounded-full bg-[#EFEBFF] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E56F8]">
+      <span className="inline-flex items-center gap-2 rounded-full bg-[#E7EEFE] px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#0A59F7]">
         <Icon className="h-3.5 w-3.5" aria-hidden />
         {eyebrow}
       </span>
@@ -123,7 +123,7 @@ function Hero({ sponsors }: { sponsors: StoredSponsor[] }) {
       <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(18rem,26rem)] lg:gap-16">
         <div className="text-center md:text-left">
           <span className="bz-chip">
-            <FiHeart className="h-3.5 w-3.5 text-[#6E56F8]" aria-hidden />
+            <FiHeart className="h-3.5 w-3.5 text-[#0A59F7]" aria-hidden />
             Çözüm ortaklarımız
           </span>
           <h1 className="mt-4 bz-heading text-balance text-[2.1rem] !text-grape-600 sm:text-5xl">
@@ -167,13 +167,13 @@ function Hero({ sponsors }: { sponsors: StoredSponsor[] }) {
 
         {mosaic.length > 0 ? (
           <div className="relative mx-auto hidden w-full max-w-md md:block" aria-hidden>
-            <div className="absolute -inset-4 rounded-[2.25rem] bg-gradient-to-br from-[#6E56F8]/15 via-grape-100/40 to-transparent blur-2xl" />
-            <div className="relative grid grid-cols-2 gap-3 rounded-[2rem] bg-white/80 p-3 shadow-[0_24px_60px_rgba(34,28,70,0.12)] ring-1 ring-slate-200/80 backdrop-blur">
+            <div className="absolute -inset-4 rounded-[2.25rem] bg-gradient-to-br from-[#0A59F7]/15 via-grape-100/40 to-transparent blur-2xl" />
+            <div className="relative grid grid-cols-2 gap-3 rounded-[2rem] bg-white/80 p-3 shadow-[0_24px_60px_rgba(17,18,20,0.12)] ring-1 ring-slate-200/80 backdrop-blur">
               {mosaic.map((sponsor, index) => (
                 <div
                   key={sponsor.id}
                   className={`flex aspect-square items-center justify-center rounded-[1.4rem] p-5 ring-1 ring-slate-100 ${
-                    index === 0 || index === 3 ? 'bg-gradient-to-br from-[#EFEBFF] to-white' : 'bg-white'
+                    index === 0 || index === 3 ? 'bg-gradient-to-br from-[#E7EEFE] to-white' : 'bg-white'
                   }`}
                 >
                   <SponsorLogo sponsor={sponsor} className="h-full w-full max-w-[8.5rem]" />
@@ -190,7 +190,7 @@ function Hero({ sponsors }: { sponsors: StoredSponsor[] }) {
 function FeaturedSponsor({ sponsor }: { sponsor: StoredSponsor }) {
   return (
     <article className="group relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-grape-600 via-grape-700 to-grape-900 text-white shadow-pop">
-      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blush-400/40 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-grape-200/40 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-grape-400/20 blur-3xl" />
       <div className="relative grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <div className="m-3 flex min-h-[13rem] items-center justify-center rounded-[1.6rem] bg-white p-8 md:m-4">
@@ -228,8 +228,8 @@ function FeaturedSponsor({ sponsor }: { sponsor: StoredSponsor }) {
 
 function SponsorCard({ sponsor }: { sponsor: StoredSponsor }) {
   return (
-    <li className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_rgba(34,28,70,0.12)] hover:ring-[#cfe0ff]">
-      <div className="m-2 flex h-40 items-center justify-center rounded-[1.2rem] bg-gradient-to-br from-[#FAF8FF] via-white to-[#EFEBFF] p-6">
+    <li className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_48px_rgba(17,18,20,0.12)] hover:ring-[#cfe0ff]">
+      <div className="m-2 flex h-40 items-center justify-center rounded-[1.2rem] bg-gradient-to-br from-[#FAF8FF] via-white to-[#E7EEFE] p-6">
         <SponsorLogo
           sponsor={sponsor}
           className="h-full w-full max-w-[11rem] transition duration-500 group-hover:scale-105"
@@ -248,7 +248,7 @@ function SponsorCard({ sponsor }: { sponsor: StoredSponsor }) {
         {sponsor.url ? (
           <WebsiteLink
             url={sponsor.url}
-            className="group/link mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#6E56F8] transition hover:text-ink"
+            className="group/link mt-5 inline-flex w-fit items-center gap-1.5 text-sm font-semibold text-[#0A59F7] transition hover:text-ink"
           />
         ) : null}
       </div>
@@ -269,7 +269,7 @@ function Benefits() {
         <ul className="mt-8 grid gap-4 md:grid-cols-3">
           {BENEFITS.map(({ icon: Icon, title, text }) => (
             <li key={title} className="rounded-[1.75rem] bg-white p-6 shadow-soft">
-              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EFEBFF] text-[#6E56F8]">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E7EEFE] text-[#0A59F7]">
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <h3 className="mt-4 text-base font-bold text-ink">{title}</h3>
@@ -360,7 +360,7 @@ export function SponsorsShowcase({ sponsors }: { sponsors: StoredSponsor[] }) {
               <p className="text-base font-semibold text-ink">Henüz sponsor eklenmedi</p>
               <p className="mt-1 text-sm text-ink-muted">
                 İlk destekçimiz siz olabilirsiniz.{' '}
-                <a href="#sponsor-ol" className="font-medium text-[#6E56F8] hover:underline">
+                <a href="#sponsor-ol" className="font-medium text-[#0A59F7] hover:underline">
                   Sponsor olun
                 </a>
               </p>

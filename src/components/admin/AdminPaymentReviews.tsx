@@ -98,13 +98,13 @@ export function AdminPaymentReviews({ eventId }: { eventId: string }) {
       <div className="flex items-center gap-2">
         <Link
           href={`/admin/events/${eventId}`}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#221C46]"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#16181D]"
           aria-label="Çalışma alanına dön"
         >
           <FiArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-lg font-semibold text-[#221C46]">Havale incelemeleri</h1>
+          <h1 className="text-lg font-semibold text-[#16181D]">Havale incelemeleri</h1>
           <p className="text-xs text-slate-500">
             OCR ipuçlarıyla dekont incelemesi — elden ödemeler burada değildir.
           </p>
@@ -125,13 +125,13 @@ export function AdminPaymentReviews({ eventId }: { eventId: string }) {
             <li key={claim.id} className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-[#221C46]">{claim.participantName}</p>
+                  <p className="font-semibold text-[#16181D]">{claim.participantName}</p>
                   <p className="text-xs text-slate-500">
                     {claim.registrationNo} · kod {claim.expectedCode}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-semibold text-[#221C46]">
+                  <p className="text-sm font-semibold text-[#16181D]">
                     {moneyTry(claim.expectedAmount)}
                   </p>
                   <p className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-slate-400">
@@ -163,7 +163,7 @@ export function AdminPaymentReviews({ eventId }: { eventId: string }) {
 
               <div className="mt-3 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-slate-600">
                 <p className="font-semibold text-slate-500">OCR özeti</p>
-                <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#221C46]">
+                <p className="mt-1 font-mono text-[11px] leading-relaxed text-[#16181D]">
                   Kod: {claim.ocr.code || '—'} · Tutar:{' '}
                   {claim.ocr.amount != null ? moneyTry(claim.ocr.amount) : '—'} · IBAN:{' '}
                   {claim.ocr.iban || '—'}
@@ -207,7 +207,7 @@ export function AdminPaymentReviews({ eventId }: { eventId: string }) {
                   }
                   rows={2}
                   placeholder="Örn. Tutar eksik / ödeme kodu yok / dekont okunaksız"
-                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#221C46] outline-none ring-[#6E56F8]/30 focus:ring-2"
+                  className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-[#16181D] outline-none ring-[#0A59F7]/30 focus:ring-2"
                 />
               </div>
 

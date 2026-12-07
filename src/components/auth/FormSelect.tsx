@@ -82,7 +82,7 @@ export function FormSelect({
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className={`w-full rounded-xl px-3 text-left ${inline ? 'py-2' : 'py-2.5'} ${selected ? 'bg-[#221C46]/[0.06]' : 'hover:bg-slate-50'}`}
+                  className={`w-full rounded-xl px-3 text-left ${inline ? 'py-2' : 'py-2.5'} ${selected ? 'bg-[#16181D]/[0.06]' : 'hover:bg-slate-50'}`}
                   onClick={() => {
                     onChange(option.value);
                     setMenu(false);

@@ -43,13 +43,13 @@ async function appIconDataUrl(): Promise<string | null> {
 }
 
 // Buluşuruz tokens (tailwind.config.ts): ink, grape, sun, mint, canvas.
-const INK = '#221C46';
-const INK_SOFT = '#4A4470';
-const GRAPE_600 = '#6E56F8';
-const GRAPE_100 = '#EFEBFF';
+const INK = '#16181D';
+const INK_SOFT = '#3F444C';
+const GRAPE_600 = '#0A59F7';
+const GRAPE_100 = '#E7EEFE';
 const SUN_300 = '#FFD979';
 const MINT_100 = '#DDF8EE';
-const CANVAS = '#F7F5FC';
+const CANVAS = '#F1F3F5';
 
 function clamp(text: string, max: number): string {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
@@ -145,7 +145,7 @@ export default async function EventOpenGraphImage({ params }: { params: Promise<
                   background: '#FFFFFF',
                   color: INK,
                   fontSize: 28,
-                  boxShadow: '0 4px 14px rgba(34, 28, 70, 0.08)',
+                  boxShadow: '0 4px 14px rgba(17,18,20, 0.08)',
                 }}
               >
                 {clamp(event.location, 48)}

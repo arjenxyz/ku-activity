@@ -97,7 +97,7 @@ export function AdminCashAccept({ eventId: eventIdProp }: { eventId?: string } =
           <FiArrowLeft className="h-4 w-4" />
         </Link>
         <div>
-          <h1 className="text-lg font-semibold text-[#221C46]">Elden teslim al</h1>
+          <h1 className="text-lg font-semibold text-[#16181D]">Elden teslim al</h1>
           <p className="text-xs text-slate-500">QR okuyunca admin onayı olmadan ödeme tamamlanır.</p>
         </div>
       </div>
@@ -118,7 +118,7 @@ export function AdminCashAccept({ eventId: eventIdProp }: { eventId?: string } =
 
       {info ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-4 text-sm">
-          <p className="font-medium text-[#221C46]">{info.registrationNo}</p>
+          <p className="font-medium text-[#16181D]">{info.registrationNo}</p>
           <p className="mt-1 text-slate-600">Tutar: {moneyTry(info.amount)}</p>
         </div>
       ) : null}

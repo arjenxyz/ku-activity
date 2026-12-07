@@ -157,7 +157,7 @@ export function AdminTeamWorkspace() {
 
       <header className="flex items-start justify-between gap-2 border-t border-slate-100 pt-4">
         <div className="min-w-0">
-          <h1 className="text-base font-semibold tracking-tight text-[#221C46]">Ekip ilanı</h1>
+          <h1 className="text-base font-semibold tracking-tight text-[#16181D]">Ekip ilanı</h1>
           <p className="mt-0.5 text-xs text-slate-500">İlan ve başvuruları yönet.</p>
         </div>
         <span
@@ -179,7 +179,7 @@ export function AdminTeamWorkspace() {
           ].map((item) => (
             <span key={item.label} className="inline-flex items-baseline gap-1">
               <span className="text-slate-400">{item.label}</span>
-              <span className="font-semibold tabular-nums text-[#221C46]">{item.value}</span>
+              <span className="font-semibold tabular-nums text-[#16181D]">{item.value}</span>
             </span>
           ))}
         </div>
@@ -197,7 +197,7 @@ export function AdminTeamWorkspace() {
                     <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
                       Aktif ilan
                     </p>
-                    <h2 className="mt-0.5 text-sm font-semibold text-[#221C46]">{active.title}</h2>
+                    <h2 className="mt-0.5 text-sm font-semibold text-[#16181D]">{active.title}</h2>
                   </div>
                   <button
                     type="button"
@@ -225,14 +225,14 @@ export function AdminTeamWorkspace() {
                 </p>
                 <input
                   required
-                  className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#6E56F8]"
+                  className="h-9 w-full rounded-lg border border-slate-200 px-2.5 text-sm outline-none focus:border-[#0A59F7]"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Başlık"
                 />
                 <textarea
                   rows={2}
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm outline-none focus:border-[#6E56F8]"
+                  className="w-full rounded-lg border border-slate-200 px-2.5 py-2 text-sm outline-none focus:border-[#0A59F7]"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Açıklama"
@@ -240,7 +240,7 @@ export function AdminTeamWorkspace() {
                 <button
                   type="submit"
                   disabled={busy || !title.trim()}
-                  className="h-9 w-full rounded-lg bg-[#221C46] text-xs font-semibold text-white disabled:opacity-50"
+                  className="h-9 w-full rounded-lg bg-[#16181D] text-xs font-semibold text-white disabled:opacity-50"
                 >
                   İlanı aç
                 </button>
@@ -250,7 +250,7 @@ export function AdminTeamWorkspace() {
 
           <section className="space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-[#221C46]">Başvurular</h2>
+              <h2 className="text-sm font-semibold text-[#16181D]">Başvurular</h2>
               {!active ? <span className="text-[11px] text-slate-400">Önce ilan aç</span> : null}
             </div>
 
@@ -277,7 +277,7 @@ export function AdminTeamWorkspace() {
                     onClick={() => setFilter(item.key)}
                     className={`inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2.5 text-[11px] font-semibold transition ${
                       filter === item.key
-                        ? 'bg-[#221C46] text-white'
+                        ? 'bg-[#16181D] text-white'
                         : 'bg-white text-slate-600 ring-1 ring-slate-200'
                     }`}
                   >
@@ -305,7 +305,7 @@ export function AdminTeamWorkspace() {
                       <div className="min-w-0 flex-1">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-medium text-[#221C46]">
+                            <p className="truncate text-sm font-medium text-[#16181D]">
                               {app.fullName}
                             </p>
                             <p className="truncate text-[11px] text-slate-500">

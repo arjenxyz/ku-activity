@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { FiCalendar, FiCheckCircle, FiCreditCard, FiMapPin, FiUploadCloud } from 'react-icons/fi';
 import { btnPrimary } from '@/components/ui/styles';
 
-const EVENT_NAME = 'Tanışma pikniği';
+const EVENT_NAME = 'Kariyer atölyesi';
 
 type DemoStep = 'event' | 'join' | 'payment' | 'success';
 
@@ -18,10 +18,10 @@ function RegisterPreview({
   return (
     <div className={`relative ${compact ? 'p-5' : 'p-6'}`}>
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E56F8]">Etkinlik kaydı</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A59F7]">Etkinlik kaydı</p>
         <span className="text-[10px] font-medium text-slate-400">Demo akışı</span>
       </div>
-      <h3 className={`mt-1 font-bold text-[#221C46] ${compact ? 'text-base' : 'text-xl'}`}>
+      <h3 className={`mt-1 font-bold text-[#16181D] ${compact ? 'text-base' : 'text-xl'}`}>
         {step === 'event'
           ? 'Etkinlik detaylarını keşfet'
           : step === 'join'
@@ -45,7 +45,7 @@ function RegisterPreview({
             </span>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-700">Katılım ücreti</p>
-              <p className="mt-0.5 text-lg font-bold text-[#221C46]">₺150,00</p>
+              <p className="mt-0.5 text-lg font-bold text-[#16181D]">₺150,00</p>
             </div>
           </div>
           <div className="mt-3 flex items-center justify-between rounded-xl border border-dashed border-amber-200 bg-white px-3 py-2 text-xs text-slate-500">
@@ -63,21 +63,21 @@ function RegisterPreview({
         </div>
       ) : step === 'event' ? (
         <div className="mt-4 overflow-hidden rounded-2xl border border-grape-100 bg-white shadow-soft">
-          <div className="h-16 bg-gradient-to-br from-blush-100 via-grape-100 to-sun-100" />
+          <div className="h-16 bg-gradient-to-br from-grape-100 via-grape-50 to-slate-100" />
           <div className="p-3.5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6E56F8]">Etkinlik detayları</p>
-                <p className="mt-1 truncate text-sm font-bold text-[#221C46]">{EVENT_NAME}</p>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0A59F7]">Etkinlik detayları</p>
+                <p className="mt-1 truncate text-sm font-bold text-[#16181D]">{EVENT_NAME}</p>
               </div>
-              <span className="shrink-0 rounded-full bg-grape-50 px-2 py-1 text-[10px] font-semibold text-[#6E56F8]">Gezi</span>
+              <span className="shrink-0 rounded-full bg-grape-50 px-2 py-1 text-[10px] font-semibold text-[#0A59F7]">Gezi</span>
             </div>
             <p className="mt-2 text-xs leading-5 text-slate-500">
               Yeni insanlarla tanış, birlikte keyifli bir gün geçir ve topluluğa katıl.
             </p>
             <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5"><FiCalendar className="h-3.5 w-3.5 text-[#6E56F8]" aria-hidden /> 18 Mayıs, 14:00</span>
-              <span className="inline-flex items-center gap-1.5"><FiMapPin className="h-3.5 w-3.5 text-[#6E56F8]" aria-hidden /> Şehir parkı</span>
+              <span className="inline-flex items-center gap-1.5"><FiCalendar className="h-3.5 w-3.5 text-[#0A59F7]" aria-hidden /> 18 Mayıs, 14:00</span>
+              <span className="inline-flex items-center gap-1.5"><FiMapPin className="h-3.5 w-3.5 text-[#0A59F7]" aria-hidden /> Şehir parkı</span>
             </div>
           </div>
         </div>
@@ -85,8 +85,8 @@ function RegisterPreview({
         <div className="mt-4 rounded-2xl border border-grape-100 bg-white p-3.5 shadow-soft">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#6E56F8]">Katılım özeti</p>
-              <p className="mt-1 truncate text-sm font-bold text-[#221C46]">{EVENT_NAME}</p>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#0A59F7]">Katılım özeti</p>
+              <p className="mt-1 truncate text-sm font-bold text-[#16181D]">{EVENT_NAME}</p>
             </div>
             <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">Uygun</span>
           </div>

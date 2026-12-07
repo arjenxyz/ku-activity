@@ -146,7 +146,7 @@ export function JoinApplyButton({
                     <FiX className="h-5 w-5" aria-hidden />
                   </button>
                   <div className="pr-8">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E56F8]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0A59F7]">
                       Başvuru
                     </p>
                     <h2 id="auth-required-title" className="mt-2 text-xl font-bold text-ink">
@@ -160,7 +160,7 @@ export function JoinApplyButton({
                     <Link
                       href="/login"
                       onClick={() => setAuthModalOpen(false)}
-                      className="inline-flex h-11 items-center justify-center rounded-xl bg-[#221C46] px-4 text-sm font-semibold text-white shadow-md shadow-[#221C46]/15 transition hover:bg-[#342B66]"
+                      className="inline-flex h-11 items-center justify-center rounded-xl bg-[#16181D] px-4 text-sm font-semibold text-white shadow-md shadow-[#16181D]/15 transition hover:bg-[#342B66]"
                     >
                       Giriş yap
                     </Link>
@@ -205,7 +205,7 @@ export function JoinApplyButton({
         {hasFee ? (
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Etkinlik ücreti {formatFeeTry(fee)}. Ödeme için{' '}
-            <Link href="/kayitlarim" className="font-semibold text-[#6E56F8] hover:underline">
+            <Link href="/kayitlarim" className="font-semibold text-[#0A59F7] hover:underline">
               Etkinliklerim
             </Link>
             ’e gidin, bu etkinliği bulun ve <span className="font-semibold">Ücreti öde</span>{' '}
@@ -214,7 +214,7 @@ export function JoinApplyButton({
         ) : (
           <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Bu etkinlik ücretsiz. Kayıtlarınızı{' '}
-            <Link href="/kayitlarim" className="font-semibold text-[#6E56F8] hover:underline">
+            <Link href="/kayitlarim" className="font-semibold text-[#0A59F7] hover:underline">
               Etkinliklerim
             </Link>
             ’den takip edebilirsiniz.

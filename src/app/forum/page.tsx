@@ -260,7 +260,7 @@ export default function ForumPage() {
                     locked(4)
                       ? 'border-slate-200 bg-slate-50 text-slate-400'
                       : contactDecision === 'accepted'
-                      ? 'border-[#221C46] bg-[#221C46] text-white'
+                      ? 'border-[#16181D] bg-[#16181D] text-white'
                       : contactDecision === 'rejected'
                         ? 'border-red-600 bg-red-600 text-white'
                         : 'border-slate-300 bg-white'
@@ -381,7 +381,7 @@ export default function ForumPage() {
                   </button>
                   <button
                     type="button"
-                    className="rounded-xl bg-[#221C46] px-3 py-2.5 text-sm font-medium text-white"
+                    className="rounded-xl bg-[#16181D] px-3 py-2.5 text-sm font-medium text-white"
                     onClick={() => {
                       setContactDecision('accepted');
                       setContactOpen(false);

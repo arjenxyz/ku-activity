@@ -27,9 +27,9 @@ type AdminEvent = Omit<CatalogEvent, 'status'> & {
 type FilterKey = 'all' | 'registration_open' | 'published' | 'other';
 
 function bandFor(id: string) {
-  if (id.includes('abana')) return 'from-[#221C46] via-[#3A2E7A] to-[#6E56F8]';
-  if (id.includes('tanisma')) return 'from-[#221C46] via-[#342B66] to-[#5B4BA6]';
-  return 'from-[#221C46] to-[#6E56F8]';
+  if (id.includes('abana')) return 'from-[#16181D] via-[#3A2E7A] to-[#0A59F7]';
+  if (id.includes('tanisma')) return 'from-[#16181D] via-[#342B66] to-[#5B4BA6]';
+  return 'from-[#16181D] to-[#0A59F7]';
 }
 
 export function AdminEventsPanel() {
@@ -78,7 +78,7 @@ export function AdminEventsPanel() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-        <div className="relative bg-gradient-to-br from-[#221C46] via-[#342B66] to-[#6E56F8] px-4 py-3.5 text-white sm:px-5 sm:py-4">
+        <div className="relative bg-gradient-to-br from-[#16181D] via-[#342B66] to-[#0A59F7] px-4 py-3.5 text-white sm:px-5 sm:py-4">
           <div className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:14px_14px]" />
           <div className="relative flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -113,7 +113,7 @@ export function AdminEventsPanel() {
             onClick={() => setFilter(item.key)}
             className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition sm:px-3.5 sm:py-2 ${
               filter === item.key
-                ? 'bg-[#221C46] text-white'
+                ? 'bg-[#16181D] text-white'
                 : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
             }`}
           >
@@ -141,22 +141,22 @@ export function AdminEventsPanel() {
           return (
             <li
               key={event.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:border-[#6E56F8]/25 hover:shadow-md"
+              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition hover:border-[#0A59F7]/25 hover:shadow-md"
             >
               <div className={`h-1.5 bg-gradient-to-r ${bandFor(event.id)}`} />
               <div className="flex flex-1 flex-col gap-3 p-3.5 sm:p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-base font-semibold tracking-tight text-[#221C46] sm:text-lg">
+                    <h2 className="truncate text-base font-semibold tracking-tight text-[#16181D] sm:text-lg">
                       {event.title}
                     </h2>
                     <p className="mt-1.5 flex flex-col gap-1 text-xs text-slate-500 sm:mt-2">
                       <span className="inline-flex items-center gap-1.5">
-                        <FiMapPin className="h-3.5 w-3.5 shrink-0 text-[#6E56F8]" />
+                        <FiMapPin className="h-3.5 w-3.5 shrink-0 text-[#0A59F7]" />
                         <span className="truncate">{event.location}</span>
                       </span>
                       <span className="inline-flex items-center gap-1.5">
-                        <FiCalendar className="h-3.5 w-3.5 shrink-0 text-[#6E56F8]" />
+                        <FiCalendar className="h-3.5 w-3.5 shrink-0 text-[#0A59F7]" />
                         <span className="truncate">{dateLabel}</span>
                       </span>
                     </p>
@@ -164,7 +164,7 @@ export function AdminEventsPanel() {
                   <div className="flex shrink-0 items-center gap-1.5">
                     <Link
                       href={`/admin/events/${event.id}/edit`}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-[#221C46] transition hover:bg-[#EFEBFF]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-[#16181D] transition hover:bg-[#E7EEFE]"
                     >
                       <FiEdit2 className="h-3.5 w-3.5" />
                       Düzenle
@@ -196,7 +196,7 @@ export function AdminEventsPanel() {
                   </div>
                   <div className="h-1 overflow-hidden rounded-full bg-slate-100">
                     <div
-                      className="h-full rounded-full bg-[#6E56F8]"
+                      className="h-full rounded-full bg-[#0A59F7]"
                       style={{ width: `${Math.max(fill, taken > 0 ? 6 : 0)}%` }}
                     />
                   </div>
@@ -212,7 +212,7 @@ export function AdminEventsPanel() {
                 </div>
                 <Link
                   href={`/admin/events/${event.id}`}
-                  className="inline-flex shrink-0 items-center self-center rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-[#221C46] transition hover:bg-[#EFEBFF]"
+                  className="inline-flex shrink-0 items-center self-center rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-[#16181D] transition hover:bg-[#E7EEFE]"
                 >
                   Etkinlik Detayları
                 </Link>

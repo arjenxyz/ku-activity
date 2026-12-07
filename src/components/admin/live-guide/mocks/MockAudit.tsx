@@ -6,11 +6,11 @@ type Props = { highlight?: GuideHighlight; pulse?: boolean };
 export function MockAudit({ highlight, pulse }: Props) {
   return (
     <div className="space-y-2" aria-hidden>
-      <p className="text-sm font-semibold text-[#221C46]">Denetim kayıtları</p>
+      <p className="text-sm font-semibold text-[#16181D]">Denetim kayıtları</p>
       <div
         className={`rounded-xl border border-slate-100 bg-white px-3 py-2 ${hlClass('audit-row', highlight, pulse)}`}
       >
-        <p className="text-xs font-semibold text-[#221C46]">Havale onaylandı</p>
+        <p className="text-xs font-semibold text-[#16181D]">Havale onaylandı</p>
         <p className="mt-0.5 text-[10px] text-slate-500">ABN-0143 · Demo Admin · 2 dk önce</p>
       </div>
       <div className="rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 opacity-70">

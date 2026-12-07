@@ -38,7 +38,7 @@ const TITLES: Record<DemoView, { title: string; description: string }> = {
 
 function Banner() {
   return (
-    <p className="rounded-2xl bg-[#221C46]/5 px-3 py-2 text-xs font-medium text-[#221C46]">
+    <p className="rounded-2xl bg-[#16181D]/5 px-3 py-2 text-xs font-medium text-[#16181D]">
       Demo oturumu — ekrandaki kayıtlar örnek veridir.
     </p>
   );
@@ -52,13 +52,13 @@ function EventTable({ staffOnly }: { staffOnly?: boolean }) {
         <li key={event.id}>
           <Link
             href={staffOnly ? `/staff/events/${event.id}` : `/admin/events/${event.id}`}
-            className={`${cardClass} block p-4 transition hover:border-[#6E56F8]/30`}
+            className={`${cardClass} block p-4 transition hover:border-[#0A59F7]/30`}
           >
-            <p className="font-semibold text-[#221C46]">{event.title}</p>
+            <p className="font-semibold text-[#16181D]">{event.title}</p>
             <p className="mt-1 text-xs text-slate-500">
               {event.location} · {event.startsAt} · {event.status}
             </p>
-            <p className="mt-2 text-xs font-medium text-[#6E56F8]">Çalışma alanını aç</p>
+            <p className="mt-2 text-xs font-medium text-[#0A59F7]">Çalışma alanını aç</p>
           </Link>
         </li>
       ))}
@@ -86,7 +86,7 @@ function ParticipantTable({ onlyStudent, attendanceOnly }: { onlyStudent?: boole
         <tbody>
           {rows.map((row) => (
             <tr key={row.registrationNo} className="border-t border-slate-100">
-              <TableCell className="font-medium text-[#221C46]">{row.registrationNo}</TableCell>
+              <TableCell className="font-medium text-[#16181D]">{row.registrationNo}</TableCell>
               <TableCell>{row.name}</TableCell>
               <TableCell>{row.studentNo}</TableCell>
               <TableCell>{row.department}</TableCell>
@@ -157,7 +157,7 @@ function bodyFor(view: DemoView, role: AppRole) {
           height={220}
           className="mx-auto h-44 w-44 rounded-2xl bg-white p-2 shadow-sm ring-1 ring-slate-100"
         />
-        <p className="mt-4 text-sm font-semibold text-[#221C46]">{mine?.registrationNo}</p>
+        <p className="mt-4 text-sm font-semibold text-[#16181D]">{mine?.registrationNo}</p>
         <p className="mt-1 text-xs text-slate-500">{mine?.name} · {mine?.event}</p>
         <p className="mt-3 text-xs text-slate-500">QR içeriği yalnızca demo tokendır; ad ve öğrenci numarası kodun içinde yoktur.</p>
       </div>
@@ -172,7 +172,7 @@ function bodyFor(view: DemoView, role: AppRole) {
 
 function SampleBanner() {
   return (
-    <p className="rounded-2xl bg-[#221C46]/5 px-3 py-2 text-xs font-medium text-[#221C46]">
+    <p className="rounded-2xl bg-[#16181D]/5 px-3 py-2 text-xs font-medium text-[#16181D]">
       Örnek veri — canlı etkinlik kaydı henüz bağlanmadı; ekrandaki kayıtlar demedir.
     </p>
   );
@@ -192,7 +192,7 @@ export async function DemoPanel({ view }: { view: DemoView }) {
     <div className="space-y-4">
       {role ? <Banner /> : <SampleBanner />}
       <div>
-        <h1 className="text-lg font-bold text-[#221C46]">{copy.title}</h1>
+        <h1 className="text-lg font-bold text-[#16181D]">{copy.title}</h1>
         <p className="mt-1 text-sm text-slate-600">{copy.description}</p>
       </div>
       {bodyFor(view, inferredRole)}

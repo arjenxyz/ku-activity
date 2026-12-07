@@ -7,7 +7,7 @@ type Props = { highlight?: GuideHighlight; pulse?: boolean };
 export function MockCheckIn({ highlight, pulse }: Props) {
   return (
     <div className="space-y-3" aria-hidden>
-      <p className="text-sm font-semibold text-[#221C46]">Check-in</p>
+      <p className="text-sm font-semibold text-[#16181D]">Check-in</p>
       <div
         className={`rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-4 ${hlClass('checkin-scan', highlight, pulse)}`}
       >

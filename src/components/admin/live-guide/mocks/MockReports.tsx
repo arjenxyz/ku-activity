@@ -12,11 +12,11 @@ const STATS = [
 export function MockReports({ highlight, pulse }: Props) {
   return (
     <div className="space-y-3" aria-hidden>
-      <p className="text-sm font-semibold text-[#221C46]">Raporlar</p>
+      <p className="text-sm font-semibold text-[#16181D]">Raporlar</p>
       <div className={`grid grid-cols-3 gap-2 ${hlClass('report-stat', highlight, pulse)}`}>
         {STATS.map((s) => (
           <div key={s.label} className="rounded-xl border border-slate-200 bg-white px-2 py-3 text-center">
-            <p className="text-lg font-semibold text-[#221C46]">{s.value}</p>
+            <p className="text-lg font-semibold text-[#16181D]">{s.value}</p>
             <p className="text-[10px] text-slate-500">{s.label}</p>
           </div>
         ))}

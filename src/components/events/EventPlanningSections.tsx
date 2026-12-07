@@ -29,7 +29,7 @@ function Block({
   return (
     <section>
       <div className="flex items-center gap-2">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#EFEBFF] text-[#6E56F8]">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E7EEFE] text-[#0A59F7]">
           <Icon className="h-4 w-4" aria-hidden />
         </span>
         <h2 className="text-base font-semibold text-ink sm:text-lg">{title}</h2>
@@ -83,7 +83,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
             <ul className="mt-3 space-y-1.5">
               {pricing.includes.map((item) => (
                 <li key={item} className="flex gap-2">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#6E56F8]" aria-hidden />
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#0A59F7]" aria-hidden />
                   <span>{item}</span>
                 </li>
               ))}
@@ -104,7 +104,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
           ) : null}
           {transport.departurePlace || transport.arrivalPlace ? (
             <p className="mt-1.5 flex items-start gap-1.5 text-slate-600">
-              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6E56F8]" aria-hidden />
+              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0A59F7]" aria-hidden />
               <span>
                 {[transport.departurePlace, transport.arrivalPlace].filter(Boolean).join(' → ')}
               </span>
@@ -224,7 +224,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
                 {sponsor.url ? (
                   <a
                     href={sponsor.url}
-                    className="font-medium text-[#6E56F8] hover:underline"
+                    className="font-medium text-[#0A59F7] hover:underline"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -246,7 +246,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
         <Block title="Katılım bilgileri" icon={FiFileText}>
           {meetingPoint ? (
             <p className="flex items-start gap-1.5">
-              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6E56F8]" aria-hidden />
+              <FiMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0A59F7]" aria-hidden />
               <span>
                 <span className="font-medium text-ink">Buluşma:</span> {meetingPoint}
               </span>
@@ -256,7 +256,7 @@ export function EventPlanningSections({ event }: { event: CatalogEvent }) {
             <ul className="mt-2 space-y-1">
               {requirements.documents.map((doc) => (
                 <li key={doc} className="flex gap-2">
-                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#6E56F8]" aria-hidden />
+                  <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#0A59F7]" aria-hidden />
                   <span>{doc}</span>
                 </li>
               ))}

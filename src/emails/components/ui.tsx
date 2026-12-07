@@ -17,30 +17,30 @@ import { APP_DISCLAIMER, APP_DISCLAIMER_EN, APP_NAME } from '@/lib/brand';
 import { formatRange, type EmailLocale } from '@/lib/email/format';
 
 /**
- * Buluşuruz e-posta tasarımı: sitedeki yumuşak, sıcak görünümün e-posta karşılığı.
+ * Buluşuruz e-posta tasarımı: sitedeki sade, nötr görünümün e-posta karşılığı.
  * Renkler tailwind.config.ts ile aynı (ink, grape, sun, mint, blush). E-posta
  * istemcileri CSS değişkeni ve çoğu medya sorgusunu desteklemediği için stiller satır içi.
  */
 export const colors = {
-  ink: '#221C46',
-  inkSoft: '#4A4470',
-  inkMuted: '#6B6690', // #7A7598 beyaz üstünde 4.5:1'in altında kalıyor; biraz koyulaştırıldı
-  grape50: '#F5F2FF',
-  grape100: '#EFEBFF',
-  grape200: '#DCD4FF',
-  grape600: '#6E56F8',
-  grape700: '#5A41E0',
-  sun100: '#FFF3D1',
-  sun500: '#F5B12A',
-  mint100: '#DDF8EE',
-  mint600: '#16A57A',
-  blush100: '#FFE8EF',
-  blush400: '#FF8FB1',
-  page: '#F7F5FC',
+  ink: '#16181D',
+  inkSoft: '#3F444C',
+  inkMuted: '#5C6066', // beyaz üstünde 4.5:1'in üstünde
+  grape50: '#F2F6FE',
+  grape100: '#E7EEFE',
+  grape200: '#C9DAFD',
+  grape600: '#0A59F7',
+  grape700: '#0848C7',
+  sun100: '#FDF3E1',
+  sun500: '#C98A16',
+  mint100: '#E3F5EA',
+  mint600: '#178A45',
+  blush100: '#FDECEE',
+  blush400: '#E5484D',
+  page: '#F1F3F5',
   white: '#FFFFFF',
 } as const;
 
-const fontStack = "'Lexend', 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
+const fontStack = "'Inter', 'Plus Jakarta Sans', 'Segoe UI', Helvetica, Arial, sans-serif";
 const displayStack = "'Plus Jakarta Sans', 'Lexend', 'Segoe UI', Helvetica, Arial, sans-serif";
 
 export type Tone = 'grape' | 'sun' | 'mint' | 'blush';
@@ -50,7 +50,7 @@ const toneStyles: Record<Tone, { bg: string; border: string; accent: string; bar
   grape: { bg: colors.grape50, border: colors.grape200, accent: colors.grape700, bar: colors.grape600 },
   sun: { bg: colors.sun100, border: '#F8DFA0', accent: '#8A5A00', bar: colors.sun500 },
   mint: { bg: colors.mint100, border: '#B7EBD8', accent: '#0E7A5A', bar: colors.mint600 },
-  blush: { bg: colors.blush100, border: '#FFC9D9', accent: '#A3244C', bar: colors.blush400 },
+  blush: { bg: colors.blush100, border: '#F5C2C7', accent: '#A1182B', bar: colors.blush400 },
 };
 
 export type LayoutProps = {

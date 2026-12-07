@@ -74,7 +74,7 @@ export function MyRegistrationsClient() {
       {rows.length === 0 ? (
         <p className="rounded-[1.75rem] border border-grape-100/70 bg-white/70 px-5 py-6 text-center text-sm text-slate-600">
           Henüz kaydın yok.{' '}
-          <Link href="/etkinlikler" className="font-medium text-[#6E56F8] hover:underline">
+          <Link href="/etkinlikler" className="font-medium text-[#0A59F7] hover:underline">
             Etkinliklere bak
           </Link>
         </p>
@@ -83,7 +83,7 @@ export function MyRegistrationsClient() {
         <article
           key={row.id}
           className={`rounded-2xl border bg-white/70 px-5 py-4 ${
-            highlight === row.id ? 'border-[#6E56F8]' : 'border-slate-200/80'
+            highlight === row.id ? 'border-[#0A59F7]' : 'border-slate-200/80'
           }`}
         >
           <div className="flex items-start justify-between gap-3">
@@ -99,7 +99,7 @@ export function MyRegistrationsClient() {
                     : row.paymentStatus === 'rejected'
                       ? 'bg-red-100 text-red-700'
                       : 'bg-[#FFF1E0] text-[#C45F00]'
-                  : 'bg-[#EFEBFF] text-[#6E56F8]'
+                  : 'bg-[#E7EEFE] text-[#0A59F7]'
               }`}
             >
               {row.statusLabel}
@@ -138,7 +138,7 @@ export function MyRegistrationsClient() {
             {row.canShowQr ? (
               <Link
                 href={eventHref(row)}
-                className="rounded-2xl bg-[#221C46] px-3 py-2 text-sm font-medium text-white"
+                className="rounded-2xl bg-[#16181D] px-3 py-2 text-sm font-medium text-white"
               >
                 Geçiş kartı
               </Link>

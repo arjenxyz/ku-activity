@@ -84,7 +84,7 @@ export function LanguageSwitch({
                     onClick={() => select(option.id)}
                     className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-left ${
                       active
-                        ? 'bg-[#221C46]/[0.06] text-ink ring-1 ring-[#221C46]/15'
+                        ? 'bg-[#16181D]/[0.06] text-ink ring-1 ring-[#16181D]/15'
                         : 'text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
                     }`}
                   >

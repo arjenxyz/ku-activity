@@ -18,7 +18,7 @@ const QUICK_LINKS = [
     label: 'Etkinlikler',
     hint: 'Seç, yönet, araçları aç',
     icon: FiCalendar,
-    tone: 'bg-[#EFEBFF] text-[#6E56F8]',
+    tone: 'bg-[#E7EEFE] text-[#0A59F7]',
   },
   {
     href: '/admin/events/new',
@@ -74,7 +74,7 @@ export async function AdminDashboard() {
   return (
     <div className="space-y-6">
       <section className="overflow-hidden rounded-[1.35rem] border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.04]">
-        <div className="relative bg-gradient-to-br from-[#221C46] via-[#342B66] to-[#6E56F8] px-5 py-6 text-white sm:px-6">
+        <div className="relative bg-gradient-to-br from-[#16181D] via-[#342B66] to-[#0A59F7] px-5 py-6 text-white sm:px-6">
           <div className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,#fff_1px,transparent_0)] [background-size:14px_14px]" />
           <div className="relative">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">Admin</p>
@@ -105,7 +105,7 @@ export async function AdminDashboard() {
           {stats.map((stat) => (
             <div key={stat.label} className="bg-white px-4 py-4 sm:px-5">
               <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{stat.label}</p>
-              <p className="mt-1 text-3xl font-semibold tracking-tight text-[#221C46]">{stat.value}</p>
+              <p className="mt-1 text-3xl font-semibold tracking-tight text-[#16181D]">{stat.value}</p>
               <p className="mt-1 text-xs text-slate-500">{stat.detail}</p>
             </div>
           ))}
@@ -113,7 +113,7 @@ export async function AdminDashboard() {
       </section>
 
       <section>
-        <h2 className="mb-3 text-sm font-semibold text-[#221C46]">Hızlı işlemler</h2>
+        <h2 className="mb-3 text-sm font-semibold text-[#16181D]">Hızlı işlemler</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {QUICK_LINKS.map((item) => {
             const Icon = item.icon;
@@ -121,14 +121,14 @@ export async function AdminDashboard() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="group flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[#6E56F8]/30 hover:shadow-md"
+                  className="group flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[#0A59F7]/30 hover:shadow-md"
                 >
                   <span className={`flex h-10 w-10 items-center justify-center rounded-2xl ${item.tone}`}>
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                  <span className="mt-3 text-sm font-semibold text-[#221C46]">{item.label}</span>
+                  <span className="mt-3 text-sm font-semibold text-[#16181D]">{item.label}</span>
                   <span className="mt-1 text-xs text-slate-500">{item.hint}</span>
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#6E56F8]">
+                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-[#0A59F7]">
                     Aç
                     <FiArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" />
                   </span>
@@ -142,8 +142,8 @@ export async function AdminDashboard() {
       <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-[#221C46]">Etkinlikler</h2>
-            <Link href="/admin/events" className="text-xs font-medium text-[#6E56F8] hover:underline">
+            <h2 className="text-sm font-semibold text-[#16181D]">Etkinlikler</h2>
+            <Link href="/admin/events" className="text-xs font-medium text-[#0A59F7] hover:underline">
               Tümü
             </Link>
           </div>
@@ -155,17 +155,17 @@ export async function AdminDashboard() {
                 <li key={event.id}>
                   <Link
                     href={`/admin/events/${event.id}`}
-                    className="block rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-3 transition hover:border-[#6E56F8]/25 hover:bg-[#EFEBFF]/40"
+                    className="block rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-3 transition hover:border-[#0A59F7]/25 hover:bg-[#E7EEFE]/40"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-[#221C46]">{event.title}</p>
+                        <p className="truncate font-medium text-[#16181D]">{event.title}</p>
                         <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
-                          <FiMapPin className="h-3.5 w-3.5 text-[#6E56F8]" />
+                          <FiMapPin className="h-3.5 w-3.5 text-[#0A59F7]" />
                           {event.location}
                         </p>
                       </div>
-                      <span className="shrink-0 rounded-full bg-[#EFEBFF] px-2 py-0.5 text-[11px] font-medium text-[#6E56F8]">
+                      <span className="shrink-0 rounded-full bg-[#E7EEFE] px-2 py-0.5 text-[11px] font-medium text-[#0A59F7]">
                         {event.statusLabel}
                       </span>
                     </div>
@@ -181,7 +181,7 @@ export async function AdminDashboard() {
                         </span>
                       </div>
                       <div className="h-1.5 overflow-hidden rounded-full bg-white">
-                        <div className="h-full rounded-full bg-[#6E56F8]" style={{ width: `${fill}%` }} />
+                        <div className="h-full rounded-full bg-[#0A59F7]" style={{ width: `${fill}%` }} />
                       </div>
                     </div>
                   </Link>
@@ -193,8 +193,8 @@ export async function AdminDashboard() {
 
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-semibold text-[#221C46]">Son işlemler</h2>
-            <Link href="/admin/audit-logs" className="text-xs font-medium text-[#6E56F8] hover:underline">
+            <h2 className="text-sm font-semibold text-[#16181D]">Son işlemler</h2>
+            <Link href="/admin/audit-logs" className="text-xs font-medium text-[#0A59F7] hover:underline">
               Audit
             </Link>
           </div>
@@ -204,7 +204,7 @@ export async function AdminDashboard() {
                 key={`${row.when}-${row.action}`}
                 className="rounded-2xl border border-slate-100 bg-slate-50/80 px-3 py-3"
               >
-                <p className="text-sm font-medium text-[#221C46]">{row.action}</p>
+                <p className="text-sm font-medium text-[#16181D]">{row.action}</p>
                 <p className="mt-1 text-xs text-slate-500">{row.target}</p>
                 <p className="mt-2 text-[11px] text-slate-400">
                   {row.actor} · {row.when}

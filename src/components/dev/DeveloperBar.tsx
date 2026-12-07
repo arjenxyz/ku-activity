@@ -59,8 +59,8 @@ export function DeveloperBar() {
   return (
     <div className="fixed bottom-3 left-3 z-[60] print:hidden">
       {open ? (
-        <div className="flex items-center gap-1 rounded-full border border-[#DCD4FF] bg-white/95 p-1 text-xs shadow-lg backdrop-blur">
-          <span className="px-2 font-semibold text-[#5A41E0]">Geliştirici</span>
+        <div className="flex items-center gap-1 rounded-full border border-[#C9DAFD] bg-white/95 p-1 text-xs shadow-lg backdrop-blur">
+          <span className="px-2 font-semibold text-[#0848C7]">Geliştirici</span>
           {OPTIONS.map((o) => (
             <button
               key={o.role}
@@ -68,7 +68,7 @@ export function DeveloperBar() {
               disabled={busy}
               onClick={() => void switchTo(o.role)}
               className={`rounded-full px-3 py-1.5 font-semibold transition ${
-                session.role === o.role ? 'bg-[#6E56F8] text-white' : 'text-[#221C46] hover:bg-[#F5F2FF]'
+                session.role === o.role ? 'bg-[#0A59F7] text-white' : 'text-[#16181D] hover:bg-[#F2F6FE]'
               }`}
               aria-pressed={session.role === o.role}
             >
@@ -88,7 +88,7 @@ export function DeveloperBar() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="rounded-full border border-[#DCD4FF] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#5A41E0] shadow-lg backdrop-blur"
+          className="rounded-full border border-[#C9DAFD] bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#0848C7] shadow-lg backdrop-blur"
         >
           Geliştirici · {OPTIONS.find((o) => o.role === session.role)?.label}
         </button>

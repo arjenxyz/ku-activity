@@ -85,7 +85,7 @@ export function TeamOpeningPanel() {
 
   return (
     <div className={`${cardClass} p-6`}>
-      <h2 className="text-lg font-bold text-[#221C46]">Ekip ilanı</h2>
+      <h2 className="text-lg font-bold text-[#16181D]">Ekip ilanı</h2>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">
         İlan açıkken giriş yapmış kullanıcılar ekip sayfasından başvurur.
       </p>
@@ -104,9 +104,9 @@ export function TeamOpeningPanel() {
       </form>
       {current ? (
         <div className="mt-4 rounded-xl bg-slate-50 p-3 text-sm">
-          <p className="font-semibold text-[#221C46]">{current.title}</p>
+          <p className="font-semibold text-[#16181D]">{current.title}</p>
           <p className="mt-1 text-slate-600">{applications.length} başvuru</p>
-          <button type="button" className="mt-2 text-sm font-medium text-[#6E56F8]" onClick={() => closeOpening(current.id)}>
+          <button type="button" className="mt-2 text-sm font-medium text-[#0A59F7]" onClick={() => closeOpening(current.id)}>
             İlanı kapat
           </button>
         </div>

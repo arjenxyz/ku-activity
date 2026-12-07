@@ -4,9 +4,9 @@
  */
 export const APP_NAME = 'Buluşuruz';
 export const APP_SHORT_NAME = 'Buluşuruz';
-export const APP_TAGLINE = 'Topluluk etkinliklerinin tatlı hali';
+export const APP_TAGLINE = 'Topluluk etkinlikleri için kayıt ve giriş';
 export const APP_TAGLINE_TR =
-  'Gezi, tanışma, atölye… Hangisi seni çekiyorsa, kaydını iki dokunuşta tamamla.';
+  'Topluluk etkinliklerine kaydol, ücretini öde, kapıda QR kodunla gir.';
 /** Yasal sayfalarda ve footer'da gösterilen bağımsızlık notu */
 export const APP_DISCLAIMER =
   'Buluşuruz bağımsız, kişisel bir projedir. Herhangi bir üniversite, fakülte veya resmî kurumla bağlantısı yoktur.';

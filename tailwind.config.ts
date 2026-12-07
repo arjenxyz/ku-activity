@@ -1,8 +1,9 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Buluşuruz tasarım dili: yumuşak, tatlı, ferah.
- * Renkler: ink (metin), grape (ana vurgu), sun (sıcak vurgu), mint (başarı), blush (yumuşak pembe).
+ * Buluşuruz tasarım dili: sade, sakin, profesyonel (ArjenHub ile aynı aile).
+ * Nötr gri zemin, beyaz kartlar, tek mavi vurgu. Sınıf adları geriye dönük uyum için korunur:
+ * ink (metin), grape (ana vurgu = mavi), sun (uyarı), mint (başarı), blush (nötr gri, pembe yok).
  */
 export default {
   darkMode: 'class',
@@ -19,32 +20,32 @@ export default {
       },
       colors: {
         ink: {
-          DEFAULT: '#221C46',
-          soft: '#4A4470',
-          muted: '#7A7598',
+          DEFAULT: '#16181D',
+          soft: '#3F444C',
+          muted: '#6B7079',
         },
         grape: {
-          50: '#F5F2FF',
-          100: '#EFEBFF',
-          200: '#DCD4FF',
-          300: '#C2B6FF',
-          400: '#A493FF',
-          500: '#8670FF',
-          600: '#6E56F8',
-          700: '#5A41E0',
-          800: '#4630B8',
-          900: '#33228A',
-          950: '#1F1458',
+          50: '#F2F6FE',
+          100: '#E7EEFE',
+          200: '#C9DAFD',
+          300: '#9DBCFB',
+          400: '#5E92F9',
+          500: '#2B6FF8',
+          600: '#0A59F7',
+          700: '#0848C7',
+          800: '#073A9E',
+          900: '#062C78',
+          950: '#041B4A',
         },
-        sun: { 100: '#FFF3D1', 300: '#FFD979', 400: '#FFC94D', 500: '#F5B12A' },
-        mint: { 100: '#DDF8EE', 400: '#3FD3A0', 600: '#16A57A' },
-        blush: { 100: '#FFE8EF', 300: '#FFB3C9', 400: '#FF8FB1' },
-        canvas: '#F7F5FC',
+        sun: { 100: '#FDF3E1', 300: '#F5C97A', 400: '#E9AE47', 500: '#C98A16' },
+        mint: { 100: '#E3F5EA', 400: '#2FB463', 600: '#178A45' },
+        blush: { 100: '#EEF0F3', 300: '#CDD1D6', 400: '#8A9099' },
+        canvas: '#F1F3F5',
       },
       boxShadow: {
-        soft: '0 4px 14px rgba(34,28,70,0.08), 0 1px 2px rgba(34,28,70,0.05)',
-        card: '0 18px 40px -18px rgba(34,28,70,0.22), 0 2px 6px rgba(34,28,70,0.05)',
-        pop: '0 24px 60px -20px rgba(110,86,248,0.45)',
+        soft: '0 4px 14px rgba(17,18,20,0.08), 0 1px 2px rgba(17,18,20,0.05)',
+        card: '0 18px 40px -18px rgba(17,18,20,0.22), 0 2px 6px rgba(17,18,20,0.05)',
+        pop: '0 24px 60px -20px rgba(10,89,247,0.28)',
       },
       borderRadius: {
         '4xl': '2rem',

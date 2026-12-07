@@ -34,7 +34,7 @@ export function StaffEventWorkspace({ eventId }: { eventId: string }) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-slate-600">Etkinlik bulunamadı veya sana atanmamış.</p>
-        <Link href="/staff" className="text-sm font-medium text-[#6E56F8] hover:underline">
+        <Link href="/staff" className="text-sm font-medium text-[#0A59F7] hover:underline">
           Etkinliklere dön
         </Link>
       </div>
@@ -47,13 +47,13 @@ export function StaffEventWorkspace({ eventId }: { eventId: string }) {
         <button
           type="button"
           onClick={() => router.push('/staff')}
-          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#221C46]"
+          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#16181D]"
           aria-label="Listeye dön"
         >
           <FiArrowLeft className="h-4 w-4" />
         </button>
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-semibold tracking-tight text-[#221C46]">{event.title}</h1>
+          <h1 className="truncate text-lg font-semibold tracking-tight text-[#16181D]">{event.title}</h1>
           <p className="mt-1 text-sm text-slate-500">{event.location}</p>
         </div>
       </header>
@@ -69,11 +69,11 @@ export function StaffEventWorkspace({ eventId }: { eventId: string }) {
                 href={tool.href(eventId)}
                 className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFEBFF] text-[#6E56F8]">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E7EEFE] text-[#0A59F7]">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span>
-                  <span className="block text-sm font-semibold text-[#221C46]">{tool.label}</span>
+                  <span className="block text-sm font-semibold text-[#16181D]">{tool.label}</span>
                   <span className="mt-0.5 block text-xs text-slate-500">{tool.hint}</span>
                 </span>
               </Link>
