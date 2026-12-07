@@ -12,6 +12,7 @@ const PUBLIC_PREFIXES = [
   '/gizlilik',
   '/kvkk',
   '/kullanim-sartlari',
+  '/cerez',
   '/forum',
   '/etkinlikler',
   '/ekip',

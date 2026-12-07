@@ -11,12 +11,13 @@ export function HomeFooter() {
             <BrandMark size="sm" />
             <span className="font-display text-lg font-extrabold tracking-tight text-ink">{APP_NAME}</span>
           </Link>
-          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-ink-soft" aria-label="Yasal">
+          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm font-medium text-ink-soft" aria-label="Site ve yasal bağlantılar">
             <Link href="/etkinlikler" className="hover:text-grape-600">Etkinlikler</Link>
             <Link href="/sponsorlar" className="hover:text-grape-600">Sponsorlar</Link>
-            <Link href="/gizlilik" className="hover:text-grape-600">Gizlilik</Link>
             <Link href="/kvkk" className="hover:text-grape-600">KVKK</Link>
-            <Link href="/kullanim-sartlari" className="hover:text-grape-600">Kullanım şartları</Link>
+            <Link href="/gizlilik" className="hover:text-grape-600">Gizlilik</Link>
+            <Link href="/kullanim-sartlari" className="hover:text-grape-600">Kullanım koşulları</Link>
+            <Link href="/cerez" className="hover:text-grape-600">Çerezler</Link>
           </nav>
         </div>
         <div className="mt-5 flex flex-col items-center justify-between gap-2 border-t border-grape-100 pt-4 text-xs text-ink-muted sm:flex-row">

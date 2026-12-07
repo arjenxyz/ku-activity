@@ -131,7 +131,10 @@ export function RegisterForm({ event }: { event: CatalogEvent }) {
       ) : null}
       <div>
         <label htmlFor="note" className={labelClass}>Not</label>
-        <textarea id="note" className={inputClass} rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
+        <textarea id="note" className={inputClass} rows={2} maxLength={500} aria-describedby="note-hint" value={note} onChange={(e) => setNote(e.target.value)} />
+        <p id="note-hint" className="mt-1 text-xs text-slate-500">
+          Lütfen sağlık bilgisi (alerji, hastalık vb.) yazma. Ayrıntılar: <a href="/kvkk" target="_blank" rel="noreferrer" className="underline">Aydınlatma Metni</a>.
+        </p>
       </div>
       {error ? <p className="text-sm text-red-700">{error}</p> : null}
       <button type="submit" disabled={loading} className={primaryButtonClass}>

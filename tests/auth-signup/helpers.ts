@@ -66,5 +66,6 @@ export const VALID = {
   classYear: '2',
   phone: '+905349685687',
   kvkkConsent: true,
+  termsAccepted: true,
   locale: 'tr',
 };

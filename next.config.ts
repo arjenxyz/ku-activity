@@ -74,6 +74,14 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    // Yasal metinlerin kısa/alternatif adresleri
+    return [
+      { source: '/kosullar', destination: '/kullanim-sartlari', permanent: true },
+      { source: '/cerezler', destination: '/cerez', permanent: true },
+      { source: '/aydinlatma', destination: '/kvkk', permanent: true },
+    ];
+  },
 };
 
 /**

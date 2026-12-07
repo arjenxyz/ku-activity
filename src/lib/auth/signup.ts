@@ -11,6 +11,7 @@ import {
 } from '@/lib/auth/field-checks';
 import { classOptions, DEPARTMENT_CHOICES, OTHER_DEPARTMENT } from '@/lib/faculty';
 import { normalizePhone, phoneProblemText } from '@/lib/phone';
+import { LEGAL_VERSION } from '@/lib/legal/version';
 
 type L = 'tr' | 'en';
 const pick = (locale: L, tr: string, en: string) => (locale === 'tr' ? tr : en);
@@ -54,7 +55,10 @@ export type SignupInput = {
   otherDepartment?: unknown;
   classYear?: unknown;
   phone?: unknown;
+  /** "Aydınlatma Metni'ni okudum" kutusu (rıza değil, bilgilendirme kaydı). */
   kvkkConsent?: unknown;
+  /** "Kullanım Koşulları'nı kabul ediyorum" kutusu. */
+  termsAccepted?: unknown;
   locale?: unknown;
 };
 
@@ -68,7 +72,8 @@ export type SignupField =
   | 'otherDepartment'
   | 'classYear'
   | 'phone'
-  | 'kvkkConsent';
+  | 'kvkkConsent'
+  | 'termsAccepted';
 
 export type ValidSignup = {
   email: string;
@@ -139,7 +144,10 @@ export function validateSignup(
   }
 
   if (input.kvkkConsent !== true) {
-    return fail('kvkkConsent', pick(locale, 'Devam etmek için KVKK metnini onaylamalısın.', 'You must accept the privacy notice to continue.'));
+    return fail('kvkkConsent', pick(locale, "Devam etmek için Aydınlatma Metni'ni okuduğunu işaretle.", 'Confirm that you have read the privacy notice to continue.'));
+  }
+  if (input.termsAccepted !== true) {
+    return fail('termsAccepted', pick(locale, "Devam etmek için Kullanım Koşulları'nı kabul etmelisin.", 'You must accept the Terms of Use to continue.'));
   }
 
   return {
@@ -157,8 +165,11 @@ export function validateSignup(
   };
 }
 
-/** KVKK aydınlatma metninin sürümü (metnin tarihi). Metin değişince env ile güncellenir. */
-export const DEFAULT_KVKK_CONSENT_VERSION = '2026-12-06';
+/**
+ * Aydınlatma Metni'nin sürümü (metnin tarihi). Varsayılan, sitede yayımlanan metnin sürümüdür
+ * (src/lib/legal/version.ts); KVKK_CONSENT_VERSION ortam değişkeni yalnızca acil durumda geçersiz kılar.
+ */
+export const DEFAULT_KVKK_CONSENT_VERSION = LEGAL_VERSION;
 
 export function kvkkConsentVersion(env: NodeJS.ProcessEnv = process.env): string {
   return env.KVKK_CONSENT_VERSION?.trim() || DEFAULT_KVKK_CONSENT_VERSION;
@@ -176,6 +187,9 @@ export function signupMetadata(data: ValidSignup, env: NodeJS.ProcessEnv = proce
     class_year: data.classYear,
     phone: data.phone ?? '',
     kvkk_consent_version: kvkkConsentVersion(env),
+    // Kullanım Koşulları kabulü: auth.users.raw_user_meta_data içinde sürüm + zaman olarak saklanır.
+    terms_version: LEGAL_VERSION,
+    terms_accepted_at: new Date().toISOString(),
     locale: data.locale,
   };
 }

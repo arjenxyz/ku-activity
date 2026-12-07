@@ -26,8 +26,8 @@ import { signupPasswordProblem } from '@/lib/auth/signup';
 import { assuranceLevel, mfaStepFor } from '@/lib/auth/mfa';
 import { MfaStep } from '@/components/auth/MfaStep';
 
-type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm' | 'kvkkConsent';
-const FIELD_KEYS: FieldKey[] = ['firstName', 'lastName', 'studentNo', 'phone', 'email', 'password', 'confirm', 'kvkkConsent'];
+type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm' | 'kvkkConsent' | 'termsAccepted';
+const FIELD_KEYS: FieldKey[] = ['firstName', 'lastName', 'studentNo', 'phone', 'email', 'password', 'confirm', 'kvkkConsent', 'termsAccepted'];
 const RESEND_COOLDOWN_SECONDS = 60;
 
 function FieldError({ id, message }: { id: string; message?: string | null }) {
@@ -63,6 +63,7 @@ export default function LoginPage() {
   const [classYear, setClassYear] = useState('');
   const [confirm, setConfirm] = useState('');
   const [kvkkConsent, setKvkkConsent] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [website, setWebsite] = useState('');
   const [sentTo, setSentTo] = useState('');
   const [showSignupResend, setShowSignupResend] = useState(false);
@@ -140,6 +141,7 @@ export default function LoginPage() {
     setConfirm('');
     setPassword('');
     setKvkkConsent(false);
+    setTermsAccepted(false);
     setFirstName('');
     setLastName('');
     setPhone({ country: DEFAULT_PHONE_COUNTRY, national: '' });
@@ -270,7 +272,8 @@ export default function LoginPage() {
     const pw = signupPasswordProblem(password, lang);
     if (pw) problems.password = pw;
     if (password !== confirm) problems.confirm = lang === 'tr' ? 'Şifreler aynı değil.' : "Passwords don't match.";
-    if (!kvkkConsent) problems.kvkkConsent = lang === 'tr' ? 'Devam etmek için KVKK metnini onaylamalısın.' : 'You must accept the privacy notice to continue.';
+    if (!kvkkConsent) problems.kvkkConsent = lang === 'tr' ? "Devam etmek için Aydınlatma Metni'ni okuduğunu işaretle." : 'Confirm that you have read the privacy notice to continue.';
+    if (!termsAccepted) problems.termsAccepted = lang === 'tr' ? "Devam etmek için Kullanım Koşulları'nı kabul etmelisin." : 'You must accept the Terms of Use to continue.';
     setFieldErrors(problems);
     if (Object.keys(problems).length > 0 || !phoneCheck.ok) {
       setError(lang === 'tr' ? 'Kırmızı işaretli alanları düzelt.' : 'Fix the fields marked in red.');
@@ -305,6 +308,7 @@ export default function LoginPage() {
           classYear,
           phone: phoneCheck.e164,
           kvkkConsent,
+          termsAccepted,
           locale: lang,
           website,
           captchaToken: currentCaptchaToken(),
@@ -653,23 +657,48 @@ export default function LoginPage() {
                 <PasswordField id="regConfirm" autoComplete="new-password" locale={lang} value={confirm} onChange={(v) => { setConfirm(v); setFieldError('confirm', null); }} error={fieldErrors.confirm ?? (confirm && password && confirm.length >= password.length && confirm !== password ? (lang === 'tr' ? 'Şifreler aynı değil.' : "Passwords don't match.") : null)} />
               </div>
               </div>
-              <div>
-                <label htmlFor="kvkkConsent" className="flex items-start gap-2.5 text-sm text-slate-600">
-                  <input
-                    id="kvkkConsent"
-                    type="checkbox"
-                    required
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-grape-600 focus:ring-grape-500"
-                    checked={kvkkConsent}
-                    aria-invalid={Boolean(fieldErrors.kvkkConsent)}
-                    aria-describedby="kvkkConsent-err"
-                    onChange={(e) => { setKvkkConsent(e.target.checked); setFieldError('kvkkConsent', null); }}
-                  />
-                  <span>
-                    <Link href="/kvkk" target="_blank" className="font-medium text-ink underline">KVKK aydınlatma metnini</Link> okudum; kişisel verilerimin bu metne göre işlenmesini kabul ediyorum.
-                  </span>
-                </label>
-                <FieldError id="kvkkConsent-err" message={fieldErrors.kvkkConsent} />
+              <div className="space-y-2.5">
+                <div>
+                  <label htmlFor="kvkkConsent" className="flex items-start gap-2.5 text-sm text-slate-600">
+                    <input
+                      id="kvkkConsent"
+                      type="checkbox"
+                      required
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-grape-600 focus:ring-grape-500"
+                      checked={kvkkConsent}
+                      aria-invalid={Boolean(fieldErrors.kvkkConsent)}
+                      aria-describedby="kvkkConsent-err"
+                      onChange={(e) => { setKvkkConsent(e.target.checked); setFieldError('kvkkConsent', null); }}
+                    />
+                    <span>
+                      <Link href="/kvkk" target="_blank" className="font-medium text-ink underline">Aydınlatma Metni</Link>&apos;ni okudum.
+                    </span>
+                  </label>
+                  <FieldError id="kvkkConsent-err" message={fieldErrors.kvkkConsent} />
+                </div>
+                <div>
+                  <label htmlFor="termsAccepted" className="flex items-start gap-2.5 text-sm text-slate-600">
+                    <input
+                      id="termsAccepted"
+                      type="checkbox"
+                      required
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-grape-600 focus:ring-grape-500"
+                      checked={termsAccepted}
+                      aria-invalid={Boolean(fieldErrors.termsAccepted)}
+                      aria-describedby="termsAccepted-err"
+                      onChange={(e) => { setTermsAccepted(e.target.checked); setFieldError('termsAccepted', null); }}
+                    />
+                    <span>
+                      <Link href="/kullanim-sartlari" target="_blank" className="font-medium text-ink underline">Kullanım Koşulları</Link>&apos;nı okudum ve kabul ediyorum.
+                    </span>
+                  </label>
+                  <FieldError id="termsAccepted-err" message={fieldErrors.termsAccepted} />
+                </div>
+                <p className="text-xs text-ink-muted">
+                  Ayrıntılar için{' '}
+                  <Link href="/gizlilik" target="_blank" className="underline">Gizlilik Politikası</Link> ve{' '}
+                  <Link href="/cerez" target="_blank" className="underline">Çerez Politikası</Link>.
+                </p>
               </div>
               <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
                 <label htmlFor="website">Web sitesi</label>

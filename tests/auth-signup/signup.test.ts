@@ -4,6 +4,7 @@ import { jsonRequest } from '../helpers';
 import { stubAdminProfiles, stubAuthClient, VALID } from './helpers';
 import { POST as signupPOST } from '@/app/api/auth/signup/route';
 import { safeNextPath, signupPasswordProblem, validateSignup } from '@/lib/auth/signup';
+import { LEGAL_VERSION } from '@/lib/legal/version';
 
 beforeEach(() => stubAdminProfiles([]));
 
@@ -42,6 +43,8 @@ describe('validateSignup', () => {
     ['phone', { phone: '123' }],
     ['kvkkConsent', { kvkkConsent: false }],
     ['kvkkConsent', { kvkkConsent: 'true' }],
+    ['termsAccepted', { termsAccepted: false }],
+    ['termsAccepted', { termsAccepted: undefined }],
   ])('rejects bad %s', (field, patch) => {
     const result = validateSignup({ ...VALID, ...patch });
     expect(result.ok).toBe(false);
@@ -88,6 +91,8 @@ describe('POST /api/auth/signup', () => {
       class_year: '2',
       phone: '+905349685687',
       kvkk_consent_version: '2026-12-01',
+      terms_version: LEGAL_VERSION,
+      terms_accepted_at: expect.any(String),
       locale: 'tr',
     });
     expect(JSON.stringify(call!.options?.data)).not.toMatch(/role|admin/);
