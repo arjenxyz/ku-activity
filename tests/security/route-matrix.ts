@@ -76,6 +76,8 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/sponsors': () => import('@/app/api/sponsors/route'),
   '/api/team/members': () => import('@/app/api/team/members/route'),
   '/api/webhooks/resend': () => import('@/app/api/webhooks/resend/route'),
+  '/api/auth/arjenhub/start': () => import('@/app/api/auth/arjenhub/start/route'),
+  '/api/auth/arjenhub/callback': () => import('@/app/api/auth/arjenhub/callback/route'),
 };
 
 type Expectations = Partial<Record<MatrixRole, number>>;
@@ -256,4 +258,16 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   // Public uptime probe; Supabase is stubbed in tests, so the database is "down" (503) for everyone.
   // Same answer with or without a session: cron details need the CRON_SECRET header only.
   ...rows('/api/health', 'GET', { anon: 503, student: 503, admin: 503 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
+  // --- ArjenHub ile giriş -----------------------------------------------------
+  // Kapalıyken (env boş) başlangıç /login'e yönlendirir, geri dönüş 404 verir.
+  ...rows('/api/auth/arjenhub/start', 'GET', { anon: 307, student: 307 }),
+  ...rows('/api/auth/arjenhub/callback', 'POST', { anon: 404, student: 404 }, { body: { code: 'x', state: 'y' } }),
+  // Açıkken akış çerezi olmadan gelen kod state hatasıyla reddedilir; ağa hiç çıkılmaz.
+  ...rows('/api/auth/arjenhub/start', 'GET', { anon: 307 }, {
+    env: { NEXT_PUBLIC_ARJENHUB_SSO_URL: 'https://sso.example.com/functions/v1/sso', NEXT_PUBLIC_ARJENHUB_CLIENT_ID: 'ah_test' },
+  }),
+  ...rows('/api/auth/arjenhub/callback', 'POST', { anon: 400, student: 400 }, {
+    body: { code: 'x', state: 'y' },
+    env: { NEXT_PUBLIC_ARJENHUB_SSO_URL: 'https://sso.example.com/functions/v1/sso', NEXT_PUBLIC_ARJENHUB_CLIENT_ID: 'ah_test' },
+  }),
 ];

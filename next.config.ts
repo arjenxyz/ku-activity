@@ -14,21 +14,34 @@ function supabaseOrigins(): string[] {
   }
 }
 
+/** ArjenHub-Sign ("ArjenHub ile giriş") origin, or nothing when the feature is off. */
+function arjenHubOrigin(): string[] {
+  const raw = process.env.NEXT_PUBLIC_ARJENHUB_SSO_URL;
+  if (!raw) return [];
+  try {
+    return [new URL(raw).origin];
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Report-only for now: browsers log violations but block nothing.
  * Enforcing it later needs nonces for Next's inline bootstrap scripts.
  */
 function contentSecurityPolicy(): string {
   const supabase = supabaseOrigins();
+  // /auth/arjenhub loads the hosted gate script and the gate calls the SSO API from our page.
+  const arjenhub = arjenHubOrigin();
   // BOT-01: Cloudflare Turnstile loads a script and an iframe from this origin.
   const turnstile = 'https://challenges.cloudflare.com';
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'", turnstile],
+    'script-src': ["'self'", turnstile, ...arjenhub],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', ...supabase.slice(0, 1)],
+    'img-src': ["'self'", 'data:', 'blob:', ...supabase.slice(0, 1), ...arjenhub],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", ...supabase, turnstile],
+    'connect-src': ["'self'", ...supabase, turnstile, ...arjenhub],
     'frame-src': ["'self'", turnstile],
     'media-src': ["'self'", 'blob:'],
     'worker-src': ["'self'", 'blob:'],

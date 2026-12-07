@@ -25,6 +25,7 @@ import { emailProblem, nameProblem, normalizeStudentNo, STUDENT_NO_MAX, studentN
 import { signupPasswordProblem } from '@/lib/auth/signup';
 import { assuranceLevel, mfaStepFor } from '@/lib/auth/mfa';
 import { MfaStep } from '@/components/auth/MfaStep';
+import { ArjenHubButton } from '@/components/auth/ArjenHubButton';
 import { captchaBlocker, useTurnstile } from '@/components/ui/Turnstile';
 
 type FieldKey = 'firstName' | 'lastName' | 'studentNo' | 'phone' | 'email' | 'password' | 'confirm' | 'kvkkConsent' | 'termsAccepted';
@@ -104,6 +105,7 @@ export default function LoginPage() {
     if (auth === 'confirmed') setNotice('E-postan doğrulandıysa şimdi giriş yapabilirsin.');
     else if (auth === 'reset-link') setError('Şifre bağlantısı bu tarayıcıda açılamadı. Bağlantıyı istediğin tarayıcıda aç ya da yeni bağlantı iste.');
     else if (auth === 'link') setError('Bağlantının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.');
+    else if (auth === 'arjenhub-disabled') setError('ArjenHub ile giriş şu anda kapalı.');
   }, []);
 
   // An admin with a password-only (AAL1) session lands here from the middleware: finish the TOTP step.
@@ -608,6 +610,7 @@ export default function LoginPage() {
                     {resendIn > 0 ? `Tekrar gönder (${resendIn})` : 'Doğrulama e-postasını tekrar gönder'}
                   </button>
                 </div>
+                <ArjenHubButton />
                 <p className="text-center text-sm text-slate-600">
                   Hesabın yok mu?{' '}
                   <button type="button" className={linkButtonClass} onClick={() => openPanel('register')}>
