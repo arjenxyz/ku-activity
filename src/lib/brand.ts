@@ -20,9 +20,6 @@ export const DEFAULT_DEVELOPER_NAME = '';
 /** Ana site / genel marka ikonu (public/brand/ altındaki SVG'den üretilir) */
 export const APP_ICON = '/brand/app-icon.png';
 
-/** @deprecated use APP_ICON */
-export const CREWLEDGER_APP_ICON = APP_ICON;
-
 /** Student app icon (reuses existing design asset) */
 export const STUDENT_APP_ICON = APP_ICON;
 

@@ -784,7 +784,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> =
                 "Giriş yapan herkes"
               ],
               [
-                "`crewledger_locale`",
+                "`bz_locale`",
                 "Birinci taraf çerez, işlevsel (senin seçimin)",
                 "Seçtiğin dili (Türkçe/İngilizce) hatırlar",
                 "1 yıl",
@@ -798,7 +798,7 @@ export const LEGAL_DOCS: Record<LegalDocKey, LegalDoc> =
                 "Yalnızca geliştirici hesapları"
               ],
               [
-                "`crewledger_locale`",
+                "`bz_locale`",
                 "Tarayıcı depolaması (localStorage)",
                 "Dil seçimini çerezle eşler",
                 "Sen silene kadar",

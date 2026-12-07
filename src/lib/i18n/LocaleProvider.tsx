@@ -14,6 +14,8 @@ import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
   LOCALE_STORAGE_KEY,
+  PREVIOUS_LOCALE_KEY,
+  readStoredLocale,
   localeCookieOptions,
   localeDirection,
   parseLocale,
@@ -42,6 +44,12 @@ function persistLocale(locale: Locale) {
   }
 }
 
+function readCookieValue(name: string) {
+  const prefix = `${name}=`;
+  const row = document.cookie.split('; ').find((cookie) => cookie.startsWith(prefix));
+  return row === undefined ? null : row.slice(prefix.length);
+}
+
 export function LocaleProvider({
   children,
   initialLocale = DEFAULT_LOCALE,
@@ -56,17 +64,22 @@ export function LocaleProvider({
   useEffect(() => {
     let stored: Locale | null = null;
     try {
-      stored = parseLocale(localStorage.getItem(LOCALE_STORAGE_KEY));
+      stored = readStoredLocale(localStorage);
     } catch {
       stored = null;
     }
 
-    const cookieMatch = document.cookie
-      .split('; ')
-      .find((row) => row.startsWith(`${LOCALE_COOKIE}=`));
-    const cookieLocale = parseLocale(cookieMatch?.split('=')[1]);
+    const cookieValue = readCookieValue(LOCALE_COOKIE);
+    const cookieLocale = cookieValue === null ? null : parseLocale(cookieValue);
+    const previousCookieValue = readCookieValue(PREVIOUS_LOCALE_KEY);
+    const previousCookieLocale =
+      previousCookieValue === null ? null : parseLocale(previousCookieValue);
+    if (previousCookieValue !== null) {
+      document.cookie = `${PREVIOUS_LOCALE_KEY}=; path=/; max-age=0; samesite=lax`;
+    }
 
-    const resolved = stored ?? cookieLocale ?? initialLocale;
+    const resolved = stored ?? cookieLocale ?? previousCookieLocale ?? initialLocale;
+    if (previousCookieValue !== null) persistLocale(resolved);
     setLocaleState(resolved);
     applyDocumentLocale(resolved);
     setIsReady(true);
@@ -77,7 +90,7 @@ export function LocaleProvider({
       setLocaleState(next);
       applyDocumentLocale(next);
       persistLocale(next);
-      window.dispatchEvent(new CustomEvent('crewledger:locale-change', { detail: next }));
+      window.dispatchEvent(new CustomEvent('bz:locale-change', { detail: next }));
       // E-posta dilini de eşitle (yalnızca oturum açmış gerçek kullanıcılar; diğerlerinde 401 döner ve yok sayılır).
       // Türkçe dışındaki her dil İngilizce e-posta alır.
       void fetch('/api/notifications/preferences', {

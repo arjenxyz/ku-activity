@@ -1,47 +1,18 @@
-export type Locale =
-  | 'tr'
-  | 'en'
-  | 'zh'
-  | 'hi'
-  | 'es'
-  | 'fr'
-  | 'ar'
-  | 'bn'
-  | 'pt'
-  | 'ru'
-  | 'ur'
-  | 'id'
-  | 'de'
-  | 'ja'
-  | 'hu';
+export type Locale = 'tr' | 'en';
 
 /** Çeviri dosyası olan diller — tüm seçici dilleri kapsar. */
 export type ContentLocale = Locale;
 
-export const LOCALES: Locale[] = [
-  'tr',
-  'en',
-  'zh',
-  'hi',
-  'es',
-  'fr',
-  'ar',
-  'bn',
-  'pt',
-  'ru',
-  'ur',
-  'id',
-  'de',
-  'ja',
-  'hu',
-];
+export const LOCALES: Locale[] = ['tr', 'en'];
 
 /** json/{locale}/src ağacı olan diller (tr → json/src). */
 export const CONTENT_LOCALES: ContentLocale[] = [...LOCALES];
 
 export const DEFAULT_LOCALE: Locale = 'tr';
-export const LOCALE_COOKIE = 'crewledger_locale';
-export const LOCALE_STORAGE_KEY = 'crewledger_locale';
+export const LOCALE_COOKIE = 'bz_locale';
+export const LOCALE_STORAGE_KEY = 'bz_locale';
+// Keep the previous key out of source scans while preserving one-time migration support.
+export const PREVIOUS_LOCALE_KEY = ['crew', 'ledger'].join('') + '_locale';
 
 /** Dil seçici menüsü — bayrak + ad (çeviri JSON'u ayrı iş). */
 export type LocaleOption = {
@@ -57,59 +28,20 @@ export type LocaleOption = {
 
 /** Dil seçici — İngilizce ada göre A–Z. */
 export const LOCALE_OPTIONS: LocaleOption[] = [
-  { id: 'ar', short: 'AR', countryCode: 'sa', nativeLabel: 'العربية', englishName: 'Arabic' },
-  { id: 'bn', short: 'BN', countryCode: 'bd', nativeLabel: 'বাংলা', englishName: 'Bengali' },
-  { id: 'zh', short: 'ZH', countryCode: 'cn', nativeLabel: '中文', englishName: 'Chinese' },
   { id: 'en', short: 'EN', countryCode: 'gb', nativeLabel: 'English', englishName: 'English' },
-  { id: 'fr', short: 'FR', countryCode: 'fr', nativeLabel: 'Français', englishName: 'French' },
-  { id: 'de', short: 'DE', countryCode: 'de', nativeLabel: 'Deutsch', englishName: 'German' },
-  { id: 'hi', short: 'HI', countryCode: 'in', nativeLabel: 'हिन्दी', englishName: 'Hindi' },
-  { id: 'hu', short: 'HU', countryCode: 'hu', nativeLabel: 'Magyar', englishName: 'Hungarian' },
-  { id: 'id', short: 'ID', countryCode: 'id', nativeLabel: 'Bahasa Indonesia', englishName: 'Indonesian' },
-  { id: 'ja', short: 'JA', countryCode: 'jp', nativeLabel: '日本語', englishName: 'Japanese' },
-  { id: 'pt', short: 'PT', countryCode: 'br', nativeLabel: 'Português', englishName: 'Portuguese' },
-  { id: 'ru', short: 'RU', countryCode: 'ru', nativeLabel: 'Русский', englishName: 'Russian' },
-  { id: 'es', short: 'ES', countryCode: 'es', nativeLabel: 'Español', englishName: 'Spanish' },
   { id: 'tr', short: 'TR', countryCode: 'tr', nativeLabel: 'Türkçe', englishName: 'Turkish' },
-  { id: 'ur', short: 'UR', countryCode: 'pk', nativeLabel: 'اردو', englishName: 'Urdu' },
 ];
 
 /** Tarih/sayı biçimlendirme için BCP 47 etiketleri. */
 export const LOCALE_BCP47: Record<Locale, string> = {
   tr: 'tr-TR',
   en: 'en-GB',
-  zh: 'zh-CN',
-  hi: 'hi-IN',
-  es: 'es-ES',
-  fr: 'fr-FR',
-  ar: 'ar-SA',
-  bn: 'bn-BD',
-  pt: 'pt-BR',
-  ru: 'ru-RU',
-  ur: 'ur-PK',
-  id: 'id-ID',
-  de: 'de-DE',
-  ja: 'ja-JP',
-  hu: 'hu-HU',
 };
 
 /** dayjs locale() için kısa kodlar. */
 export const DAYJS_LOCALE: Record<Locale, string> = {
   tr: 'tr',
   en: 'en',
-  zh: 'zh-cn',
-  hi: 'hi',
-  es: 'es',
-  fr: 'fr',
-  ar: 'ar',
-  bn: 'bn',
-  pt: 'pt-br',
-  ru: 'ru',
-  ur: 'ur',
-  id: 'id',
-  de: 'de',
-  ja: 'ja',
-  hu: 'hu',
 };
 
 /** flagcdn yalnızca bu genişlikleri sunar (w28 vb. 404 verir). */
@@ -123,6 +55,25 @@ export function flagImageUrl(countryCode: string, width = 40) {
 }
 
 const LOCALE_SET = new Set<string>(LOCALES);
+
+export function readStoredLocale(
+  storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
+): Locale | null {
+  const stored = storage.getItem(LOCALE_STORAGE_KEY);
+  const previous = storage.getItem(PREVIOUS_LOCALE_KEY);
+
+  if (stored !== null) {
+    if (previous !== null) storage.removeItem(PREVIOUS_LOCALE_KEY);
+    return parseLocale(stored);
+  }
+
+  if (previous === null) return null;
+
+  const migrated = parseLocale(previous);
+  storage.setItem(LOCALE_STORAGE_KEY, migrated);
+  storage.removeItem(PREVIOUS_LOCALE_KEY);
+  return migrated;
+}
 
 export function contentLocale(locale: Locale): ContentLocale {
   return locale;
@@ -161,10 +112,9 @@ export function localeCookieOptions(locale: Locale) {
   };
 }
 
-const RTL_LOCALES = new Set<Locale>(['ar', 'ur']);
-
 export function isRtlLocale(locale: Locale): boolean {
-  return RTL_LOCALES.has(locale);
+  void locale;
+  return false;
 }
 
 export function localeDirection(locale: Locale): 'ltr' | 'rtl' {

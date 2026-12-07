@@ -11,7 +11,7 @@ type Props = {
   size?: 'sm' | 'md' | 'lg';
   className?: string;
   /** Varsayılan: ana marka. Student/staff/admin için ilgili uygulama ikonu. */
-  variant?: 'default' | 'crewledger' | AppIconVariant;
+  variant?: 'default' | AppIconVariant;
 };
 
 const sizeClass = {
@@ -22,7 +22,6 @@ const sizeClass = {
 
 const ICON_BY_VARIANT: Record<string, string> = {
   default: APP_ICON,
-  crewledger: APP_ICON,
   student: STUDENT_APP_ICON,
   personnel: STUDENT_APP_ICON,
   staff: ADMIN_APP_ICON,
@@ -40,7 +39,7 @@ export function BrandMark({ size = 'md', className = '', variant = 'default' }: 
         fill
         className="object-cover"
         sizes={size === 'lg' ? '48px' : size === 'sm' ? '36px' : '40px'}
-        priority={variant !== 'default' && variant !== 'crewledger'}
+        priority={variant !== 'default'}
       />
     </div>
   );

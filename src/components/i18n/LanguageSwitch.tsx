@@ -7,8 +7,6 @@ import { useLocale } from '@/lib/i18n/LocaleProvider';
 import { LOCALE_OPTIONS, type Locale } from '@/lib/i18n/locale';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
-const MENU_LOCALES = LOCALE_OPTIONS.filter((option) => option.id === 'tr' || option.id === 'en');
-
 function FlagBadge({ countryCode }: { countryCode: string; short: string }) {
   const clipId = useId();
   if (countryCode === 'tr') {
@@ -49,7 +47,7 @@ export function LanguageSwitch({
   const { locale, setLocale } = useLocale();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const current = MENU_LOCALES.find((option) => option.id === locale) ?? MENU_LOCALES[0];
+  const current = LOCALE_OPTIONS.find((option) => option.id === locale) ?? LOCALE_OPTIONS[0];
 
   useBodyScrollLock(open);
 
@@ -77,7 +75,7 @@ export function LanguageSwitch({
             >
               <p className="px-1 pb-3 text-sm font-semibold text-ink">Dil</p>
               <div className="grid gap-2">
-              {MENU_LOCALES.map((option) => {
+              {LOCALE_OPTIONS.map((option) => {
                 const active = option.id === locale;
                 return (
                   <button
