@@ -79,6 +79,10 @@ for file in "${migrations[@]}"; do
   "${PSQL[@]}" -f "$file"
 done
 
+# Older tests expect a signup to be usable right away; 017's own test turns
+# account approval back on where it needs it.
+"${PSQL[@]}" -c "update public.app_settings set value = 'false' where key = 'account_approval_required'"
+
 for file in "${tests[@]}"; do
   echo "db-test: test $(basename "$file")"
   "${PSQL[@]}" -f "$file"
