@@ -230,6 +230,31 @@ export type TokenBody = {
 };
 
 /**
+ * Registrations created by the waitlist (migration 015) have no QR token yet: the database cannot
+ * encrypt with CHECKIN_TOKEN_SECRET. The first time the pass is opened a fresh token is stored via
+ * `issue_checkin_token` (only while none exists); if another tab won the race, its token is read back.
+ */
+async function issueMissingToken(db: Db, registrationId: string): Promise<string> {
+  const { tokenHash, tokenEncrypted } = generateCheckinToken();
+  const { data, error } = await db.rpc('issue_checkin_token', {
+    p_registration_id: registrationId,
+    p_token_hash: tokenHash,
+    p_token_encrypted: tokenEncrypted,
+  });
+  if (error) throw error;
+  if (data === true) return tokenEncrypted;
+  const { data: again, error: readError } = await db
+    .from('event_registrations')
+    .select('checkin_token_encrypted')
+    .eq('id', registrationId)
+    .maybeSingle();
+  if (readError) throw readError;
+  const stored = (again as { checkin_token_encrypted: string | null } | null)?.checkin_token_encrypted;
+  if (!stored) throw new Error('registration has no encrypted token');
+  return stored;
+}
+
+/**
  * The QR token for the owner (or an admin), only for a confirmed registration whose fee is paid or
  * waived. Card progress comes from `check_card_index` and the event's check cards.
  */
@@ -269,8 +294,8 @@ export async function getRegistrationToken(
 
   let token: string | null = null;
   if (!completed) {
-    if (!row.checkin_token_encrypted) throw new Error('registration has no encrypted token');
-    token = decryptCheckinToken(row.checkin_token_encrypted);
+    const encrypted = row.checkin_token_encrypted ?? (await issueMissingToken(db, row.id));
+    token = decryptCheckinToken(encrypted);
   }
 
   return {

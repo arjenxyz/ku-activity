@@ -301,6 +301,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"event_waitlist": {
+                  Row: {
+                    "activity_ids": string[],"closed_at": string | null,"created_at": string,"day_ids": string[],"end_reason": string | null,"event_id": string,"id": string,"logistics": NonNullable<Json>,"profile_id": string,"promoted_at": string | null,"promoted_registration_id": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity_ids"?: string[],"closed_at"?: string | null,"created_at"?: string,"day_ids"?: string[],"end_reason"?: string | null,"event_id": string,"id"?: string,"logistics"?: NonNullable<Json>,"profile_id": string,"promoted_at"?: string | null,"promoted_registration_id"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "activity_ids"?: string[],"closed_at"?: string | null,"created_at"?: string,"day_ids"?: string[],"end_reason"?: string | null,"event_id"?: string,"id"?: string,"logistics"?: NonNullable<Json>,"profile_id"?: string,"promoted_at"?: string | null,"promoted_registration_id"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "event_waitlist_event_id_fkey"
+      columns: ["event_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_waitlist_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "event_waitlist_promoted_registration_id_fkey"
+      columns: ["promoted_registration_id"]
+isOneToOne: false
+      referencedRelation: "event_registrations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"events": {
                   Row: {
                     "capacity": number | null,"created_at": string,"created_by": string | null,"description": string | null,"ends_at": string,"fee_amount": number,"id": string,"location": string | null,"payment_iban": string | null,"planning": NonNullable<Json>,"registration_deadline": string | null,"registration_prefix": string,"registration_seq": number,"slug": string,"starts_at": string,"status": Database["public"]['Enums']["event_status"],"title": string,"updated_at": string
@@ -723,6 +755,9 @@ isOneToOne: false
               "event_id": string,"registered_count": number
             }[]
                            },
+"issue_checkin_token":
+{ Args: { "p_registration_id": string,"p_token_encrypted": string,"p_token_hash": string }; Returns: boolean
+                           },
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -731,6 +766,12 @@ isOneToOne: false
                            },
 "is_staff":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"join_waitlist":
+{ Args: { "p_activity_ids"?: string[],"p_day_ids"?: string[],"p_event_id": string,"p_logistics"?: Json }; Returns: Json
+                           },
+"leave_waitlist":
+{ Args: { "p_event_id": string }; Returns: Json
                            },
 "log_audit":
 { Args: { "p_action": string,"p_metadata": Json,"p_target_id": string,"p_target_type": string }; Returns: undefined
@@ -757,6 +798,18 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"my_waitlist":
+{ Args: { "p_event_ids"?: string[] }; Returns: {
+              "created_at": string,
+"end_reason": string | null,
+"event_id": string,
+"promoted_registration_id": string | null,
+"queue_position": number | null,
+"status": string,
+"waiting_total": number,
+"waitlist_id": string
+            }[]
+                           },
 "receipt_upload_allowed":
 { Args: { "p_name": string }; Returns: boolean
                            },

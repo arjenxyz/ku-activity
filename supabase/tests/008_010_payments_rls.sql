@@ -616,7 +616,9 @@ select tests.ok(
 select tests.ok(
   (select array_agg(p.proname::text order by p.proname)
      from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute'))
+    where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute')
+      -- added by 015 (WAIT-01), checked in 015_waitlist.sql
+      and p.proname not in ('issue_checkin_token', 'join_waitlist', 'leave_waitlist', 'my_waitlist'))
   = array['accept_cash_handoff', 'admin_delete_event', 'admin_save_event', 'admin_set_user_role',
           'cancel_payment_claim', 'cancel_registration', 'complete_custody_transfer', 'create_cash_handoff',
           'create_custody_transfer', 'current_role', 'event_custody_holdings', 'event_participants_staff',

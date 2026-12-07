@@ -19,7 +19,7 @@ Her e-posta ya bir işlemin sonucunu bildirir ya da kişinin yapması gereken bi
 | `event_reminder_2h` | Başlangıca 2 saatten az, 15 dakikadan çok kala | Son 3 saatte kayıt olduysa | Evet (ayrıca kapatılabilir) |
 | `event_changed` | Saat, bitiş veya yer değişti. **15 dakika içindeki düzenlemeler tek e-postada** | Değişiklik gönderimden önce geri alındıysa | Evet ("değişiklikler") |
 | `event_cancelled` | Gelecekteki etkinlik arşivlendi veya silindi | | Hayır |
-| `waitlist_seat_open` | Bekleme listesinde yer açıldı (şablon hazır, bekleme listesi henüz yok) | | Hayır |
+| `waitlist_seat_open` | Bekleme listesinden otomatik kayıt: sıra geldi, kayıt yapıldı (ücretliyse 24 saat içinde ödeme). Bu kayıt için `registration_confirmed` / `payment_due` gönderilmez (015) | | Hayır |
 
 Ek olarak Supabase Auth e-postalarının şablonları `supabase/templates/` altında:
 `confirm_signup`, `reset_password`, `magic_link`, `email_change`.
@@ -124,6 +124,7 @@ Yeni alan adı ilk günlerde düşük hacimle ısınmalı (Resend: yeni alan ad�
   `_notify_event_update` içinde `archived` yerine o kullanılmalı.
 - **SEC-02:** kayıt doğrulama ve şifre sıfırlama e-postaları için `supabase/templates/` hazır.
 - **TEST-02 / SR:** `tests/011_notifications.sql` ve `tests/email/` kapsamı; route matrisine yeni rotalar eklendi.
-- **Bekleme listesi** henüz yok; `waitlist_seat_open` türü ve şablonu hazır, bekleme listesi görevi yalnızca
-  `_enqueue_notification('waitlist_seat_open', …)` çağırmalı (`payload`: `event`, `hold_until`, `claim_url`).
+- **Bekleme listesi** (migration 015, WAIT-01): yer açılınca sıradaki kişi otomatik kaydedilir ve tek e-posta alır:
+  `waitlist_seat_open`, `payload.promoted = true` (`event`, `registration_no`, `hold_until`, `payment`), şablon
+  `src/emails/waitlist-promoted.tsx`. Listeye katılmak veya çıkmak e-posta göndermez.
 - `src/types/database.ts` yeni tabloları henüz içermiyor; migration uygulandıktan sonra `supabase gen types` ile yenilenmeli.

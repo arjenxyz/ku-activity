@@ -11,6 +11,7 @@ import EventReminder from '@/emails/event-reminder';
 import EventChanged, { changeSummary, type EventSnapshot } from '@/emails/event-changed';
 import EventCancelled from '@/emails/event-cancelled';
 import WaitlistSeatOpen from '@/emails/waitlist-seat-open';
+import WaitlistPromoted from '@/emails/waitlist-promoted';
 import type { CommonProps, EmailEvent } from '@/emails/types';
 import { firstName, formatMoney, formatTime, relativeDay, type EmailLocale } from './format';
 import { capitalize } from '@/emails/event-reminder';
@@ -60,7 +61,7 @@ export const KIND_LABELS: Record<NotificationKind, string> = {
   event_reminder_2h: 'Etkinlik hatırlatması (2 saat)',
   event_changed: 'Saat / yer değişikliği',
   event_cancelled: 'Etkinlik iptali',
-  waitlist_seat_open: 'Bekleme listesinde yer açıldı',
+  waitlist_seat_open: 'Bekleme listesinden otomatik kayıt (sıra geldi)',
 };
 
 type Json = Record<string, unknown>;
@@ -305,6 +306,28 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
         ),
       };
     case 'waitlist_seat_open':
+      // WAIT-01 (migration 015): the seat is given automatically; payload.promoted = true.
+      if (payload.promoted === true) {
+        const hasPayment = num(payment.amount_due) > 0;
+        return {
+          subject: tr ? `Sıra sana geldi, kaydın yapıldı: ${event.title}` : `It's your turn, you're registered: ${event.title}`,
+          element: (
+            <WaitlistPromoted
+              {...common}
+              event={event}
+              registrationNo={registrationNo}
+              payBy={str(payload.hold_until)}
+              payment={
+                hasPayment
+                  ? { amountDue: num(payment.amount_due), paymentCode: str(payment.payment_code) ?? '', iban: str(payment.iban) }
+                  : null
+              }
+              registrationsUrl={urls.registrations}
+              qrUrl={urls.qr}
+            />
+          ),
+        };
+      }
       return {
         subject: tr ? `Bir yer açıldı: ${event.title}` : `A spot opened up: ${event.title}`,
         element: (
@@ -365,7 +388,13 @@ export function samplePayload(kind: NotificationKind): Json {
     case 'event_cancelled':
       return { ...base, refund_expected: true };
     case 'waitlist_seat_open':
-      return { event, hold_until: '2027-04-15T18:00:00+00:00' };
+      // WAIT-01: automatic registration from the waitlist (paid event, 24 h to pay).
+      return {
+        ...base,
+        promoted: true,
+        hold_until: '2027-04-15T18:00:00+00:00',
+        payment: { amount_due: 1250, payment_code: 'KPD-9Q2M', iban: pay.iban },
+      };
   }
 }
 

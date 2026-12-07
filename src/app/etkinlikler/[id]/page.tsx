@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { StudentEventDetail } from '@/components/events/StudentEventDetail';
+import { WaitlistButton } from '@/components/events/WaitlistButton';
 import { getSiteSession } from '@/lib/auth/get-site-session';
 import { getDb } from '@/lib/data/db';
 import { isLegacyDemo } from '@/lib/data/errors';
@@ -11,6 +12,7 @@ import {
   isRegistrationOpenFor,
   listMyRegistrations,
 } from '@/lib/data/registrations';
+import { getMyWaitingEntry } from '@/lib/data/waitlist';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -35,17 +37,33 @@ export default async function EventDetailPage({ params }: Props) {
       ])
     : [null, null];
 
+  // WAIT-01: a full, open event offers the waitlist to students who are not registered.
+  const registrationOpen = isRegistrationOpenFor(event);
+  const waitlistOffered = realStudent && !mine && registrationOpen && event.seatsLeft <= 0;
+  const waiting = waitlistOffered ? await getMyWaitingEntry(db, event.id).catch(() => null) : null;
+  const fee = event.planning?.pricing?.feeAmount;
+
   return (
     <div className="min-h-[100dvh] bz-canvas px-4 pb-12 pt-[calc(var(--home-chrome-h,4.5rem)+2rem)] text-ink sm:px-8">
       <HomeHeader />
       <StudentEventDetail
         event={event}
         seatsLeft={event.seatsLeft}
-        registrationOpen={isRegistrationOpenFor(event)}
+        registrationOpen={registrationOpen}
         mine={mine}
         ownerName={profile?.fullName || session?.name || 'Katılımcı'}
         isStudent={isStudent}
         studentNo={profile?.studentNo ?? null}
+        onFullAction={
+          waitlistOffered ? (
+            <WaitlistButton
+              eventId={event.id}
+              dayIds={event.days.map((day) => day.id)}
+              initialPosition={waiting?.position ?? null}
+              hasFee={typeof fee === 'number' && fee > 0}
+            />
+          ) : undefined
+        }
       />
     </div>
   );

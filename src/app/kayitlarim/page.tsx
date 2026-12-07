@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import { MyRegistrationsClient } from '@/components/registrations/MyRegistrationsClient';
+import { MyWaitlistSection } from '@/components/events/MyWaitlistSection';
 import { getSiteSession } from '@/lib/auth/get-site-session';
 import { isLegacyDemo } from '@/lib/data/errors';
 
@@ -24,6 +25,11 @@ export default async function MyRegistrationsPage() {
           </p>
         ) : null}
         <div className="mt-8">
+          {session?.role === 'student' && !isLegacyDemo(session) ? (
+            <Suspense fallback={null}>
+              <MyWaitlistSection />
+            </Suspense>
+          ) : null}
           <Suspense fallback={<p className="text-center text-sm text-slate-500">Yükleniyor…</p>}>
             <MyRegistrationsClient />
           </Suspense>

@@ -58,6 +58,7 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/events': () => import('@/app/api/events/route'),
   '/api/health': () => import('@/app/api/health/route'),
   '/api/events/[id]': () => import('@/app/api/events/[id]/route'),
+  '/api/events/[id]/waitlist': () => import('@/app/api/events/[id]/waitlist/route'),
   '/api/notifications/preferences': () => import('@/app/api/notifications/preferences/route'),
   '/api/notifications/unsubscribe': () => import('@/app/api/notifications/unsubscribe/route'),
   '/api/payments/cash': () => import('@/app/api/payments/cash/route'),
@@ -192,6 +193,21 @@ export const ROUTE_MATRIX: MatrixRow[] = [
     params: OWN_REG,
   }),
   ...rows('/api/registrations/[id]/token', 'GET', { otherStudent: 404 }, { params: { id: REG_UUID } }),
+
+  // --- Waitlist (WAIT-01) ---------------------------------------------------
+  // Students only. The legacy demo student has no Supabase user: GET answers { entry: null },
+  // writes are refused. A real student gets 404 for an unknown event (stub has no rows).
+  ...rows('/api/events/[id]/waitlist', 'GET', { anon: 401, staff: 403, unassignedStaff: 403, admin: 403, student: 200, otherStudent: 404 }, {
+    params: { id: 'no-such-event' },
+  }),
+  ...rows('/api/events/[id]/waitlist', 'POST', { anon: 401, staff: 403, unassignedStaff: 403, admin: 403, student: 403, otherStudent: 404 }, {
+    params: { id: 'no-such-event' },
+    body: {},
+    note: 'student: legacy demo session cannot write (demoForbidden)',
+  }),
+  ...rows('/api/events/[id]/waitlist', 'DELETE', { anon: 401, staff: 403, unassignedStaff: 403, admin: 403, student: 403, otherStudent: 404 }, {
+    params: { id: 'no-such-event' },
+  }),
 
   // --- Payments (PAY-01 rules) ----------------------------------------------
   ...rows('/api/payments/claims', 'GET', { anon: 401, student: 200, staff: 403, admin: 200 }, { requires: 'PAY-01' }),

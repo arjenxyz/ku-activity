@@ -444,7 +444,9 @@ select tests.ok(
       and p.proname not in ('accept_cash_handoff', 'admin_delete_event', 'cancel_payment_claim',
         'complete_custody_transfer', 'create_cash_handoff', 'create_custody_transfer', 'event_custody_holdings',
         'event_participants_staff', 'mark_payment_refunded', 'receipt_upload_allowed', 'review_payment_claim',
-        'submit_payment_claim', 'waive_payment'))
+        'submit_payment_claim', 'waive_payment',
+        -- added by 015 (WAIT-01), checked in 015_waitlist.sql
+        'issue_checkin_token', 'join_waitlist', 'leave_waitlist', 'my_waitlist'))
   = array['admin_save_event', 'admin_set_user_role', 'cancel_registration', 'current_role', 'event_seat_counts',
           'is_admin', 'is_event_staff', 'is_staff', 'log_audit', 'record_checkin', 'register_for_event'],
   'authenticated can execute only the listed RPCs and helpers');

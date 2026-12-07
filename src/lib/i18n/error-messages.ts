@@ -133,6 +133,10 @@ const API_CODES: Record<string, Text> = {
     tr: 'Ödemesi olan kayıt yalnızca yönetici tarafından iptal edilebilir.',
     en: 'A registration with a payment can only be cancelled by an admin.',
   },
+  SEATS_AVAILABLE: {
+    tr: 'Etkinlikte hâlâ yer var, bekleme listesi yerine doğrudan kayıt olabilirsin.',
+    en: 'There are still seats left, so you can register directly instead of joining the waitlist.',
+  },
 };
 
 /** Bir API / RPC hata kodunun metni (bilinmiyorsa null). Sunucu tarafı da bunu kullanır. */
