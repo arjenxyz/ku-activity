@@ -26,6 +26,11 @@ const STUDENT_LINKS = [
   { href: '/sponsorlar', label: 'Sponsorlar', icon: FiHeart },
 ];
 
+const STAFF_LINKS = [
+  ...PUBLIC_LINKS,
+  { href: '/profil', label: 'Profil', icon: FiUser },
+];
+
 type SiteSession = {
   role: AppRole;
   name: string;
@@ -95,8 +100,9 @@ export function HomeHeader() {
   }, [open]);
 
   const isStudent = session?.role === 'student';
+  const isStaff = session?.role === 'staff';
   const isStaffPanel = session?.role === 'admin' || session?.role === 'staff';
-  const menuLinks = isStudent ? STUDENT_LINKS : PUBLIC_LINKS;
+  const menuLinks = isStudent ? STUDENT_LINKS : isStaff ? STAFF_LINKS : PUBLIC_LINKS;
 
   async function logout() {
     setOpen(false);
