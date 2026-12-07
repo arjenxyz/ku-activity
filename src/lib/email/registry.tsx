@@ -12,6 +12,7 @@ import EventChanged, { changeSummary, type EventSnapshot } from '@/emails/event-
 import EventCancelled from '@/emails/event-cancelled';
 import WaitlistSeatOpen from '@/emails/waitlist-seat-open';
 import WaitlistPromoted from '@/emails/waitlist-promoted';
+import OpsAlert, { type OpsAlertKind } from '@/emails/ops-alert';
 import type { CommonProps, EmailEvent } from '@/emails/types';
 import { firstName, formatMoney, formatTime, relativeDay, type EmailLocale } from './format';
 import { capitalize } from '@/emails/event-reminder';
@@ -31,6 +32,7 @@ export const NOTIFICATION_KINDS = [
   'event_changed',
   'event_cancelled',
   'waitlist_seat_open',
+  'ops_alert',
 ] as const;
 
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
@@ -62,6 +64,7 @@ export const KIND_LABELS: Record<NotificationKind, string> = {
   event_changed: 'Saat / yer değişikliği',
   event_cancelled: 'Etkinlik iptali',
   waitlist_seat_open: 'Bekleme listesinden otomatik kayıt (sıra geldi)',
+  ops_alert: 'Adminlere: ücretsiz kota sınırına yaklaşıldı (haftada en fazla bir)',
 };
 
 type Json = Record<string, unknown>;
@@ -232,6 +235,7 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
             event={event}
             registrationNo={registrationNo}
             byAdmin={payload.by_admin === true}
+            paymentTimeoutHours={payload.reason === 'payment_timeout' ? num(payload.payment_deadline_hours) || null : null}
             refundPending={refundPending}
             amountPaid={num(payload.amount_paid)}
             eventsUrl={urls.events}
@@ -339,6 +343,31 @@ export function buildEmail(kind: NotificationKind, rawPayload: unknown, ctx: Ren
           />
         ),
       };
+    case 'ops_alert': {
+      const alert: OpsAlertKind =
+        payload.alert === 'storage_size' || payload.alert === 'email_budget' ? payload.alert : 'database_size';
+      const subjects: Record<OpsAlertKind, [string, string]> = {
+        database_size: ['Veritabanı dolmaya yaklaşıyor', 'The database is filling up'],
+        storage_size: ['Dosya alanı dolmaya yaklaşıyor', 'File storage is filling up'],
+        email_budget: ['Günlük e-posta hakkı sık doluyor', 'The daily e-mail allowance keeps running out'],
+      };
+      return {
+        subject: `${tr ? 'Sistem uyarısı' : 'System alert'}: ${subjects[alert][tr ? 0 : 1]}`,
+        element: (
+          <OpsAlert
+            {...common}
+            alert={alert}
+            databaseBytes={num(payload.database_bytes)}
+            databaseAlertBytes={num(payload.database_alert_bytes)}
+            storageBytes={num(payload.storage_bytes)}
+            storageAlertBytes={num(payload.storage_alert_bytes)}
+            emailFullDays={num(payload.email_full_days)}
+            emailDailyLimit={num(payload.email_daily_limit)}
+            adminUrl={`${ctx.baseUrl}/admin`}
+          />
+        ),
+      };
+    }
     default: {
       const never: never = kind;
       throw new Error(`Bilinmeyen bildirim türü: ${String(never)}`);
@@ -394,6 +423,16 @@ export function samplePayload(kind: NotificationKind): Json {
         promoted: true,
         hold_until: '2027-04-15T18:00:00+00:00',
         payment: { amount_due: 1250, payment_code: 'KPD-9Q2M', iban: pay.iban },
+      };
+    case 'ops_alert':
+      return {
+        alert: 'database_size',
+        database_bytes: 430 * 1024 * 1024,
+        database_alert_bytes: 400 * 1024 * 1024,
+        storage_bytes: 210 * 1024 * 1024,
+        storage_alert_bytes: 800 * 1024 * 1024,
+        email_full_days: 1,
+        email_daily_limit: 70,
       };
   }
 }

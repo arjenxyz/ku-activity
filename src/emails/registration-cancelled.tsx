@@ -7,6 +7,8 @@ export type RegistrationCancelledProps = CommonProps & {
   event: EmailEvent;
   registrationNo: string;
   byAdmin: boolean;
+  /** Süresinde ödeme yapılmadığı için otomatik iptal (014 run_maintenance); saat cinsinden süre */
+  paymentTimeoutHours?: number | null;
   refundPending: boolean;
   amountPaid: number;
   eventsUrl: string;
@@ -22,12 +24,16 @@ export default function RegistrationCancelled(props: RegistrationCancelledProps)
           eyebrow: 'Kayıt iptali',
           reason: `Bu e-postayı ${event.title} kaydında bir değişiklik olduğu için aldın.`,
           title: 'Kaydın iptal edildi',
-          intro: props.byAdmin
+          intro: props.paymentTimeoutHours
+            ? <><strong>{event.title}</strong> için ödemen {props.paymentTimeoutHours} saat içinde gelmediği için kaydın otomatik olarak iptal edildi ve yerin başka bir katılımcıya açıldı. Giriş QR kodun artık geçerli değil.</>
+            : props.byAdmin
             ? <><strong>{event.title}</strong> kaydın etkinlik ekibi tarafından iptal edildi. Giriş QR kodun artık geçerli değil.</>
             : <><strong>{event.title}</strong> kaydını iptal ettin. Giriş QR kodun artık geçerli değil.</>,
           refundTitle: 'İaden başlatıldı',
           refund: `Ödediğin ${amount} iade edilecek. İade yapıldığında sana ayrıca e-posta göndereceğiz. İade için ekibimiz seninle iletişime geçebilir.`,
-          outro: props.byAdmin
+          outro: props.paymentTimeoutHours
+            ? 'Hâlâ katılmak istiyorsan, kontenjan oldukça yeniden kayıt olup ödemeni süresinde tamamlayabilirsin. Ödemeyi yaptıysan bu e-postayı yanıtla, hemen bakarız.'
+            : props.byAdmin
             ? 'Bunun bir hata olduğunu düşünüyorsan bu e-postayı yanıtlaman yeterli, hemen bakarız.'
             : 'Fikrin değişirse, kontenjan oldukça yeniden kayıt olabilirsin.',
           button: 'Diğer etkinliklere göz at',
@@ -37,12 +43,16 @@ export default function RegistrationCancelled(props: RegistrationCancelledProps)
           eyebrow: 'Registration cancelled',
           reason: `You received this e-mail because your registration for ${event.title} changed.`,
           title: 'Your registration was cancelled',
-          intro: props.byAdmin
+          intro: props.paymentTimeoutHours
+            ? <>We didn’t receive your payment for <strong>{event.title}</strong> within {props.paymentTimeoutHours} hours, so your registration was cancelled automatically and your spot was released. Your entry QR code is no longer valid.</>
+            : props.byAdmin
             ? <>Your registration for <strong>{event.title}</strong> was cancelled by the event team. Your entry QR code is no longer valid.</>
             : <>You cancelled your registration for <strong>{event.title}</strong>. Your entry QR code is no longer valid.</>,
           refundTitle: 'Your refund has started',
           refund: `The ${amount} you paid will be refunded. We'll e-mail you again once it's done. Our team may contact you for the refund details.`,
-          outro: props.byAdmin
+          outro: props.paymentTimeoutHours
+            ? 'If you still want to join, you can register again while spots are available and pay within the deadline. If you already paid, just reply to this e-mail and we’ll look into it.'
+            : props.byAdmin
             ? "If you think this is a mistake, just reply to this e-mail and we'll look into it right away."
             : 'If you change your mind, you can register again while spots are available.',
           button: 'Browse other events',

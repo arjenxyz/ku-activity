@@ -545,6 +545,11 @@ begin
   if v_reg.checkin_token_encrypted is not null then
     return false;                                -- already issued (e.g. a second tab)
   end if;
+  -- Only promoted registrations wait for a token. AUTO-01 (014) clears tokens of
+  -- events that ended long ago: those must not get a new one.
+  if v_reg.checkin_token_hash not like 'waitlist-pending:%' then
+    raise exception 'REGISTRATION_CLOSED' using errcode = 'P0001';
+  end if;
   update public.event_registrations
      set checkin_token_hash = p_token_hash, checkin_token_encrypted = p_token_encrypted
    where id = p_registration_id;

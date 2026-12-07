@@ -34,7 +34,7 @@ beforeEach(() => {
 afterEach(() => signInSupabaseUser(null, null));
 
 describe('GET /api/admin/email-test', () => {
-  it('lists all 13 notification and 4 auth templates with status', async () => {
+  it('lists all 14 notification and 4 auth templates with status', async () => {
     mockSession(adminSession);
     signInSupabaseUser(devUser(), profileFor('admin'));
     vi.stubEnv('EMAIL_FROM', '');
@@ -42,7 +42,7 @@ describe('GET /api/admin/email-test', () => {
     expect(res.status).toBe(200);
     const payload = (await readJson(res)) as { templates: unknown[]; status: Record<string, unknown> };
     expect(payload.templates).toHaveLength(NOTIFICATION_KINDS.length + AUTH_KINDS.length);
-    expect(payload.templates).toHaveLength(17);
+    expect(payload.templates).toHaveLength(18);
     expect(payload.status).toMatchObject({ configured: true, fromFallback: true, recipient: DEV_EMAIL, demo: false });
     expect(payload.status.from).toContain('onboarding@resend.dev');
   });

@@ -359,6 +359,12 @@ select tests.ok(not public.issue_checkin_token((tests.reg('wc', 'c6')).id, 'h-c6
   'a second issue is refused without changing the token');
 reset role;
 select tests.ok((tests.reg('wc', 'c6')).checkin_token_hash = 'h-c6-wc', 'the first token stays');
+update public.event_registrations set checkin_token_encrypted = null where id = (tests.reg('wc', 'c6')).id;
+set local role authenticated;
+select tests.as_user('c6');
+select tests.throws(format($q$ select public.issue_checkin_token(%L, 'h-x', 'enc-x') $q$, (tests.reg('wc', 'c6')).id),
+  'REGISTRATION_CLOSED', 'a token cleared by retention (not a waitlist placeholder) is never re-issued');
+reset role;
 
 -- ===========================================================================
 -- Grants

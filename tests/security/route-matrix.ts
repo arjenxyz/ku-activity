@@ -51,6 +51,7 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/admin/team/members': () => import('@/app/api/admin/team/members/route'),
   '/api/check-in': () => import('@/app/api/check-in/route'),
   '/api/cron/notifications': () => import('@/app/api/cron/notifications/route'),
+  '/api/cron/maintenance': () => import('@/app/api/cron/maintenance/route'),
   '/api/cron/supabase-keepalive': () => import('@/app/api/cron/supabase-keepalive/route'),
   '/api/auth/signup': () => import('@/app/api/auth/signup/route'),
   '/api/demo/login': () => import('@/app/api/demo/login/route'),
@@ -111,6 +112,7 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   // Cron needs the header secret; a session never helps.
   ...rows('/api/cron/supabase-keepalive', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
   ...rows('/api/cron/notifications', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
+  ...rows('/api/cron/maintenance', 'GET', { anon: 401, admin: 401 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
 
   // --- E-mail notifications ---------------------------------------------------
   // Preferences need the signed e-mail token or a real (non-demo) session. The
