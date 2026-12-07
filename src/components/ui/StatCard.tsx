@@ -7,7 +7,7 @@ type StatCardProps = {
   color?: string;
 };
 
-/** Preserved CrewLedger StatCard visual — icon/color optional for foundation shells. */
+/** Shared StatCard visual — icon/color optional for foundation shells. */
 export const StatCard = ({
   title,
   value,

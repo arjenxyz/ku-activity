@@ -19,7 +19,6 @@ function detectOs(ua: string): string | null {
 }
 
 function detectBrowser(ua: string): string | null {
-  if (/CrewLedger|PersonelApp/i.test(ua)) return 'CrewLedger';
   if (/Edg\//.test(ua)) return 'Edge';
   if (/OPR\/|Opera/.test(ua)) return 'Opera';
   if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';

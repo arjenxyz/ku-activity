@@ -7,7 +7,7 @@ export const maxDuration = 30;
 
 /**
  * Lightweight ping so a free-tier Supabase project does not pause.
- * Query is against the new `profiles` table — never touches CrewLedger schema.
+ * Query is against the `profiles` table and does not touch unrelated schemas.
  */
 export async function GET(request: Request) {
   if (!authorizeCronRequest(request)) {
