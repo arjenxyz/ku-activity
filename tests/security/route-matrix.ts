@@ -55,6 +55,8 @@ export const ROUTE_MODULES: Record<string, () => Promise<Record<string, unknown>
   '/api/cron/maintenance': () => import('@/app/api/cron/maintenance/route'),
   '/api/cron/supabase-keepalive': () => import('@/app/api/cron/supabase-keepalive/route'),
   '/api/auth/signup': () => import('@/app/api/auth/signup/route'),
+  '/api/auth/arjenhub/start': () => import('@/app/api/auth/arjenhub/start/route'),
+  '/api/auth/arjenhub/complete': () => import('@/app/api/auth/arjenhub/complete/route'),
   '/api/demo/login': () => import('@/app/api/demo/login/route'),
   '/api/demo/logout': () => import('@/app/api/demo/logout/route'),
   '/api/events': () => import('@/app/api/events/route'),
@@ -256,4 +258,16 @@ export const ROUTE_MATRIX: MatrixRow[] = [
   // Public uptime probe; Supabase is stubbed in tests, so the database is "down" (503) for everyone.
   // Same answer with or without a session: cron details need the CRON_SECRET header only.
   ...rows('/api/health', 'GET', { anon: 503, student: 503, admin: 503 }, { env: { CRON_SECRET: 'test-cron-secret' } }),
+  // --- ArjenHub ile giriş ---------------------------------------------------
+  // Off unless configured; with config, no flow cookie means no session.
+  ...rows('/api/auth/arjenhub/start', 'GET', { anon: 404, admin: 404 }, { env: { NEXT_PUBLIC_ARJENHUB_CLIENT_ID: '' } }),
+  ...rows('/api/auth/arjenhub/complete', 'POST', { anon: 404 }, { body: {}, env: { NEXT_PUBLIC_ARJENHUB_CLIENT_ID: '' } }),
+  ...rows('/api/auth/arjenhub/complete', 'POST', { anon: 400, student: 400 }, {
+    body: { code: 'x', state: 'y' },
+    env: {
+      NEXT_PUBLIC_ARJENHUB_SSO_URL: 'https://sso.example.test/functions/v1/sso',
+      NEXT_PUBLIC_ARJENHUB_CLIENT_ID: 'test-client',
+      ARJENHUB_ALLOWED_EMAILS: 'owner@example.test',
+    },
+  }),
 ];
