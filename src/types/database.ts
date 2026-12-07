@@ -459,16 +459,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"profiles": {
+                },"account_approval_tokens": {
                   Row: {
-                    "class_year": string | null,"created_at": string,"department": string | null,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"kvkk_consent_at": string | null,"kvkk_consent_version": string | null,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"student_no": string | null,"updated_at": string
+                    "expires_at": string,"profile_id": string,"token_hash": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
+                    "expires_at": string,"profile_id": string,"token_hash": string
                   }
                   Update: {
-                    "class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
+                    "expires_at"?: string,"profile_id"?: string,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_approval_tokens_profile_id_fkey"
+      columns: ["profile_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profiles": {
+                  Row: {
+                    "approval_status": string,"class_year": string | null,"created_at": string,"department": string | null,"email": string | null,"full_name": string | null,"id": string,"is_active": boolean,"kvkk_consent_at": string | null,"kvkk_consent_version": string | null,"phone": string | null,"role": Database["public"]['Enums']["app_role"],"student_no": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "approval_status"?: string,"class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id": string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "approval_status"?: string,"class_year"?: string | null,"created_at"?: string,"department"?: string | null,"email"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"kvkk_consent_at"?: string | null,"kvkk_consent_version"?: string | null,"phone"?: string | null,"role"?: Database["public"]['Enums']["app_role"],"student_no"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -647,6 +667,9 @@ isOneToOne: false
 "accept_cash_handoff":
 { Args: { "p_token_hash": string }; Returns: Json
                            },
+"admin_approve_account_by_code":
+{ Args: { "p_code_hash": string }; Returns: Json
+                           },
 "admin_delete_event":
 { Args: { "p_event_id": string }; Returns: undefined
                            },
@@ -656,6 +679,7 @@ isOneToOne: false
 "admin_set_user_role":
 { Args: { "p_is_active": boolean,"p_role": Database["public"]['Enums']["app_role"],"p_user_id": string }; Returns: {
               "class_year": string | null,
+"approval_status": string,
 "created_at": string,
 "department": string | null,
 "email": string | null,

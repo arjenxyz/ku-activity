@@ -101,7 +101,7 @@ export default function LoginPage() {
       setRegisterStartedAt(Date.now());
     }
     const auth = params.get('auth');
-    if (auth === 'confirmed') setNotice('E-postan doğrulandıysa şimdi giriş yapabilirsin.');
+    if (auth === 'confirmed') setNotice('E-posta doğrulandıysa giriş yap. Ardından yönetici onayı için 2. adıma geçeceksin.');
     else if (auth === 'reset-link') setError('Şifre bağlantısı bu tarayıcıda açılamadı. Bağlantıyı istediğin tarayıcıda aç ya da yeni bağlantı iste.');
     else if (auth === 'link') setError('Bağlantının süresi dolmuş veya daha önce kullanılmış. Yeni bir bağlantı iste.');
   }, []);
@@ -116,7 +116,12 @@ export default function LoginPage() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user || !active) return;
-        const { data: profile } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
+        const { data: profile } = await supabase.from('profiles').select('role, is_active, approval_status').eq('id', user.id).maybeSingle();
+        if (active && profile?.approval_status === 'pending' && !profile.is_active) {
+          router.replace('/hesap-onayi');
+          router.refresh();
+          return;
+        }
         if (!active || !profile?.is_active || !isAppRole(profile.role)) return;
         const step = mfaStepFor(profile.role, await assuranceLevel(supabase));
         if (step === 'none' || !active) return;
@@ -238,9 +243,15 @@ export default function LoginPage() {
       }
       const { data: profile } = await supabase
         .from('profiles')
-        .select('role, is_active')
+        .select('role, is_active, approval_status')
         .eq('id', user.id)
         .maybeSingle();
+      if (profile?.approval_status === 'pending' && !profile.is_active) {
+        setPassword('');
+        router.replace('/hesap-onayi');
+        router.refresh();
+        return;
+      }
       if (!profile?.is_active || !isAppRole(profile.role)) {
         setError('Profil bulunamadı veya pasif');
         await supabase.auth.signOut();
@@ -786,7 +797,10 @@ export default function LoginPage() {
           {panel === 'check-email' ? (
             <div className="space-y-4 text-center">
               <p className="text-sm leading-relaxed text-slate-600">
-                Kaydını aldık. <span className="font-semibold text-ink">{sentTo}</span> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca e-postan doğrulanır ve giriş yapabilirsin.
+                Kaydını aldık. <span className="font-semibold text-ink">{sentTo}</span> adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca e-posta adresin doğrulanır; ardından yönetici onayı için 2. adıma geçersin.
+              </p>
+              <p className="text-xs text-slate-500">
+                E-posta doğrulaması ilk adımdır. Ardından yöneticiye göstereceğin QR kod ve tek kullanımlık onay kodu açılır.
               </p>
               <p className="text-xs text-slate-500">
                 E-posta gelmediyse spam klasörüne bak veya aşağıdaki düğmeyle yeni bir doğrulama bağlantısı iste.

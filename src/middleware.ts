@@ -9,6 +9,7 @@ import { isDemoEmail } from '@/lib/demo/session';
 const PUBLIC_PREFIXES = [
   '/login',
   '/auth',
+  '/hesap-onayi',
   '/gizlilik',
   '/kvkk',
   '/kullanim-sartlari',

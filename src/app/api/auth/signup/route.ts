@@ -31,8 +31,8 @@ function checkInbox(locale: L) {
       ok: true,
       message: pick(
         locale,
-        'E-postanı kontrol et. Hesabını doğrulama bağlantısıyla etkinleştirebilirsin.',
-        'Check your e-mail. Use the confirmation link to activate your account.',
+        'E-postanı kontrol et ve 1. adımda adresini doğrula. Sonra yönetici onayı için 2. adıma geçeceksin.',
+        'Check your e-mail and complete step 1 by confirming your address. Then continue to step 2 for admin approval.'
       ),
     },
     { headers: NO_STORE },

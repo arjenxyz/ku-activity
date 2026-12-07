@@ -1,10 +1,16 @@
 import QRCode from 'qrcode';
 
-const CODE_PATTERN = /^KU-[A-Z0-9]{4}$/;
+const CODE_PATTERN = /^KU-[A-Z0-9]{16}$/;
 const CHECKIN_TOKEN_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
 
+export function normalizeApprovalQrCode(value: string) {
+  const normalized = value.trim().toUpperCase().replace(/[\s-]/g, '');
+  if (!/^KU[A-Z0-9]{16}$/.test(normalized)) return '';
+  return `KU-${normalized.slice(2)}`;
+}
+
 export function isApprovalQrCode(value: string) {
-  return CODE_PATTERN.test(value.trim().toUpperCase());
+  return CODE_PATTERN.test(normalizeApprovalQrCode(value));
 }
 
 export function isCheckinQrToken(value: string) {
@@ -26,7 +32,7 @@ async function renderPng(payload: string) {
 
 /** Real PNG QR. Payload is only the approval code, not a name or student number. */
 export async function renderApprovalQrPng(code: string) {
-  const value = code.trim().toUpperCase();
+  const value = normalizeApprovalQrCode(code);
   if (!isApprovalQrCode(value)) {
     throw new Error('Geçersiz onay kodu');
   }

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { FormEvent, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { APP_NAME, APP_TAGLINE } from '@/lib/brand';
 import { createClient } from '@/utils/supabase/client';
@@ -16,7 +17,7 @@ import { parseConfirmStatus, statusFromAuthError, type ConfirmStatus } from '@/l
 const RESEND_COOLDOWN_SECONDS = 60;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Account = { email: string | null; role: AppRole | null; active: boolean } | null;
+type Account = { email: string | null; role: AppRole | null; active: boolean; approvalStatus: string | null } | null;
 type View = 'checking' | ConfirmStatus | 'success-inactive' | 'success-no-session';
 
 const T = {
@@ -104,15 +105,17 @@ async function loadAccount(): Promise<Account> {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data } = await supabase.from('profiles').select('role, is_active').eq('id', user.id).maybeSingle();
+  const { data } = await supabase.from('profiles').select('role, is_active, approval_status').eq('id', user.id).maybeSingle();
   return {
     email: user.email ?? null,
     role: isAppRole(data?.role) ? data.role : null,
     active: data ? data.is_active !== false : true,
+    approvalStatus: data?.approval_status ?? null,
   };
 }
 
 export default function EmailConfirmedPage() {
+  const router = useRouter();
   const { locale: siteLocale } = useLocale();
   const lang: ErrorLocale = toErrorLocale(siteLocale);
   const t = T[lang];
@@ -135,6 +138,11 @@ export default function EmailConfirmedPage() {
         const acc = await loadAccount();
         if (!active) return;
         setAccount(acc);
+        if (acc?.approvalStatus === 'pending' && !acc.active) {
+          router.replace('/hesap-onayi');
+          router.refresh();
+          return;
+        }
         if (!acc) setView('success-no-session');
         else if (!acc.active) setView('success-inactive');
         else setView('success');
@@ -145,7 +153,7 @@ export default function EmailConfirmedPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [router]);
 
   const ok = view === 'success' || view === 'success-inactive' || view === 'success-no-session' || view === 'verified';
   const showResend = view === 'expired' || view === 'invalid' || view === 'error';

@@ -20,6 +20,7 @@
    - `migrations/009_receipts_storage.sql`
    - `migrations/010_sponsors_team.sql`
    - `migrations/011_notifications.sql` (e-posta bildirimleri, bkz. `docs/email-notifications.md`)
+   - `migrations/012_account_approval.sql` (account approval QR/code)
 4. Local development only: `seed.sql` (two demo events, five sponsors; no users). Never run it on production.
 
 Do not apply anything to the hosted project until the pull request is reviewed and approved.
@@ -31,14 +32,16 @@ Promote the **first** admin from the SQL editor (runs as the database owner):
 
 ```sql
 update public.profiles
-set role = 'admin'
+set role = 'admin', approval_status = 'approved', is_active = true
 where email = 'your-admin@example.com';
 ```
 
 After that, admins change roles from the app through `admin_set_user_role(p_user_id, p_role, p_is_active)`.
 An admin cannot demote or deactivate themselves.
 
-## Contract for app code (006, 007)
+New student accounts confirm their e-mail first, then stay inactive until an admin scans their one-time QR or enters the short-lived code at `/admin/account-approvals`. Migration 012 moves existing inactive profiles into this approval queue while keeping active profiles active.
+
+## Contract for app code (006, 007, 012)
 
 Writes to registrations, selections, check-in scans, check cards and audit logs happen only through these
 `security definer` RPCs (granted to `authenticated` unless noted):
@@ -46,6 +49,7 @@ Writes to registrations, selections, check-in scans, check cards and audit logs 
 | RPC | Who | Notes |
 | --- | --- | --- |
 | `admin_set_user_role(p_user_id, p_role, p_is_active)` | admin | `null` keeps the current value; audit `profile.role_change` |
+| `admin_approve_account_by_code(p_code_hash)` | admin | consumes one unexpired account QR/code; activates the profile; audit `profile.approve` |
 | `log_audit(p_action, p_target_type, p_target_id, p_metadata)` | staff, admin | for app-side actions such as `report.export` |
 | `admin_save_event(p_event_id, p_payload)` | admin | `p_event_id` null creates; payload keys missing on update keep stored values; audit `event.save` |
 | `register_for_event(p_event_id, p_day_ids, p_activity_ids, p_logistics, p_token_hash, p_token_encrypted, p_manual_code)` | active student | audit `registration.create` |
@@ -86,6 +90,8 @@ Behaviour worth knowing (differences from or additions to the DB-01 spec):
 See `tests/README.md`. `tests/006_007_rls.sql` runs in a transaction and rolls back.
 
 ## Rollback
+
+`rollback/012_down.sql` reverts account approval. Roll migrations back in reverse order and only before production data exists. After go-live, recover by restoring a backup.
 
 `rollback/007_down.sql` then `rollback/006_down.sql` undo 007 and 006. Use them only before real data exists; `006_down`
 re-opens the security holes. After go-live, recover by restoring a backup.

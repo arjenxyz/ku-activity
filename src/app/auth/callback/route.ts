@@ -65,6 +65,21 @@ export async function GET(request: Request) {
     return fail('error');
   }
 
+  if (!isRecovery) {
+    const supabase = await createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('approval_status')
+        .eq('id', user.id)
+        .maybeSingle();
+      if (profile?.approval_status === 'pending') {
+        return NextResponse.redirect(new URL('/hesap-onayi', url.origin));
+      }
+    }
+  }
+
   if (isRecovery) return NextResponse.redirect(new URL('/auth/reset', url.origin));
   if (explicitNext) return NextResponse.redirect(new URL(explicitNext, url.origin));
   return toResult('success');
