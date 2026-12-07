@@ -20,13 +20,16 @@ function supabaseOrigins(): string[] {
  */
 function contentSecurityPolicy(): string {
   const supabase = supabaseOrigins();
+  // BOT-01: Cloudflare Turnstile loads a script and an iframe from this origin.
+  const turnstile = 'https://challenges.cloudflare.com';
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
-    'script-src': ["'self'"],
+    'script-src': ["'self'", turnstile],
     'style-src': ["'self'", "'unsafe-inline'"],
     'img-src': ["'self'", 'data:', 'blob:', ...supabase.slice(0, 1)],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", ...supabase],
+    'connect-src': ["'self'", ...supabase, turnstile],
+    'frame-src': ["'self'", turnstile],
     'media-src': ["'self'", 'blob:'],
     'worker-src': ["'self'", 'blob:'],
     'object-src': ["'none'"],
